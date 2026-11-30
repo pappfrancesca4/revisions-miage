@@ -161,8 +161,10 @@ function vSubject(m) {
   g.append(
     tile('book', 'Comprendre le cours', S.chapters.length + ' chapitres expliqués', () => go({ name:'courses' })),
     prof ? tile('star', 'Questions du prof', prof + ' questions expliquées', () => startQuiz({ prof:'only' }, 'Questions du prof')) : tile('quiz', 'Tout réviser', qs.length + ' questions', () => startQuiz({}, 'Toutes les questions')),
-    tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10, chapter:defChap() }, 'Mélange rapide')),
-    tile('clock', S.focus ? S.focus.blanc : 'Examen blanc', S.focus ? S.focus.blancSub : '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true, chapter:defChap() }, S.focus ? S.focus.blanc : 'Examen blanc')),
+  );
+  if (!S.parts) g.append(
+    tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')),
+    tile('clock', 'Examen blanc', '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true }, 'Examen blanc')),
   );
   m.append(g);
   const r = el('button', 'row'); r.style.marginTop = '12px';
@@ -171,9 +173,23 @@ function vSubject(m) {
   r.onclick = () => go({ name:'errors' });
   m.append(r);
 
-  const h = el('h2', null, 'Par chapitre'); h.style.marginTop = '22px'; m.append(h);
-  const st = el('div', 'stack');
+  partsOf(S).forEach(P => {
+  if (P.label) {
+    const h = el('h3', 'sect', P.label); m.append(h);
+    const pq = qs.filter(q => P.chapters.includes(q.c)), pok = pq.filter(q => isMastered(q.id)).length;
+    const card = el('div', 'card stack partcard');
+    const info = el('div'); info.append(el('b', null, pok + ' / ' + pq.length + ' questions réussies'));
+    const ex = allExams().find(e => subjectKey(e.subject) === S.id && daysUntil(e.exam_date) >= 0 && P === S.focus);
+    if (ex) info.append(el('span', 'sub block', ex.title + ' · ' + whenLabel(daysUntil(ex.exam_date)).toLowerCase()));
+    const bar = el('div', 'bar dk'); const bi = el('i'); bi.style.width = (pq.length ? 100 * pok / pq.length : 0) + '%'; bar.append(bi);
+    const row = el('div', 'btnrow');
+    const b1 = el('button', 'btn ghost', 'Mélange (10)'); b1.onclick = () => startQuiz({ n:10, chapter:'part:' + P.id }, P.label);
+    const b2 = el('button', 'btn', (P.blanc || 'Examen blanc') + ' (20)'); b2.onclick = () => startQuiz({ n:20, exam:true, chapter:'part:' + P.id }, (P.blanc || 'Examen blanc') + ' · ' + P.label);
+    row.append(b1, b2); card.append(info, bar, row); m.append(card);
+  } else { const h = el('h2', null, 'Par chapitre'); h.style.marginTop = '22px'; m.append(h); }
+  const st = el('div', 'stack'); st.style.marginTop = '10px';
   S.chapters.forEach((c, i) => {
+    if (!P.chapters.includes(c.id)) return;
     const cq = qs.filter(q => q.c === c.id), ok = cq.filter(q => isMastered(q.id)).length;
     const b = el('button', 'row');
     b.innerHTML = '<div class="n">' + (i + 1) + '</div><div class="t"><b></b><span></span><div class="bar dk"><i></i></div></div><div class="chev">›</div>';
@@ -185,23 +201,28 @@ function vSubject(m) {
     st.append(b);
   });
   m.append(st);
-
+  });
 }
+function partsOf(S) { return S.parts || [{ id:'all', label:null, chapters:S.chapters.map(c => c.id) }]; }
 
 // ---------- Cours ----------
 function vCourses(m) {
   const S = subj(); setTop('Cours', false);
   m.append(el('h2', null, S.name));
   m.append(el('p', 'sub', 'Chaque chapitre a une explication simple (pour comprendre) et une fiche détaillée (pour réviser).'));
-  const st = el('div', 'stack');
-  S.chapters.forEach((c, i) => {
-    const b = el('button', 'row');
-    b.innerHTML = '<div class="n">' + (i + 1) + '</div><div class="t"><b></b><span></span></div><div class="chev">›</div>';
-    b.querySelector('b').textContent = c.title; b.querySelector('span').textContent = c.sub;
-    b.onclick = () => go({ name:'chapter', id:c.id, tab:'simple' });
-    st.append(b);
+  partsOf(S).forEach(P => {
+    if (P.label) m.append(el('h3', 'sect', P.label));
+    const st = el('div', 'stack');
+    S.chapters.forEach((c, i) => {
+      if (!P.chapters.includes(c.id)) return;
+      const b = el('button', 'row');
+      b.innerHTML = '<div class="n">' + (i + 1) + '</div><div class="t"><b></b><span></span></div><div class="chev">›</div>';
+      b.querySelector('b').textContent = c.title; b.querySelector('span').textContent = c.sub;
+      b.onclick = () => go({ name:'chapter', id:c.id, tab:'simple' });
+      st.append(b);
+    });
+    m.append(st);
   });
-  m.append(st);
 }
 function vChapter(m) {
   const S = subj(); const c = S.chapters.find(x => x.id === view.id) || S.chapters[0];
@@ -209,6 +230,7 @@ function vChapter(m) {
   setTop('Chapitre ' + (idx + 1), true);
   m.append(el('h2', null, c.title));
   m.append(el('p', 'sub', c.sub));
+  const P = (S.parts || []).find(x => x.chapters.includes(c.id)); if (P) m.insertBefore(el('span', 'pill', P.label), m.lastChild.previousSibling);
   const tabs = el('div', 'ctabs');
   [['simple', 'Explication simple'], ['fiche', 'Fiche détaillée']].forEach(([k, t]) => {
     const b = el('button', view.tab === k ? 'on' : '', t);
@@ -248,8 +270,8 @@ function vSetup(m) {
     items.forEach(([v, t]) => { const b = el('button', 'chip' + (setup[key] === v ? ' on' : ''), t); b.onclick = () => { setup[key] = v; render(); }; ch.append(b); });
     w.append(ch); return w;
   };
-  if (!S.chapters.some(c => c.id === setup.chapter) && !(setup.chapter === 'focus' && S.focus)) setup.chapter = defChap();
-  card.append(group('Chapitre', [['all', 'Tous']].concat(S.focus ? [['focus', S.focus.label]] : []).concat(S.chapters.map((c, i) => [c.id, (i + 1) + '. ' + c.title])), 'chapter'));
+  if (!S.chapters.some(c => c.id === setup.chapter) && !(S.parts || []).some(P => 'part:' + P.id === setup.chapter)) setup.chapter = defChap();
+  card.append(group('Chapitre', [['all', 'Tous']].concat((S.parts || []).map(P => ['part:' + P.id, P.label])).concat(S.chapters.map((c, i) => [c.id, (i + 1) + '. ' + c.title])), 'chapter'));
   card.append(group('Questions', [['all', 'Toutes'], ['only', 'QCM du prof'], ['new', 'Nouvelles']], 'src'));
   card.append(group('Nombre', [[10, '10'], [20, '20'], [40, '40'], [9999, 'Toutes']], 'n'));
   const pool = filterPool({ chapter:setup.chapter, prof:setup.src });
@@ -259,7 +281,7 @@ function vSetup(m) {
   card.append(b);
   m.append(card);
 }
-function defChap() { return subj().focus ? 'focus' : 'all'; }
+function defChap() { return subj().focus ? 'part:' + subj().focus.id : 'all'; }
 const isGood = it => it.q.t ? it.ok === true : it.pick === it.q.a;
 const isDone = it => it.q.t ? it.ok !== undefined : it.pick !== null;
 const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ' ');
@@ -276,7 +298,7 @@ function autoMatch(items, typed) {
 }
 function filterPool(o) {
   let p = qsOf(store.subject);
-  if (o.chapter === 'focus') { const f = (SUBJECTS.find(x => x.id === store.subject) || {}).focus; if (f) p = p.filter(q => f.chapters.includes(q.c)); }
+  if (o.chapter && o.chapter.startsWith('part:')) { const P = ((SUBJECTS.find(x => x.id === store.subject) || {}).parts || []).find(x => 'part:' + x.id === o.chapter); if (P) p = p.filter(q => P.chapters.includes(q.c)); }
   else if (o.chapter && o.chapter !== 'all') p = p.filter(q => q.c === o.chapter);
   if (o.prof === 'only') p = p.filter(q => q.prof);
   if (o.prof === 'new') p = p.filter(q => !q.prof);

@@ -3,7 +3,11 @@
 const S = SUBJECTS.find(s => s.id === 'proba');
 S.name = 'Outils mathématiques';
 S.short = 'Maths';
-S.focus = { id:'qcm2', label:'2ᵉ QCM : stats inférentielles (6 à 9)', chapters:['p6','p7','p8','p9'], blanc:'QCM blanc', blancSub:'20 questions du 2ᵉ QCM, correction à la fin' };
+S.parts = [
+  { id:'qcm1', label:'1er QCM · Probabilités', chapters:['p1','p2','p3','p4','p5'], blanc:'QCM blanc' },
+  { id:'qcm2', label:'2ᵉ QCM · Statistiques inférentielles', chapters:['p6','p7','p8','p9'], blanc:'QCM blanc' },
+];
+S.focus = S.parts[1];
 S.chapters.push(
 { id:'p6', title:'Échantillonnage', sub:'Sondage, échantillon probabiliste, loi mère', html:`
 <p class="lead">On ne peut presque jamais mesurer toute la population. On mesure un <b>échantillon</b> et on se demande : quel lien avec la population ? que peut-on en déduire ? avec quelle certitude ? C'est l'objet des <b>statistiques inférentielles</b>.</p>

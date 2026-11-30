@@ -185,3 +185,5 @@ details.prevch .course{margin-top:8px}
 .pill.warn:empty{display:none}
 .warnbox{background:var(--warn-soft);border-color:transparent;margin-bottom:12px}
 .warnbox b{color:var(--warn)} .warnbox p{margin:0}
+.partcard{gap:10px}
+.partcard .btnrow .btn{flex:1;padding:12px 10px;font-size:15px}
