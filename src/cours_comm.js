@@ -4,6 +4,7 @@ SUBJECTS.push({
   name: 'Communication for Business',
   short: 'Comm',
   code: 'Comm 4 Business',
+  focus: { id:'ctrl2', label:'2ᵉ contrôle (1 à 7)', chapters:['c1','c2','c3','c4','c5','c6','c7'], blanc:'Contrôle blanc', blancSub:'20 cartes « Citez… » du 2ᵉ contrôle' },
   chapters: [
 { id:'c1', title:'Relations presse', sub:'Communiqué de presse, dossier de presse, rencontres presse', html:`
 <p class="lead">Les <b>relations presse (RP)</b> servent à faire parler de l'entreprise dans les médias <b>sans acheter d'espace publicitaire</b>. Les outils : le communiqué de presse, le dossier de presse et les rencontres avec les journalistes.</p>

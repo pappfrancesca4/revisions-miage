@@ -76,6 +76,14 @@ function daysUntil(d) { const t = new Date(); t.setHours(0,0,0,0); return Math.r
 function whenLabel(n) { return n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : 'Dans ' + n + ' jours'; }
 function frDate(d) { try { return new Date(d + 'T00:00:00').toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }); } catch(e) { return d; } }
 function subjectProgress(S) { const qs = qsOf(S.id); const done = qs.filter(q => isMastered(q.id)).length; return { done, total: qs.length, pct: qs.length ? Math.round(100 * done / qs.length) : 0 }; }
+// Examens annoncés intégrés à l'app (affichés même sans compte)
+const BUILTIN_EXAMS = [
+  { id:'b-maths-qcm2', subject:'proba', title:'2ᵉ QCM Outils mathématiques', exam_date:'2026-12-02', details:'8h · 30 min · stats inférentielles : échantillon, estimateurs, intervalles de confiance, tests' },
+];
+function allExams() {
+  const db = device.exams || [];
+  return db.concat(BUILTIN_EXAMS.filter(b => !db.some(e => subjectKey(e.subject) === b.subject && e.exam_date === b.exam_date)));
+}
 function subjectFor(key) {
   if (!key) return null; const k = norm(key).trim();
   return SUBJECTS.find(S => S.id === key) || SUBJECTS.find(S => [S.name, S.short, S.code].some(x => x && norm(x).trim() === k)) || null;
@@ -88,7 +96,7 @@ function vHome(m) {
   const hello = el('h2', null, device.user && device.user.name ? 'Bonjour ' + device.user.name : 'Bonjour');
   m.append(hello);
   // Examens à venir
-  const ex = (device.exams || []).filter(e => daysUntil(e.exam_date) >= 0).sort((a, b) => a.exam_date.localeCompare(b.exam_date));
+  const ex = allExams().filter(e => daysUntil(e.exam_date) >= 0).sort((a, b) => a.exam_date.localeCompare(b.exam_date));
   const eh = el('h3', 'sect', 'Examens à venir'); m.append(eh);
   if (!ex.length) m.append(el('p', 'sub', Cloud.enabled() ? 'Aucun examen prévu pour l\'instant.' : 'Les examens à venir s\'afficheront ici une fois les comptes activés.'));
   else {
@@ -154,7 +162,7 @@ function vSubject(m) {
     tile('book', 'Comprendre le cours', S.chapters.length + ' chapitres expliqués', () => go({ name:'courses' })),
     prof ? tile('star', 'Questions du prof', prof + ' questions expliquées', () => startQuiz({ prof:'only' }, 'Questions du prof')) : tile('quiz', 'Tout réviser', qs.length + ' questions', () => startQuiz({}, 'Toutes les questions')),
     tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10, chapter:defChap() }, 'Mélange rapide')),
-    tile('clock', S.id === 'comm' ? 'Contrôle blanc' : 'Examen blanc', S.id === 'comm' ? '20 cartes « Citez… » du 2ᵉ contrôle' : '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true, chapter:defChap() }, S.id === 'comm' ? 'Contrôle blanc' : 'Examen blanc')),
+    tile('clock', S.focus ? S.focus.blanc : 'Examen blanc', S.focus ? S.focus.blancSub : '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true, chapter:defChap() }, S.focus ? S.focus.blanc : 'Examen blanc')),
   );
   m.append(g);
   const r = el('button', 'row'); r.style.marginTop = '12px';
@@ -240,8 +248,8 @@ function vSetup(m) {
     items.forEach(([v, t]) => { const b = el('button', 'chip' + (setup[key] === v ? ' on' : ''), t); b.onclick = () => { setup[key] = v; render(); }; ch.append(b); });
     w.append(ch); return w;
   };
-  if (!S.chapters.some(c => c.id === setup.chapter) && !(setup.chapter === 'ctrl2' && S.id === 'comm')) setup.chapter = S.id === 'comm' ? 'ctrl2' : 'all';
-  card.append(group('Chapitre', [['all', 'Tous']].concat(S.id === 'comm' ? [['ctrl2', '2ᵉ contrôle (1 à 7)']] : []).concat(S.chapters.map((c, i) => [c.id, (i + 1) + '. ' + c.title])), 'chapter'));
+  if (!S.chapters.some(c => c.id === setup.chapter) && !(setup.chapter === 'focus' && S.focus)) setup.chapter = defChap();
+  card.append(group('Chapitre', [['all', 'Tous']].concat(S.focus ? [['focus', S.focus.label]] : []).concat(S.chapters.map((c, i) => [c.id, (i + 1) + '. ' + c.title])), 'chapter'));
   card.append(group('Questions', [['all', 'Toutes'], ['only', 'QCM du prof'], ['new', 'Nouvelles']], 'src'));
   card.append(group('Nombre', [[10, '10'], [20, '20'], [40, '40'], [9999, 'Toutes']], 'n'));
   const pool = filterPool({ chapter:setup.chapter, prof:setup.src });
@@ -251,7 +259,7 @@ function vSetup(m) {
   card.append(b);
   m.append(card);
 }
-function defChap() { return store.subject === 'comm' ? 'ctrl2' : 'all'; }
+function defChap() { return subj().focus ? 'focus' : 'all'; }
 const isGood = it => it.q.t ? it.ok === true : it.pick === it.q.a;
 const isDone = it => it.q.t ? it.ok !== undefined : it.pick !== null;
 const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ' ');
@@ -268,7 +276,7 @@ function autoMatch(items, typed) {
 }
 function filterPool(o) {
   let p = qsOf(store.subject);
-  if (o.chapter === 'ctrl2') p = p.filter(q => q.c !== 'c8');
+  if (o.chapter === 'focus') { const f = (SUBJECTS.find(x => x.id === store.subject) || {}).focus; if (f) p = p.filter(q => f.chapters.includes(q.c)); }
   else if (o.chapter && o.chapter !== 'all') p = p.filter(q => q.c === o.chapter);
   if (o.prof === 'only') p = p.filter(q => q.prof);
   if (o.prof === 'new') p = p.filter(q => !q.prof);
@@ -616,7 +624,7 @@ function adminExams(m) {
 const GRANT_HINT = 'Si le message parle de « permission denied », exécute le fichier supabase/grants.sql dans Supabase.';
 // ----- Import de calendrier (.ics) -----
 const EXAM_RE = /(examen|exam\b|contr[oô]le|partiel|\bds\b|\bcc\b|[ée]valuation|\bqcm\b|\btest\b|soutenance|\boral\b|rattrapage|interro)/i;
-const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'] };
+const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist','outils math','maths'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'] };
 function parseICS(text) {
   const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
   const evs = []; let cur = null;
