@@ -189,3 +189,8 @@ details.prevch .course{margin-top:8px}
 .partcard .btnrow .btn{flex:1;padding:12px 10px;font-size:15px}
 .themebtn{flex:none;border:0;background:var(--surface2);color:var(--ink);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .themebtn svg{width:19px;height:19px}
+.pill.multi{background:var(--accent-soft);color:var(--accent)}
+.opt .L.box{border-radius:7px;background:var(--surface);border:2px solid var(--line);color:var(--on-accent)}
+.opt.picked{border-color:var(--accent)} .opt.picked .L.box{background:var(--accent);border-color:var(--accent)}
+.opt.ok .L.box{background:var(--ok);border-color:var(--ok)} .opt.ko .L.box{background:var(--ko);border-color:var(--ko)}
+.opt .note b{color:var(--ink)}

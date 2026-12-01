@@ -199,6 +199,11 @@ details.prevch .course{margin-top:8px}
 .partcard .btnrow .btn{flex:1;padding:12px 10px;font-size:15px}
 .themebtn{flex:none;border:0;background:var(--surface2);color:var(--ink);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .themebtn svg{width:19px;height:19px}
+.pill.multi{background:var(--accent-soft);color:var(--accent)}
+.opt .L.box{border-radius:7px;background:var(--surface);border:2px solid var(--line);color:var(--on-accent)}
+.opt.picked{border-color:var(--accent)} .opt.picked .L.box{background:var(--accent);border-color:var(--accent)}
+.opt.ok .L.box{background:var(--ok);border-color:var(--ok)} .opt.ko .L.box{background:var(--ko);border-color:var(--ko)}
+.opt .note b{color:var(--ink)}
 </style>
 <header class="top">
   <button class="back" id="back" aria-label="Retour" hidden>‹</button>
@@ -373,6 +378,7 @@ var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {};
   function h(s){ var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
   window.P = function(s, c, src, q, o, a, e, notes){ QUESTIONS.push({ id:'P:' + src, s:s, c:c, src:src, prof:true, q:q, o:o, a:a, e:e, notes:notes || null, order:n++ }); };
   window.L = function(s, c, q, items, need, tip, src){ QUESTIONS.push({ id:(src ? 'P:' + src : s + ':L' + h(q)), s:s, c:c, src:src || null, prof:!!src, t:'list', q:q, o:items, need:need, e:tip, order:n++ }); };
+  window.M = function(s, c, q, o, good, e, notes){ QUESTIONS.push({ id:s + ':M' + h(q), s:s, c:c, prof:false, t:'multi', q:q, o:o, good:good, e:e, notes:notes || null, order:n++ }); };
   window.O = function(s, c, q, ans, tip){ QUESTIONS.push({ id:s + ':O' + h(q), s:s, c:c, prof:false, t:'open', q:q, o:[ans], e:tip, order:n++ }); };
   window.Q = function(s, c, q, o, e){ QUESTIONS.push({ id:s + ':' + h(q), s:s, c:c, prof:false, q:q, o:o, a:0, e:e, order:n++ }); };
 })();
@@ -1657,74 +1663,234 @@ Test <b>unilatéral</b> : W = [t ; +∞[ avec P(Δ ≥ t) = α. Si Δ observé �
 `}
 );
 
-SIMPLE.p6 = `
-<p class="lead">Imagine que tu veux connaître la taille moyenne des étudiants de France. Impossible de mesurer tout le monde : tu en mesures 100 au hasard. Les <b>statistiques inférentielles</b>, c'est l'art de deviner la vérité sur <b>tout le monde</b> à partir de <b>quelques-uns</b>, en disant à quel point on est sûr.</p>
-<h3>Le vocabulaire</h3>
-<div class="dict">
-<div><span>Population</span><p>Tout le monde (tous les étudiants). Ce qu'on veut connaître.</p></div>
-<div><span>Échantillon / sondage</span><p>Les 100 qu'on mesure vraiment. On obtient 100 nombres (x₁, …, x₁₀₀).</p></div>
-<div><span>Loi mère</span><p>La « vraie » répartition des tailles dans la population. On ne la connaît pas : c'est ce qu'on cherche.</p></div>
-<div><span>Échantillon probabiliste</span><p>Le modèle mathématique : (X₁, …, Xₙ), n variables aléatoires <b>indépendantes</b> et de <b>même loi</b> (la loi mère).</p></div>
-</div>
-<h3>Pourquoi des variables aléatoires ?</h3>
-<p>Si tu refais le sondage avec 100 autres étudiants, tu obtiens d'autres nombres. Avant de tirer au sort, la taille du 1er étudiant est donc <b>aléatoire</b> : c'est X₁. Une fois l'échantillon tiré, elle vaut un nombre précis x₁ : c'est une <b>réalisation</b>.</p>
-<div class="key">Majuscule X = aléatoire (avant le tirage). Minuscule x = un nombre observé (après le tirage).</div>
-<p>On modélise le choix comme un tirage <b>avec remise</b>, où chacun a la même chance : ça garantit que l'échantillon est <b>représentatif</b> et que les mesures sont <b>indépendantes</b>.</p>
-`;
-SIMPLE.p7 = `
-<p class="lead">Un <b>estimateur</b>, c'est une <b>recette</b> pour deviner un nombre inconnu de la population à partir de l'échantillon. Exemple : pour deviner la moyenne, on prend la moyenne de l'échantillon.</p>
-<h3>Estimateur ou estimation ?</h3>
-<ul><li><b>Estimateur X̄</b> = la recette « fais la moyenne » : c'est une <b>variable aléatoire</b> (le résultat change selon l'échantillon).</li><li><b>Estimation mₑ</b> = le <b>nombre</b> obtenu sur ton échantillon (par exemple 172 cm).</li></ul>
-<h3>Un bon estimateur, c'est quoi ?</h3>
-<p>Pense à un tireur à l'arc :</p>
-<ul><li><b>Sans biais</b> : en moyenne, ses flèches sont centrées sur la cible. E(B) = θ.</li><li><b>Convergent</b> : sans biais, ET plus il s'entraîne (n grand), plus ses flèches se resserrent : Var(B) → 0.</li></ul>
-<p>La moyenne X̄ est un bon estimateur : centrée sur m, et son écart-type σ/√n diminue quand n grandit.</p>
-<h3>Le piège du n − 1</h3>
-<p>Si tu calcules la variance de l'échantillon en divisant par n, tu <b>sous-estimes</b> un peu la vraie variance (estimateur biaisé). Pour corriger, on divise par <b>n − 1</b> : σ̂² = σₑ² × n/(n − 1).</p>
-<h3>Proportion</h3>
-<p>Sur 200 étudiants, 50 ont un iPhone → p̂ = 50/200 = 0,25. C'est la meilleure estimation de la proportion dans la population.</p>
-<h3>Deux méthodes pour inventer un estimateur</h3>
-<ul><li><b>Méthode des moments</b> : on égale une formule de la loi (moyenne, moyenne des carrés…) à ce qu'on mesure sur l'échantillon.</li><li><b>Maximum de vraisemblance</b> : on choisit la valeur du paramètre qui rend <b>les données observées les plus probables</b>. On écrit L = produit des P(Xᵢ = xᵢ) et on cherche son maximum.</li></ul>
-`;
-SIMPLE.p8 = `
-<p class="lead">Une estimation seule (« 172 cm ») est forcément un peu fausse. Un <b>intervalle de confiance</b> donne une <b>fourchette</b> : « entre 170 et 174 cm, avec 95 % de confiance ».</p>
-<h3>L'idée</h3>
-<p>Grâce au théorème central limite, la moyenne X̄ suit (presque) une loi normale centrée sur la vraie moyenne m, d'écart-type σ/√n. Donc 95 % du temps, X̄ tombe à moins de <b>1,96 × σ/√n</b> de m. On retourne la phrase : m est à moins de 1,96 × σ/√n de ce qu'on a mesuré.</p>
-<div class="formula">IC = mesure ± t × (écart-type)/√n</div>
-<div class="key">Les 3 valeurs de t à connaître : <b>95 % → 1,96</b> · <b>99 % → 2,58</b> · <b>90 % → 1,645</b>.<br>Plus tu veux être sûre, plus l'intervalle est large.</div>
-<h3>Et si on ne connaît pas σ ?</h3>
-<p>C'est le cas en vrai ! On le remplace par l'écart-type corrigé σ̂ de l'échantillon, et pour compenser cette incertitude en plus, on prend t dans la table de <b>Student à n − 1 degrés de liberté</b> (un peu plus grand que 1,96).</p>
-<h3>Pour une proportion</h3>
-<p>Même principe : p̂ ± t × √(p̂(1 − p̂)) / √(n − 1). Il faut n &gt; 30.</p>
-<div class="ex">Sondage : 100 « oui » sur 400 → p̂ = 0,25, fourchette à 95 % ≈ [0,21 ; 0,29].</div>
-<h3>Pour une variance</h3>
-<p>On utilise la loi du <b>χ²</b> (khi-deux), car (n − 1)V/σ² suit une loi du χ². L'intervalle n'est pas symétrique.</p>
-`;
-SIMPLE.p9 = `
-<p class="lead">Un <b>test</b>, c'est un <b>procès</b>. L'hypothèse H₀ est l'accusé, présumé innocent. On ne la rejette que si les preuves (l'échantillon) sont très fortes contre elle.</p>
-<h3>Les deux hypothèses</h3>
-<ul><li><b>H₀ (hypothèse nulle)</b> : « rien de spécial » (la moyenne vaut 100, les variables sont indépendantes…). On raisonne en la supposant vraie.</li><li><b>H₁ (alternative)</b> : le contraire.</li></ul>
-<h3>Les deux erreurs possibles</h3>
-<div class="dict">
-<div><span>Erreur de 1ʳᵉ espèce (α)</span><p>Condamner un innocent : rejeter H₀ alors qu'elle est vraie. On la fixe petite : 5 % ou 1 %.</p></div>
-<div><span>Erreur de 2ᵉ espèce (β)</span><p>Relâcher un coupable : garder H₀ alors que H₁ est vraie.</p></div>
-<div><span>Puissance = 1 − β</span><p>La capacité à condamner un vrai coupable. On veut au moins 80 %.</p></div>
-</div>
-<p>On ne peut pas avoir α et β petits en même temps : être plus prudent pour ne pas condamner d'innocent (α petit) fait relâcher plus de coupables (β grand).</p>
-<h3>La méthode en 5 étapes</h3>
-<ol><li>Écrire H₀ et H₁.</li><li>Choisir la variable de décision (souvent un Z ou un T).</li><li>Fixer la zone de rejet selon α.</li><li>Calculer la valeur sur l'échantillon.</li><li>Si elle tombe dans la zone de rejet : on rejette H₀ (test « significatif »). Sinon on garde H₀.</li></ol>
-<div class="ex">On prétend que μ = 100 (σ = 15). Sur 36 personnes on trouve 105. z = (105 − 100)/(15/√36) = 5/2,5 = 2. Comme 2 &gt; 1,96, on rejette H₀ au risque 5 %.</div>
-<h3>Quel test pour quoi ?</h3>
-<ul>
-<li>Moyenne, σ connu → <b>test Z</b> (loi normale).</li>
-<li>Moyenne, σ inconnu → <b>test de Student</b> (n − 1 ddl).</li>
-<li>Variance → <b>test du χ²</b>.</li>
-<li>La loi est-elle normale ? → <b>qqnorm</b> (points sur la diagonale) ou <b>Shapiro-Wilk</b> (rejet si p-value &lt; α).</li>
-<li>Deux variables indépendantes ? → <b>χ² d'indépendance</b>, (k − 1)(l − 1) degrés de liberté.</li>
-</ul>
-<div class="key"><b>Bilatéral</b> = on regarde des deux côtés (μ ≠ μ₀). <b>Unilatéral</b> = d'un seul côté (μ &gt; μ₀, ou le χ² d'indépendance).</div>
-`;
 })();
+
+// Explications pas à pas — statistiques inférentielles (remplacent les versions courtes)
+SIMPLE.p6 = `
+<p class="lead">Ce chapitre ne contient presque pas de calcul. Il donne le <b>vocabulaire</b> de tout le 2ᵉ QCM. Si tu comprends les 5 mots en gras de cette page, tu as compris l'idée générale.</p>
+
+<h3>D'abord : lire les symboles</h3>
+<div class="dict">
+<div><span>n</span><p>Le nombre de personnes dans l'échantillon (ex. : 100 étudiants interrogés).</p></div>
+<div><span>Σ (sigma majuscule)</span><p>« Fais la somme ». Σ xᵢ = x₁ + x₂ + … + xₙ.</p></div>
+<div><span>m ou μ (mu)</span><p>La <b>vraie</b> moyenne de toute la population. On ne la connaît pas.</p></div>
+<div><span>σ (sigma minuscule)</span><p>Le <b>vrai</b> écart-type de la population (la dispersion). σ² est la variance.</p></div>
+<div><span>mₑ</span><p>La moyenne calculée sur <b>ton</b> échantillon (le « e » veut dire échantillon). On la connaît.</p></div>
+<div><span>Le chapeau ^ (θ̂, p̂, σ̂)</span><p>« Estimation de ». p̂ se lit « p chapeau » = ce que je devine pour p.</p></div>
+<div><span>θ (thêta)</span><p>N'importe quel paramètre inconnu qu'on veut deviner (une moyenne, une variance, une proportion…).</p></div>
+<div><span>α (alpha)</span><p>Le risque de se tromper qu'on accepte (5 % = 0,05 ou 1 % = 0,01).</p></div>
+</div>
+
+<h3>L'histoire de tout le chapitre</h3>
+<p>Tu veux connaître le temps moyen que les étudiants de France passent sur leur téléphone. Il y a 3 millions d'étudiants : impossible de tous les interroger. Tu en interroges <b>100 au hasard</b>.</p>
+<ul>
+<li>Les 3 millions d'étudiants = la <b>population</b>.</li>
+<li>Les 100 interrogés = l'<b>échantillon</b>. Les interroger = faire un <b>sondage</b> (ou échantillonnage).</li>
+<li>Tu obtiens 100 nombres : 3,5 h ; 2 h ; 5 h… On les note <b>x₁, x₂, …, x₁₀₀</b>.</li>
+</ul>
+
+<h3>Pourquoi parler de « variables aléatoires » ?</h3>
+<p>Le point qui bloque tout le monde : <b>avant</b> de tirer au sort, tu ne sais pas qui sera le 1ᵉʳ étudiant interrogé, donc tu ne sais pas son temps d'écran. Ce temps est <b>aléatoire</b> : on l'appelle <b>X₁</b> (majuscule). Pareil pour le 2ᵉ (X₂), etc.</p>
+<p><b>Après</b> le tirage, tu as un vrai nombre : x₁ = 3,5 h (minuscule).</p>
+<div class="key"><b>MAJUSCULE = avant le tirage = aléatoire.</b> &nbsp; <b>minuscule = après le tirage = un nombre.</b><br>Cette règle répond à beaucoup de questions du QCM.</div>
+<div class="def">L'<b>échantillon probabiliste</b>, c'est la liste (X₁, X₂, …, Xₙ) avec 2 propriétés :<br>
+1. les Xᵢ sont <b>indépendantes</b> (le temps du 1ᵉʳ ne dit rien sur le 2ᵉ) ;<br>
+2. elles ont <b>toutes la même loi</b>, qu'on appelle la <b>loi mère</b> (la vraie répartition des temps d'écran dans la population).</div>
+<p>La loi mère est <b>inconnue</b>. Tout le reste du cours sert à deviner des choses sur elle (sa moyenne, sa variance…).</p>
+<p>La liste de nombres (x₁, …, xₙ) obtenue s'appelle une <b>réalisation</b> de l'échantillon.</p>
+
+<h3>Le modèle du tirage</h3>
+<p>Le prof modélise le sondage comme un tirage <b>avec remise</b> où <b>chacun a la même chance</b> d'être choisi. Pourquoi ? Pour que l'échantillon soit <b>représentatif</b> et que les mesures soient <b>indépendantes</b>.</p>
+<p>Comme un échantillon est une suite de n individus, l'ensemble de tous les échantillons possibles est <b>Ω = Eⁿ</b> (E = la population).</p>
+
+<h3>À retenir pour le QCM</h3>
+<div class="formula">Échantillon probabiliste = (X₁, …, Xₙ) indépendantes, même loi (loi mère)<br>Réalisation = (x₁, …, xₙ), des nombres<br>Tirage avec remise, équiprobable, Ω = Eⁿ<br>Loi mère = inconnue = ce qu'on cherche</div>
+`;
+
+SIMPLE.p7 = `
+<p class="lead">Un <b>estimateur</b>, c'est une <b>recette de calcul</b> pour deviner un nombre inconnu de la population à partir de l'échantillon. Ce chapitre répond à : quelle recette utiliser, et comment savoir si elle est bonne ?</p>
+
+<h3>1. Estimateur ou estimation ? (la différence clé)</h3>
+<p>Compare avec une recette de gâteau :</p>
+<ul>
+<li>La <b>recette</b> « additionne toutes les valeurs et divise par n » = l'<b>estimateur</b>. On l'écrit avec des majuscules : <b>X̄ = (1/n) Σ Xᵢ</b>. Avant le tirage, son résultat est inconnu : c'est une <b>variable aléatoire</b>.</li>
+<li>Le <b>gâteau obtenu</b> avec tes vrais ingrédients = l'<b>estimation</b>. Ex. : mₑ = 3,2 h. C'est un <b>nombre</b>.</li>
+</ul>
+<div class="key">Estimat<b>eur</b> = la recette (aléatoire). Estimat<b>ion</b> = le résultat (un nombre).</div>
+
+<h3>2. Qu'est-ce qu'un bon estimateur ?</h3>
+<p>Imagine un tireur à l'arc qui vise le centre de la cible (la vraie valeur θ). Chaque sondage = une flèche.</p>
+<div class="dict">
+<div><span>Sans biais : E(B) = θ</span><p>En moyenne, ses flèches tombent au centre. Il ne vise pas systématiquement trop haut ou trop bas.</p></div>
+<div><span>Convergent</span><p>Sans biais <b>ET</b> Var(B) → 0 quand n grandit : plus l'échantillon est grand, plus les flèches se resserrent autour du centre.</p></div>
+</div>
+
+<h3>3. Pour la moyenne : X̄ marche très bien</h3>
+<p>Si chaque Xᵢ a pour moyenne m et écart-type σ :</p>
+<div class="formula">E(X̄) = m &nbsp;→ sans biais<br>Var(X̄) = σ²/n &nbsp;→ tend vers 0, donc convergent<br>σ(X̄) = σ/√n</div>
+<p><b>Pourquoi σ²/n ?</b> Quand on fait la moyenne de beaucoup de valeurs, les valeurs trop grandes et trop petites se compensent. Avec n = 100, l'écart-type de la moyenne est 10 fois plus petit (√100 = 10) que celui d'une seule valeur.</p>
+<div class="trap">Piège classique : σ(X̄) = σ/<b>√n</b>, pas σ/n. Et Var(X̄) = σ²/n (sans racine).</div>
+
+<h3>4. Pour la variance : il faut diviser par n − 1</h3>
+<p>Si on calcule la variance de l'échantillon « normalement » (en divisant par n), on obtient V′. Problème : V′ <b>sous-estime</b> un peu la vraie variance, car on mesure les écarts par rapport à mₑ (qui est déjà « au milieu » de nos données) au lieu de la vraie moyenne m. V′ est <b>biaisé</b> : E(V′) = σ² × (n−1)/n.</p>
+<p>On corrige en multipliant par n/(n − 1), ce qui revient à <b>diviser par n − 1</b> au lieu de n.</p>
+<div class="formula">σ̂² = σₑ² × n/(n − 1)</div>
+<div class="ex"><b>Exemple complet</b> : valeurs 2, 4, 6.<br>
+① Moyenne : mₑ = (2 + 4 + 6)/3 = 4.<br>
+② Écarts à la moyenne : −2, 0, +2. Au carré : 4, 0, 4.<br>
+③ Variance de l'échantillon : σₑ² = (4 + 0 + 4)/3 = 8/3 ≈ 2,67.<br>
+④ Correction : σ̂² = 8/3 × 3/2 = <b>4</b>. (Ou directement : (4 + 0 + 4)/(3 − 1) = 4.)<br>
+⑤ Écart-type estimé : σ̂ = √4 = <b>2</b>.</div>
+
+<h3>5. Pour une proportion : p̂ = k/n</h3>
+<p>On veut la proportion p d'étudiants qui ont un iPhone. Chaque personne interrogée donne 1 (oui) ou 0 (non) : chaque Xᵢ suit une <b>Bernoulli(p)</b>. La somme Σ Xᵢ compte les « oui » : elle suit une <b>binomiale B(n, p)</b>.</p>
+<div class="formula">p̂ = k/n &nbsp;&nbsp;(k = nombre de « oui ») &nbsp;&nbsp;&nbsp; Var(X̄) = p(1 − p)/n</div>
+<div class="ex">50 personnes, 20 ont un iPhone → p̂ = 20/50 = 0,4.</div>
+<div class="trap">Ce sont les Xᵢ qui sont Bernoulli. C'est la <b>somme</b> qui est binomiale.</div>
+
+<h3>6. Comment inventer un estimateur : 2 méthodes</h3>
+<p><b>Méthode des moments.</b> Les « moments » sont m₁ = E(X) (la moyenne) et m₂ = E(X²) (la moyenne des carrés). On cherche celui dont la formule contient θ, puis on le calcule sur l'échantillon.</p>
+<div class="ex"><b>Exemple du cours</b> : X uniforme sur ]−θ, θ[.<br>
+① m₁ = E(X) = 0 (la loi est symétrique autour de 0) : θ n'apparaît pas, inutilisable.<br>
+② m₂ = E(X²) = θ²/3 : θ apparaît !<br>
+③ Donc θ² = 3 × m₂. Sur l'échantillon, m₂ s'estime par (1/n) Σ Xᵢ².<br>
+④ Estimateur de θ² : <b>B = (3/n) Σ Xᵢ²</b>, et il est sans biais.</div>
+<p><b>Maximum de vraisemblance.</b> Idée : « ce que j'ai observé était sûrement probable ». On écrit la probabilité d'avoir obtenu exactement nos données : <b>L = P(X₁ = x₁) × P(X₂ = x₂) × … × P(Xₙ = xₙ)</b> (on multiplie car les Xᵢ sont indépendantes). Puis on cherche le θ qui rend L <b>le plus grand possible</b>. L'estimateur obtenu s'appelle l'<b>EMV</b>.</p>
+<div class="ex">Une pièce donne 7 « pile » sur 10 lancers. Quelle probabilité p de pile rend ce résultat le plus probable ? p = 0,7. C'est l'estimation de maximum de vraisemblance.</div>
+
+<h3>À retenir pour le QCM</h3>
+<div class="formula">Estimateur = v.a. (recette) ; estimation = nombre<br>Sans biais : E(B) = θ ; convergent : + Var(B) → 0<br>E(X̄) = m ; Var(X̄) = σ²/n ; σ(X̄) = σ/√n<br>Variance : diviser par n − 1 (σ̂² = σₑ² × n/(n−1))<br>Proportion : p̂ = k/n<br>Moments : égaler E(X) ou E(X²) ; vraisemblance : maximiser L</div>
+`;
+
+SIMPLE.p8 = `
+<p class="lead">Une estimation seule est presque toujours un peu fausse. Un <b>intervalle de confiance</b> donne une <b>fourchette</b> qui a de grandes chances de contenir la vraie valeur : « entre 2,9 h et 3,5 h, avec 95 % de confiance ».</p>
+
+<h3>1. L'idée en image</h3>
+<p>Tu lances un filet pour attraper un poisson invisible (la vraie moyenne m). Ton estimation mₑ, c'est l'endroit où tu lances. La <b>largeur du filet</b>, c'est la marge d'erreur. « 95 % de confiance » veut dire : avec cette méthode, 95 lancers sur 100 attrapent le poisson.</p>
+<div class="formula">Intervalle de confiance = estimation ± marge<br>marge = t × (écart-type de l'estimateur)</div>
+
+<h3>2. Le cas de base : la moyenne quand σ est connu</h3>
+<p>Grâce au <b>théorème central limite</b> (chapitre 4), la moyenne X̄ suit presque une loi normale, centrée sur m, d'écart-type σ/√n. Or dans une loi normale, 95 % des valeurs sont à moins de <b>1,96 écart-type</b> du centre. D'où :</p>
+<div class="formula">IC = [ mₑ − t × σ/√n ; mₑ + t × σ/√n ]</div>
+<div class="tablewrap"><table class="laws"><tr><th>Confiance</th><th>Risque α</th><th>t</th></tr><tr><td>90 %</td><td>0,10</td><td>1,645</td></tr><tr><td>95 %</td><td>0,05</td><td>1,96</td></tr><tr><td>99 %</td><td>0,01</td><td>2,58</td></tr></table></div>
+<p>D'où vient t ? On laisse α/2 de risque à gauche et α/2 à droite, donc t = F⁻¹(1 − α/2), où F est la fonction de répartition de N(0, 1). Pour α = 5 % : F⁻¹(0,975) = 1,96.</p>
+<div class="ex"><b>Méthode en 4 étapes</b> : n = 64, mₑ = 20, σ = 8, confiance 95 %.<br>
+① Écart-type de la moyenne : σ/√n = 8/√64 = 8/8 = <b>1</b>.<br>
+② t pour 95 % : <b>1,96</b>.<br>
+③ Marge : 1,96 × 1 = <b>1,96</b>.<br>
+④ IC = [20 − 1,96 ; 20 + 1,96] = <b>[18,04 ; 21,96]</b>.</div>
+<div class="key"><b>Trois réflexes</b> :<br>• Plus de confiance (99 %) → t plus grand → intervalle <b>plus large</b>.<br>• Plus de monde (n × 4) → √n × 2 → intervalle <b>2 fois plus étroit</b>.<br>• L'intervalle est toujours <b>centré sur mₑ</b>.</div>
+
+<h3>3. Et si on ne connaît pas σ ? (le cas réaliste)</h3>
+<p>On remplace σ par son estimation <b>σ̂</b> (écart-type corrigé, divisé par n − 1). Mais comme σ̂ est lui-même un peu incertain, on ajoute de la prudence : on lit t dans la table de la <b>loi de Student à n − 1 degrés de liberté</b>, qui donne un t un peu plus grand que 1,96.</p>
+<div class="formula">IC = [ mₑ − t × σ̂/√n ; mₑ + t × σ̂/√n ] &nbsp; avec t ← Student(n − 1)</div>
+<p>Condition : la loi mère doit être à peu près <b>normale</b>.</p>
+<p>D'où vient Student ? Du <b>théorème de Fisher</b> : si la loi mère est normale, alors (X̄ − m)/(S/√n) suit une Student à n − 1 degrés de liberté, et (n − 1)V/σ² suit un χ² à n − 1 degrés de liberté.</p>
+<div class="dict">
+<div><span>σ connu</span><p>Loi normale N(0,1), t = 1,96 à 95 %, on utilise σ.</p></div>
+<div><span>σ inconnu</span><p>Loi de Student (n − 1), t un peu plus grand, on utilise σ̂, loi mère normale.</p></div>
+</div>
+
+<h3>4. Pour une proportion</h3>
+<p>Même recette « estimation ± t × écart-type », avec :</p>
+<div class="formula">estimation = p̂ = k/n &nbsp;&nbsp; écart-type ≈ √(p̂(1 − p̂)) / √(n − 1)</div>
+<p>C'est la <b>méthode de Wald</b> (on remplace le p inconnu par p̂ dans l'écart-type). Elle s'appuie sur <b>De Moivre-Laplace</b> (la binomiale ressemble à une normale) et demande <b>n &gt; 30</b>.</p>
+<div class="ex"><b>Exemple</b> : 400 personnes, 100 « oui », 95 %.<br>
+① p̂ = 100/400 = 0,25.<br>
+② p̂(1 − p̂) = 0,25 × 0,75 = 0,1875 ; √0,1875 ≈ 0,433.<br>
+③ √(n − 1) = √399 ≈ 19,97 ; écart-type ≈ 0,433/19,97 ≈ 0,0217.<br>
+④ Marge = 1,96 × 0,0217 ≈ 0,042.<br>
+⑤ IC ≈ [0,25 − 0,042 ; 0,25 + 0,042] ≈ <b>[0,21 ; 0,29]</b>.</div>
+
+<h3>5. Pour une variance</h3>
+<p>Ici la loi utile est le <b>χ²</b> (khi-deux). On cherche deux valeurs k₁ (petite) et k₂ (grande) dans la table du χ², puis :</p>
+<div class="formula">IC de σ² = [ (n − 1)σ̂²/k₂ ; (n − 1)σ̂²/k₁ ]</div>
+<p>Attention : le grand k₂ donne la <b>petite</b> borne (on divise par un plus grand nombre). Et l'intervalle n'est <b>pas symétrique</b>.</p>
+<div class="note-block">Le diaporama dit « χ² à n degrés de liberté » ici ; d'après le théorème de Fisher, c'est n − 1 quand la moyenne est estimée.</div>
+
+<h3>6. Le contresens à éviter</h3>
+<div class="trap">« IC à 95 % = [48 ; 52] » ne veut <b>pas</b> dire que 95 % des gens ont une valeur entre 48 et 52. Ça parle de la <b>moyenne</b> : la méthode donne une fourchette qui contient la vraie moyenne dans 95 % des sondages.</div>
+`;
+
+SIMPLE.p9 = `
+<p class="lead">Un <b>test</b> sert à répondre par oui ou non à une question sur la population, en acceptant un petit risque de se tromper. Exemple : « Le temps d'écran moyen est-il vraiment de 3 h, comme l'affirme un article ? »</p>
+
+<h3>1. L'image du procès (à garder en tête)</h3>
+<div class="dict">
+<div><span>H₀ (hypothèse nulle)</span><p>L'accusé est <b>innocent</b>. C'est l'affirmation « par défaut » : μ = 3 h. On fait le raisonnement en la supposant vraie.</p></div>
+<div><span>H₁ (hypothèse alternative)</span><p>L'accusé est <b>coupable</b> : μ ≠ 3 h.</p></div>
+<div><span>L'échantillon</span><p>Les <b>preuves</b>.</p></div>
+<div><span>Rejeter H₀</span><p><b>Condamner</b> : les preuves sont trop fortes. On dit que le test est <b>significatif</b>.</p></div>
+<div><span>Conserver H₀</span><p><b>Acquitter faute de preuves</b>. Ça ne prouve pas l'innocence !</p></div>
+</div>
+
+<h3>2. Les deux erreurs possibles</h3>
+<div class="tablewrap"><table class="laws">
+<tr><th></th><th>En vrai : innocent (H₀ vraie)</th><th>En vrai : coupable (H₁ vraie)</th></tr>
+<tr><th>On acquitte (garde H₀)</th><td>✅ bien</td><td>❌ erreur de 2ᵉ espèce : <b>β</b></td></tr>
+<tr><th>On condamne (rejette H₀)</th><td>❌ erreur de 1ʳᵉ espèce : <b>α</b></td><td>✅ bien : <b>puissance = 1 − β</b></td></tr>
+</table></div>
+<ul>
+<li><b>α</b> = condamner un innocent = P(décider H₁ | H₀ vraie). On le <b>choisit</b> petit : 5 % ou 1 %.</li>
+<li><b>β</b> = relâcher un coupable = P(décider H₀ | H₁ vraie). En général inconnu.</li>
+<li><b>Puissance = 1 − β</b> = condamner un vrai coupable. On veut au moins 80 %.</li>
+</ul>
+<div class="key">Le balancier : si on veut ne presque jamais condamner d'innocent (α très petit), on relâche plus de coupables (β grand). On ne peut pas avoir α et β petits en même temps.</div>
+
+<h3>3. La méthode en 5 étapes (toujours la même)</h3>
+<ol>
+<li><b>Hypothèses</b> : H₀ : μ = μ₀ ; H₁ : μ ≠ μ₀ (ou μ &gt; μ₀).</li>
+<li><b>Variable de décision</b> : un nombre calculé à partir de l'échantillon, dont on connaît la loi si H₀ est vraie (souvent Z ou T).</li>
+<li><b>Zone de rejet W</b> : les valeurs « trop extrêmes » pour être compatibles avec H₀. Sa probabilité sous H₀ vaut α.</li>
+<li><b>Valeur observée</b> : on calcule la variable de décision avec nos données.</li>
+<li><b>Conclusion</b> : dans W → on rejette H₀ (risque α). Hors de W → on garde H₀ (risque β).</li>
+</ol>
+
+<h3>4. Exemple complet : le test Z (σ connu)</h3>
+<div class="ex">Un article dit que la moyenne vaut μ₀ = 50. On sait que σ = 10. Sur n = 25 personnes, on trouve une moyenne de 54. Risque α = 5 %.<br>
+① H₀ : μ = 50 ; H₁ : μ ≠ 50 (bilatéral).<br>
+② Variable de décision : Z = (X̄ − μ₀)/(σ/√n), qui suit N(0, 1) si H₀ est vraie.<br>
+③ Zone de rejet à 5 % : |z| ≥ 1,96.<br>
+④ Valeur observée : σ/√n = 10/5 = 2, donc z = (54 − 50)/2 = <b>2</b>.<br>
+⑤ |2| ≥ 1,96 → <b>on rejette H₀</b> au risque 5 %. (À 1 %, le seuil est 2,58 : 2 &lt; 2,58, on garderait H₀.)</div>
+<p><b>Comment interpréter z ?</b> z = 2 veut dire « la moyenne observée est à 2 écarts-types de ce que prétend H₀ ». C'est rare si H₀ est vraie (moins de 5 % de chances), donc on doute de H₀.</p>
+
+<h3>5. Bilatéral ou unilatéral ?</h3>
+<ul>
+<li><b>Bilatéral</b> (H₁ : μ ≠ μ₀) : on rejette si c'est trop grand <b>ou</b> trop petit. Zone de rejet des deux côtés, seuil 1,96 à 5 %.</li>
+<li><b>Unilatéral</b> (H₁ : μ &gt; μ₀) : on ne rejette que si c'est trop grand. Tout le risque d'un seul côté : P(Z &gt; t) = 5 % donne t ≈ 1,645.</li>
+</ul>
+
+<h3>6. Quel test choisir ?</h3>
+<div class="tablewrap"><table class="laws">
+<tr><th>Question</th><th>Test</th><th>Loi sous H₀</th></tr>
+<tr><td>Moyenne, σ connu</td><td>Test Z</td><td>N(0, 1)</td></tr>
+<tr><td>Moyenne, σ inconnu</td><td>Test de Student</td><td>Student(n − 1)</td></tr>
+<tr><td>Variance, μ connue</td><td>Test du χ²</td><td>χ²(n)</td></tr>
+<tr><td>La loi est-elle normale ?</td><td>qqnorm, Shapiro-Wilk</td><td>p-value</td></tr>
+<tr><td>X et Y indépendantes ?</td><td>χ² d'indépendance</td><td>χ²((k−1)(l−1))</td></tr>
+</table></div>
+<p>Les 3 premiers sont <b>paramétriques</b> (ils supposent une loi normale et testent un paramètre). Les 2 derniers sont <b>non paramétriques</b> (aucune supposition sur la loi).</p>
+
+<h3>7. La p-value (Shapiro-Wilk)</h3>
+<p>La p-value est la probabilité d'observer des données aussi « bizarres » si H₀ était vraie. <b>Petite p-value = preuves fortes contre H₀.</b></p>
+<div class="formula">p-value &lt; α → on rejette H₀<br>p-value ≥ α → on garde H₀</div>
+<div class="ex">Shapiro-Wilk, H₀ = « la loi est normale », α = 5 %.<br>p-value = 0,003 → 0,003 &lt; 0,05 → on rejette : la loi n'est pas normale (pas de test de Student !).<br>p-value = 0,42 → on garde la normalité (sans l'avoir prouvée).</div>
+<p><b>qqnorm</b> : un graphique. Si les points sont alignés sur la diagonale, la loi est normale.</p>
+
+<h3>8. Le χ² d'indépendance, pas à pas</h3>
+<p>Question : le genre et le choix de spécialité sont-ils indépendants ? On a un tableau d'effectifs observés nᵢⱼ.</p>
+<ol>
+<li>Pour chaque case, l'effectif <b>théorique</b> (ce qu'on aurait si c'était indépendant) : <b>n′ᵢⱼ = (total de la ligne × total de la colonne) / n</b>.</li>
+<li>On mesure l'écart entre observé et théorique : <b>Δ = Σ (nᵢⱼ − n′ᵢⱼ)² / n′ᵢⱼ</b>.</li>
+<li>Sous H₀, Δ suit un χ² à <b>(lignes − 1) × (colonnes − 1)</b> degrés de liberté.</li>
+<li>Test <b>unilatéral</b> : si Δ est trop grand (≥ t), on rejette l'indépendance.</li>
+</ol>
+<div class="ex">Tableau 2 × 3, n = 100, totaux de lignes 40 et 60, totaux de colonnes 30, 50, 20.<br>n′₁₁ = 40 × 30/100 = <b>12</b>. Degrés de liberté = (2 − 1)(3 − 1) = <b>2</b>.</div>
+
+<h3>À retenir pour le QCM</h3>
+<div class="formula">α = P(H₁ | H₀ vraie) ; β = P(H₀ | H₁ vraie) ; puissance = 1 − β<br>Rejeter H₀ = significatif (risque α) ; garder H₀ ≠ prouver H₀<br>Z = (x̄ − μ₀)/(σ/√n) ; seuil 1,96 (5 %), 2,58 (1 %), 1,645 (unilatéral 5 %)<br>σ inconnu → Student(n − 1) ; χ² indépendance → (k−1)(l−1) ddl, unilatéral<br>p-value &lt; α → on rejette</div>
+`;
 
 // Questions de révision — statistiques inférentielles (2ᵉ QCM)
 // p6 Échantillonnage
@@ -1817,6 +1983,181 @@ Q('proba','p9',"Tableau de contingence à 3 lignes et 4 colonnes : combien de de
 Q('proba','p9',"Quelle fonction R applique le test du χ² à un tableau de contingence ?",["chisq.test(mat)","shapiro.test(mat)","z.test(mat)","qqnorm(mat)"],"Diapo 61.");
 Q('proba','p9',"Un test d'adéquation porte sur :",["la loi mère de la population","l'indépendance de deux variables","la comparaison de deux moyennes uniquement","la taille de l'échantillon"],"Autres tests : comparaison d'échantillons, proportion.");
 Q('proba','p9',"Dans l'ordre, quelles sont les 5 étapes d'un test ?",["Hypothèses, variable de décision, région critique, valeur observée, conclusion","Valeur observée, hypothèses, conclusion, variable, région critique","Région critique, hypothèses, conclusion, variable, valeur observée","Conclusion, hypothèses, variable, valeur observée, région critique"],"Diapo 51.");
+
+// Questions difficiles à réponses multiples — 2ᵉ QCM (stats inférentielles)
+// M(subject, chapitre, question, options, [indices des bonnes réponses], explication, notes par option)
+
+// ---------- p6 Échantillonnage ----------
+M('proba','p6',"(X₁, …, Xₙ) est un échantillon probabiliste. Cochez les affirmations vraies.",
+ ["Chaque Xᵢ est une variable aléatoire","Les Xᵢ sont deux à deux indépendantes","Les Xᵢ suivent toutes la même loi, la loi mère","(x₁, …, xₙ) est un échantillon probabiliste","La loi mère est en général connue"],[0,1,2],
+ "Échantillon probabiliste = n variables aléatoires indépendantes de même loi (la loi mère). La liste de nombres (x₁, …, xₙ) n'est qu'une réalisation, et la loi mère est justement ce qu'on ne connaît pas.",
+ ["Oui : avant le tirage, la valeur est aléatoire.","Oui : c'est grâce au tirage avec remise.","Oui : c'est la définition de la loi mère.","Non : ce sont des nombres, c'est une réalisation de l'échantillon.","Non : elle est inconnue, c'est ce qu'on cherche."]);
+M('proba','p6',"Dans le modèle du cours, le choix d'un échantillon de taille n dans une population E…",
+ ["est un tirage au sort avec remise","donne à chaque individu la même probabilité d'être choisi","a pour univers Ω = Eⁿ","est un tirage sans remise","a pour univers Ω = E"],[0,1,2],
+ "Tirage avec remise et équiprobable ; un résultat est un n-uplet d'individus, donc Ω = Eⁿ.",
+ ["Oui.","Oui.","Oui : un échantillon = n individus.","Non : avec remise.","Non : Ω contient des n-uplets, pas des individus seuls."]);
+M('proba','p6',"Parmi les objets suivants, lesquels sont des NOMBRES (et non des variables aléatoires) ?",
+ ["x₃, la valeur mesurée sur le 3ᵉ individu","mₑ, la moyenne calculée sur l'échantillon","X̄ = (1/n) Σ Xᵢ","X₃","p̂ = k/n calculé sur un sondage"],[0,1,4],
+ "Minuscules et valeurs calculées sur un échantillon précis = nombres. Majuscules (X₃, X̄) = variables aléatoires.",
+ ["Nombre : c'est une valeur observée.","Nombre : c'est une estimation.","Variable aléatoire : c'est l'estimateur.","Variable aléatoire.","Nombre : c'est une estimation ponctuelle."]);
+M('proba','p6',"Pourquoi le cours modélise-t-il le sondage par un tirage avec remise équiprobable ?",
+ ["Pour que l'échantillon soit représentatif","Pour que les mesures soient indépendantes","Pour que la loi mère soit normale","Pour que la variance soit nulle"],[0,1],
+ "Remarque du cours : l'échantillon est assuré d'être représentatif, et les mesures indépendantes entre elles.",
+ ["Oui.","Oui.","Non : le tirage ne change pas la loi de la population.","Non : aucun rapport."]);
+M('proba','p6',"Quel est le but des statistiques inférentielles ?",
+ ["Décrire seulement l'échantillon, sans rien en déduire","En savoir plus sur la loi mère à partir d'un échantillon","Mesurer le caractère sur toute la population","Calculer des probabilités sans aucune donnée"],[1],
+ "Une seule bonne réponse : on infère (on déduit) des informations sur la population à partir d'un échantillon.",
+ ["Ça, c'est la statistique descriptive.","Oui.","Justement, on ne peut pas.","On part toujours d'un échantillon."]);
+
+// ---------- p7 Estimateurs ----------
+M('proba','p7',"Les Xᵢ ont pour espérance m et écart-type σ. On pose X̄ = (1/n) Σ Xᵢ. Cochez les affirmations vraies.",
+ ["E(X̄) = m","Var(X̄) = σ²/n","σ(X̄) = σ/n","X̄ est un estimateur sans biais de m","X̄ est un estimateur convergent de m"],[0,1,3,4],
+ "E(X̄) = m (sans biais) et Var(X̄) = σ²/n → 0 (convergent). L'écart-type est σ/√n, pas σ/n.",
+ ["Par linéarité de l'espérance.","Les Xᵢ sont indépendantes : nσ²/n².","Piège : c'est σ/√n.","Car E(X̄) = m.","Sans biais et variance qui tend vers 0."]);
+M('proba','p7',"On considère V′ = (1/n) Σ (Xᵢ − X̄)². Cochez les affirmations vraies.",
+ ["V′ est un estimateur biaisé de σ²","E(V′) = σ² (n − 1)/n","En moyenne, V′ sous-estime σ²","V′ est sans biais","V = n/(n − 1) · V′ est sans biais pour σ²"],[0,1,2,4],
+ "E(V′) = σ²(n−1)/n < σ² : V′ sous-estime. On corrige en multipliant par n/(n−1), ce qui revient à diviser par n − 1.",
+ ["Oui.","Formule du cours.","Car (n−1)/n < 1.","Non, c'est V qui l'est.","Oui : c'est l'estimateur corrigé."]);
+M('proba','p7',"B est un estimateur convergent du paramètre θ si et seulement si…",
+ ["E(B) = θ","Var(B) → 0 quand n → ∞","B = θ pour tout échantillon","Var(B) = 0 pour tout n","E(B) → 0"],[0,1],
+ "Définition du cours : sans biais ET variance qui tend vers 0 quand n grandit.",
+ ["Condition 1 (sans biais).","Condition 2.","Impossible : B est aléatoire.","Trop fort : elle doit seulement tendre vers 0.","Non, c'est E(B) = θ."]);
+M('proba','p7',"Lesquels sont des ESTIMATEURS (variables aléatoires) ?",
+ ["X̄ = (1/n) Σ Xᵢ","V = (1/(n−1)) Σ (Xᵢ − X̄)²","mₑ = 12,3","(3/n) Σ Xᵢ²","θ, le paramètre inconnu"],[0,1,3],
+ "Un estimateur est une variable aléatoire fonction des Xᵢ. mₑ est une estimation (un nombre) et θ est le paramètre (un nombre inconnu).",
+ ["Estimateur de m.","Estimateur de σ².","Nombre : estimation ponctuelle.","Estimateur de θ² (méthode des moments).","C'est ce qu'on cherche, pas un estimateur."]);
+M('proba','p7',"Un sondage donne les valeurs 2, 4 et 6. Cochez les affirmations vraies.",
+ ["La moyenne mₑ vaut 4","La variance empirique σₑ² vaut 8/3","L'estimation sans biais de σ² vaut 4","σ̂ = 2","L'estimation sans biais de σ² vaut 8/3"],[0,1,2,3],
+ "mₑ = 12/3 = 4. Écarts² : 4, 0, 4 → σₑ² = 8/3. Correction : 8/3 × 3/2 = 4, donc σ̂ = 2.",
+ ["(2+4+6)/3.","(4+0+4)/3.","8/3 × n/(n−1) = 8/3 × 3/2.","√4.","Non : il faut corriger par n/(n−1)."]);
+M('proba','p7',"On estime une proportion p sur n = 50 personnes ; 20 ont la caractéristique. Cochez les affirmations vraies.",
+ ["p̂ = 0,4","Chaque Xᵢ suit une loi de Bernoulli de paramètre p","Σ Xᵢ suit une loi binomiale B(50, p)","Var(X̄) = p(1 − p)/50","Chaque Xᵢ suit une loi binomiale B(50, p)"],[0,1,2,3],
+ "p̂ = 20/50. Chaque individu donne 1 ou 0 (Bernoulli), la somme compte les « 1 » (binomiale), et Var(X̄) = p(1−p)/n.",
+ ["20/50.","Oui.","Oui.","np(1−p)/n².","Non : c'est la somme qui est binomiale, pas chaque Xᵢ."]);
+M('proba','p7',"Méthode du maximum de vraisemblance : cochez les affirmations vraies.",
+ ["On écrit L(θ, x₁, …, xₙ) = P(X₁ = x₁) × … × P(Xₙ = xₙ)","On cherche θ qui maximise L","On cherche θ qui minimise L","L'estimateur obtenu s'appelle l'EMV","On égale un moment théorique à un moment de l'échantillon"],[0,1,3],
+ "On choisit θ qui rend les données observées les plus probables : on maximise la vraisemblance. Égaler des moments, c'est l'autre méthode.",
+ ["Produit grâce à l'indépendance.","Oui.","Non : on maximise.","Estimateur de maximum de vraisemblance.","Ça, c'est la méthode des moments."]);
+M('proba','p7',"Les Xᵢ suivent une loi uniforme sur ]−θ, θ[. Méthode des moments : cochez les affirmations vraies.",
+ ["m₁ = E(Xᵢ) = 0","m₂ = E(Xᵢ²) = θ²/3","Le moment d'ordre 1 ne permet pas d'estimer θ","B = (3/n) Σ Xᵢ² est un estimateur sans biais de θ²","X̄ est un estimateur de θ"],[0,1,2,3],
+ "La loi est symétrique : m₁ = 0 ne contient pas θ. On passe à m₂ = θ²/3, d'où B = 3 × (moyenne des Xᵢ²).",
+ ["Symétrique autour de 0.","Var = (2θ)²/12 = θ²/3.","Il vaut 0 quel que soit θ.","E(B) = 3 × θ²/3.","Non : E(X̄) = 0."]);
+M('proba','p7',"Cochez les ESTIMATIONS PONCTUELLES (et pas les estimateurs).",
+ ["X̄","mₑ = 172 cm, calculé sur l'échantillon","V","Θ, l'EMV"],[1],
+ "Une seule bonne réponse : une estimation ponctuelle est un nombre obtenu sur un échantillon concret.",
+ ["Estimateur (aléatoire).","Oui : un nombre.","Estimateur.","Estimateur."]);
+M('proba','p7',"Sur n = 5 valeurs, la variance mesurée est σₑ² = 8. Cochez les affirmations vraies.",
+ ["L'estimation sans biais de σ² vaut 10","L'estimation de σ vaut √10","L'estimation sans biais de σ² vaut 6,4","L'estimation sans biais de σ² vaut 8"],[0,1],
+ "σ̂² = σₑ² × n/(n−1) = 8 × 5/4 = 10, et σ̂ = √10 ≈ 3,16.",
+ ["8 × 5/4.","Racine de σ̂².","Erreur : 8 × 4/5 (correction à l'envers).","Oubli de la correction."]);
+
+// ---------- p8 Intervalles de confiance ----------
+M('proba','p8',"Intervalle de confiance de la moyenne m avec σ connu : cochez les affirmations vraies.",
+ ["IC = [mₑ − tσ/√n ; mₑ + tσ/√n]","t = F⁻¹(1 − α/2), F fonction de répartition de N(0, 1)","Pour α = 5 %, t = 1,96","Pour α = 5 %, t = 1,645","t = F⁻¹(1 − α)"],[0,1,2],
+ "On laisse α/2 de chaque côté, d'où F⁻¹(1 − α/2). À 95 %, t = 1,96. 1,645 correspond à α = 10 % en bilatéral.",
+ ["Formule du cours.","α/2 de chaque côté.","Oui.","Non : c'est pour α = 10 %.","Non : ce serait un intervalle unilatéral."]);
+M('proba','p8',"On passe d'un intervalle de confiance à 95 % à un intervalle à 99 %. Que se passe-t-il ?",
+ ["t passe de 1,96 à 2,58","L'intervalle devient plus large","Le risque α diminue","L'intervalle devient plus étroit"],[0,1,2],
+ "Plus on veut être sûr (α plus petit), plus il faut une fourchette large.",
+ ["Tableau du cours.","t plus grand → marge plus grande.","α passe de 0,05 à 0,01.","C'est l'inverse."]);
+M('proba','p8',"On multiplie la taille de l'échantillon par 4 (même σ, même α). Que se passe-t-il ?",
+ ["σ/√n est divisé par 2","La largeur de l'intervalle est divisée par 2","La largeur de l'intervalle est divisée par 4","Le niveau de confiance change"],[0,1],
+ "√(4n) = 2√n : la marge t·σ/√n est divisée par 2, pas par 4.",
+ ["√4 = 2.","Oui.","Piège : c'est √4.","Non : α ne dépend pas de n."]);
+M('proba','p8',"n = 64, mₑ = 20, σ = 8, α = 5 %. Cochez les affirmations vraies.",
+ ["σ/√n = 1","IC = [18,04 ; 21,96]","La demi-largeur vaut 1,96","IC = [4,32 ; 35,68]","IC = [17,42 ; 22,58]"],[0,1,2],
+ "σ/√n = 8/8 = 1 ; marge = 1,96 × 1 ; IC = 20 ± 1,96.",
+ ["8/√64.","20 ± 1,96.","t × σ/√n.","Oubli du √n (20 ± 1,96 × 8).","C'est avec t = 2,58 (99 %)."]);
+M('proba','p8',"Intervalle de confiance de la moyenne quand σ est INCONNU : cochez les affirmations vraies.",
+ ["t se lit dans la loi de Student à n − 1 degrés de liberté","On remplace σ par l'écart-type corrigé σ̂","Il faut que la loi mère soit approximativement normale","t se lit dans la loi N(0, 1)","t se lit dans la loi de Student à n degrés de liberté"],[0,1,2],
+ "Les 3 changements du cours : Student au lieu de N(0,1), σ̂ au lieu de σ, et vérifier la normalité.",
+ ["Oui.","Oui.","Oui.","Non : c'est le cas σ connu.","Non : n − 1."]);
+M('proba','p8',"La loi mère est N(m, σ). Cochez les affirmations vraies (théorème de Fisher).",
+ ["(n − 1)V/σ² suit un χ² à n − 1 degrés de liberté","(X̄ − m)/(S/√n) suit une loi de Student à n − 1 degrés de liberté","(X̄ − m)/(S/√n) suit une loi N(0, 1)","(n − 1)V/σ² suit une loi de Student"],[0,1],
+ "Fisher : la variance corrigée donne un χ²(n−1), et la moyenne standardisée avec S donne une Student(n−1).",
+ ["Point 3 du théorème.","Point 4 du théorème.","Non : avec S (estimé), c'est Student.","Non : c'est un χ²."]);
+M('proba','p8',"Intervalle de confiance de la variance σ² : cochez les affirmations vraies.",
+ ["On utilise la loi du χ²","Les bornes sont (n−1)σ̂²/k₂ et (n−1)σ̂²/k₁","On prend souvent F(k₁) = α/2 et F(k₂) = 1 − α/2","L'intervalle est symétrique autour de σ̂²","On utilise la loi de Student"],[0,1,2],
+ "Q = (n−1)V/σ² suit un χ² ; on l'encadre entre k₁ et k₂, puis on isole σ². Le χ² n'est pas symétrique, l'intervalle non plus.",
+ ["Oui.","Attention : k₂ (le plus grand) donne la plus petite borne.","Oui.","Non : le χ² est asymétrique.","Non."]);
+M('proba','p8',"Proportion : n = 400 personnes, k = 100 répondent oui, α = 5 %. Cochez les affirmations vraies.",
+ ["p̂ = 0,25","√(p̂(1 − p̂))/√(n − 1) ≈ 0,0217","IC ≈ [0,21 ; 0,29]","IC ≈ [0,24 ; 0,26]","La méthode suppose n > 30"],[0,1,2,4],
+ "p̂ = 100/400. σ̂ = √(0,1875)/√399 ≈ 0,433/19,97. Marge = 1,96 × 0,0217 ≈ 0,042.",
+ ["k/n.","Méthode de Wald.","0,25 ± 0,042.","Trop étroit : oubli du facteur t ou de la racine.","Condition du cours."]);
+M('proba','p8',"On obtient l'intervalle de confiance à 95 % [48 ; 52] pour la moyenne m. Cochez les affirmations vraies.",
+ ["mₑ = 50, le centre de l'intervalle","Si on refaisait beaucoup de sondages, environ 95 % des intervalles obtenus contiendraient m","95 % des individus de la population ont une valeur entre 48 et 52","L'intervalle à 99 % serait plus étroit"],[0,1],
+ "L'intervalle est centré sur l'estimation mₑ. Le 95 % porte sur la méthode (la fourchette), pas sur les individus.",
+ ["IC = mₑ ± marge.","C'est le sens de P(B ∈ [θ₁ ; θ₂]) = 1 − α.","Piège : l'intervalle concerne la moyenne, pas les individus.","Plus large."]);
+M('proba','p8',"Quel théorème permet d'approcher la binomiale par une loi normale pour l'intervalle d'une proportion ?",
+ ["Le théorème de Fisher","Le théorème de De Moivre-Laplace","La formule de Bayes","Le test de Shapiro-Wilk"],[1],
+ "Une seule bonne réponse : De Moivre-Laplace (B(n, p) ≈ N(np, √(np(1−p))) pour n grand).",
+ ["Il concerne une loi mère normale.","Oui.","Aucun rapport.","C'est un test de normalité."]);
+
+// ---------- p9 Tests ----------
+M('proba','p9',"Le risque α d'un test : cochez les affirmations vraies.",
+ ["α = P(décider H₁ | H₀ vraie)","C'est le risque de première espèce","On le fixe souvent à 5 % ou 1 %","α = P(décider H₀ | H₁ vraie)","α est la puissance du test"],[0,1,2],
+ "α = rejeter H₀ à tort (« condamner un innocent »). P(décider H₀ | H₁ vraie), c'est β.",
+ ["Définition.","Oui.","Oui.","Non : c'est β.","Non : la puissance est 1 − β."]);
+M('proba','p9',"Risque β et puissance : cochez les affirmations vraies.",
+ ["β = P(décider H₀ | H₁ vraie)","La puissance vaut 1 − β","La puissance = P(décider H₁ | H₁ vraie)","La puissance vaut 1 − α","On exige souvent une puissance d'au moins 80 %"],[0,1,2,4],
+ "β = garder H₀ à tort. La puissance = rejeter H₀ à raison = 1 − β.",
+ ["Erreur de 2ᵉ espèce.","Oui.","Oui.","Non : 1 − α = P(garder H₀ | H₀ vraie).","Remarque du cours."]);
+M('proba','p9',"On choisit un risque α plus petit (1 % au lieu de 5 %). Que se passe-t-il ?",
+ ["β augmente","La zone de rejet devient plus petite","Il devient plus difficile de rejeter H₀","La puissance augmente"],[0,1,2],
+ "On ne peut pas avoir α et β petits en même temps : en étant plus prudent, on rejette moins souvent H₀, donc on rate plus souvent H₁.",
+ ["Oui.","t passe de 1,96 à 2,58.","Oui.","Non : β augmente donc 1 − β diminue."]);
+M('proba','p9',"La valeur observée n'est PAS dans la zone de rejet W. Cochez les affirmations vraies.",
+ ["Le test n'est pas significatif","On conserve H₀ par défaut","On a prouvé que H₀ est vraie","Le risque de se tromper est β, en général inconnu","On rejette H₀"],[0,1,3],
+ "Garder H₀ ne prouve rien : on manque seulement de preuves contre elle (comme un acquittement faute de preuves).",
+ ["Oui.","Oui.","Piège : on ne prouve jamais H₀.","Erreur possible de 2ᵉ espèce.","Non."]);
+M('proba','p9',"La valeur observée est dans la zone de rejet W. Cochez les affirmations vraies.",
+ ["Le test est significatif au niveau α","On rejette H₀ et on décide H₁","Le risque de se tromper est α","H₁ est vraie avec certitude"],[0,1,2],
+ "Rejeter H₀ comporte toujours un risque α de se tromper.",
+ ["Oui.","Oui.","Erreur de 1ʳᵉ espèce possible.","Jamais de certitude en statistique."]);
+M('proba','p9',"Test bilatéral H₀ : μ = 50 contre H₁ : μ ≠ 50, σ = 10 connu, n = 25, moyenne observée 54. Cochez les affirmations vraies.",
+ ["z = 2","On rejette H₀ au risque 5 %","On rejette H₀ au risque 1 %","Sous H₀, Z suit une loi N(0, 1)","z = 0,4"],[0,1,3],
+ "z = (54 − 50)/(10/√25) = 4/2 = 2. Rejet à 5 % car 2 ≥ 1,96, mais pas à 1 % car 2 < 2,58.",
+ ["4/2.","2 ≥ 1,96.","Non : 2 < 2,58.","Test d'espérance avec σ connu.","Oubli du √n (4/10)."]);
+M('proba','p9',"Test unilatéral H₀ : μ = μ₀ contre H₁ : μ > μ₀ (σ connu), α = 5 %. Cochez les affirmations vraies.",
+ ["La zone de rejet est W = [t ; +∞[","t vérifie P(Z > t) = 0,05, soit t ≈ 1,645","t = 1,96","La zone de rejet est des deux côtés"],[0,1],
+ "En unilatéral, tout le risque α est d'un seul côté : P(Z > t) = 5 % donne t ≈ 1,645 (la même valeur que α = 10 % en bilatéral).",
+ ["Un seul côté.","Oui.","Non : 1,96 laisse seulement 2,5 % à droite.","Non : c'est le bilatéral."]);
+M('proba','p9',"Test de Student sur la moyenne : cochez les affirmations vraies.",
+ ["On l'utilise quand σ est inconnu","Sous H₀, T suit une loi de Student à n − 1 degrés de liberté","On utilise S, l'écart-type corrigé","On suppose la loi mère normale","Sous H₀, T suit une loi N(0, 1)"],[0,1,2,3],
+ "T = (X̄ − μ₀)/(S/√n) ~ St(n − 1), avec une loi mère N(μ, σ).",
+ ["Oui.","Oui.","S = √V.","Hypothèse du test.","Non : c'est le test Z (σ connu)."]);
+M('proba','p9',"Cochez les tests NON paramétriques.",
+ ["Le test de Shapiro-Wilk","Le test du χ² d'indépendance","Le test de Student sur la moyenne","Le test d'espérance avec σ connu","Le test d'adéquation"],[0,1,4],
+ "Non paramétrique = aucune supposition sur la forme de la loi (normalité, indépendance, adéquation).",
+ ["Test de normalité.","Test d'indépendance.","Paramétrique (porte sur μ).","Paramétrique.","Porte sur la loi elle-même."]);
+M('proba','p9',"Cochez les tests UNILATÉRAUX.",
+ ["Le test du χ² d'indépendance","H₀ : μ = μ₀ contre H₁ : μ > μ₀","H₀ : μ = μ₀ contre H₁ : μ ≠ μ₀"],[0,1],
+ "Unilatéral = zone de rejet d'un seul côté. « ≠ » regarde des deux côtés : bilatéral.",
+ ["W = [t ; +∞[.","Un seul sens.","Bilatéral."]);
+M('proba','p9',"Tableau de contingence 2 × 3, n = 100. Totaux des lignes : 40 et 60. Totaux des colonnes : 30, 50 et 20. Cochez les affirmations vraies.",
+ ["L'effectif théorique n′₁₁ vaut 12","Le nombre de degrés de liberté vaut 2","Le nombre de degrés de liberté vaut 6","Le test est unilatéral","On rejette l'indépendance si Δ observé ≥ t"],[0,1,3,4],
+ "n′₁₁ = 40 × 30/100 = 12. ddl = (2 − 1)(3 − 1) = 2. Zone de rejet [t ; +∞[.",
+ ["n₁• × n•₁ / n.","(k−1)(l−1).","Non : 6 = 2 × 3, on a oublié les −1.","Oui.","Oui."]);
+M('proba','p9',"Test de Shapiro-Wilk au risque 5 % : la p-value vaut 0,003. Cochez les affirmations vraies.",
+ ["H₀ est « la loi mère est normale »","On rejette H₀","On ne peut pas supposer la loi normale","On peut appliquer un test de Student sans problème"],[0,1,2],
+ "p-value < α → test significatif → on rejette la normalité. Or le test de Student suppose une loi normale.",
+ ["Oui.","0,003 < 0,05.","Oui.","Non : sa condition n'est pas remplie."]);
+M('proba','p9',"Test de Shapiro-Wilk au risque 5 % : la p-value vaut 0,42. Quelle(s) conclusion(s) ?",
+ ["On ne rejette pas la normalité","On a prouvé que la loi mère est normale","On rejette la normalité"],[0],
+ "Une seule bonne réponse : p-value > α, le test n'est pas significatif. On garde H₀ par défaut, sans l'avoir prouvée.",
+ ["Oui.","Piège : on ne prouve jamais H₀.","Non : 0,42 > 0,05."]);
+M('proba','p9',"Fonctions R du cours : cochez les associations correctes.",
+ ["shapiro.test : test de normalité","chisq.test : test du χ² d'indépendance","z.test (TeachingDemos) : test d'espérance σ connu","qqnorm : renvoie une p-value"],[0,1,2],
+ "qqnorm trace un graphique (quantiles), il ne donne pas de p-value.",
+ ["Oui.","Oui.","Oui.","Non : c'est un graphique."]);
+M('proba','p9',"Test sur la variance avec μ connue : cochez les affirmations vraies.",
+ ["La variable de décision est χ² = nV/σ₀²","Sous H₀, elle suit un χ² à n degrés de liberté","On rejette H₀ si la valeur sort de ]t₁ ; t₂[","On utilise la loi de Student"],[0,1,2],
+ "Comme μ est connue, on garde n degrés de liberté (et non n − 1). Le test est bilatéral avec deux seuils.",
+ ["Diapo 55.","μ connue → n ddl.","t₁ et t₂ : quantiles α/2 et 1 − α/2.","Non : χ²."]);
+M('proba','p9',"Quelle est la première étape d'une démarche de test ?",
+ ["Calculer la valeur observée sur l'échantillon","Choisir les hypothèses H₀ et H₁","Calculer la zone de rejet","Conclure"],[1],
+ "Une seule bonne réponse. Ordre : hypothèses → variable de décision → zone de rejet → valeur observée → conclusion.",
+ ["Étape 4.","Étape 1.","Étape 3.","Étape 5."]);
 
 // Résumés détaillés — Angular / MEAN (M. Buffa)
 SUBJECTS.push({
@@ -3972,7 +4313,7 @@ function startQuiz(o, title) {
   pool = shuffle(pool).sort((a, b) => (isMastered(a.id) ? 1 : 0) - (isMastered(b.id) ? 1 : 0));
   if (o.prof === 'only' && !o.n) pool = pool.slice().sort((a, b) => a.order - b.order);
   pool = pool.slice(0, o.n || pool.length);
-  quiz = { title, exam:!!o.exam, items:pool.map(q => ({ q, order: (q.prof || q.t) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), pick:null })), i:0 };
+  quiz = { title, exam:!!o.exam, items:pool.map(q => ({ q, order: (q.prof || (q.t && q.t !== 'multi')) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), pick:null })), i:0 };
   go({ name:'quiz' });
 }
 function record(q, ok) { if (typeof ok !== 'boolean') return;
@@ -3980,6 +4321,7 @@ function record(q, ok) { if (typeof ok !== 'boolean') return;
   ok ? s.ok++ : s.ko++; s.last = ok; s.t = Date.now(); store.stats[q.id] = s; store.pending[q.id] = 1; save(); syncSoon();
 }
 function vQuiz(m) {
+  if (quiz.items[quiz.i].q.t === 'multi') return vMulti(m);
   if (quiz.items[quiz.i].q.t) return vCard(m);
   const it = quiz.items[quiz.i], q = it.q, answered = it.pick !== null, reveal = answered && !quiz.exam;
   setTop(quiz.title, true);
@@ -4108,7 +4450,57 @@ function vResult(m) {
   m.append(st);
 }
 
+// Questions à réponses multiples (une ou plusieurs bonnes réponses)
+function vMulti(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  if (!it.sel) it.sel = q.o.map(() => false);
+  setTop(quiz.title, true);
+  const pr = el('div', 'prog'); const pi = el('i'); pi.style.width = (100 * quiz.i / quiz.items.length) + '%'; pr.append(pi); m.append(pr);
+  const head = el('div', 'qhead');
+  head.append(el('span', 'pill multi', 'Une ou plusieurs réponses'));
+  head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
+  m.append(head);
+  m.append(el('p', 'sub', chapterOf(q).title));
+  m.append(el('div', 'qtext', q.q));
+  const opts = el('div', 'opts');
+  it.order.forEach((oi, k) => {
+    const b = el('button', 'opt mopt' + (it.sel[oi] ? ' picked' : ''));
+    const L = el('span', 'L box', it.sel[oi] ? '✓' : ''); const T = el('span', 'T', q.o[oi]);
+    b.append(L, T);
+    const right = q.good.includes(oi);
+    if (reveal) {
+      b.disabled = true;
+      if (right) b.classList.add('ok'); else if (it.sel[oi]) b.classList.add('ko'); else b.classList.add('dim');
+      const tag = right ? (it.sel[oi] ? 'Vrai, bien coché' : 'Vrai : il fallait la cocher') : (it.sel[oi] ? 'Faux : il ne fallait pas la cocher' : 'Faux, bien laissée');
+      const note = el('span', 'note'); note.append(el('b', null, tag)); if (q.notes && q.notes[oi]) note.append(document.createTextNode(' · ' + q.notes[oi])); T.append(note);
+    } else if (done) b.disabled = true;
+    else b.onclick = () => { it.sel[oi] = !it.sel[oi]; render(); };
+    opts.append(b);
+  });
+  m.append(opts);
+  const nav = el('div', 'qnav');
+  if (!done) {
+    const v = el('button', 'btn', 'Valider');
+    v.disabled = !it.sel.some(Boolean);
+    v.onclick = () => { it.ok = q.o.every((_, i) => it.sel[i] === q.good.includes(i)); record(q, it.ok); render(); };
+    m.append(v);
+    if (quiz.i > 0) { const p = el('button', 'btn ghost', '‹ Précédente'); p.onclick = () => { quiz.i--; render(); }; nav.append(p); m.append(nav); }
+    return;
+  }
+  if (reveal) {
+    const nGood = q.o.filter((_, i) => it.sel[i] === q.good.includes(i)).length;
+    const vd = el('div', 'verdict ' + (it.ok ? 'good' : 'bad'));
+    vd.append(el('h4', null, it.ok ? 'Tout juste' : nGood + ' / ' + q.o.length + ' propositions bien traitées'));
+    vd.append(el('p', null, q.good.length === 1 ? 'Il n\'y avait qu\'une seule bonne réponse.' : 'Il y avait ' + q.good.length + ' bonnes réponses.'));
+    vd.append(el('p', null, q.e));
+    const l = el('button', 'link', 'Revoir ce point dans le cours ›'); l.onclick = () => go({ name:'chapter', id:q.c, tab:'simple' }); vd.append(l);
+    m.append(vd);
+  }
+  if (quiz.i > 0) { const p = el('button', 'btn ghost', '‹'); p.style.flex = '0 0 64px'; p.onclick = () => { quiz.i--; render(); }; nav.append(p); }
+  quizNav(m, nav, true);
+}
 function answerBlock(q) {
+  if (q.t === 'multi') { const ul = el('ul', 'anslist'); q.good.forEach(i => ul.append(el('li', null, q.o[i]))); const w = el('div'); w.append(el('span', 'sub', q.good.length === 1 ? 'Seule bonne réponse :' : 'Bonnes réponses :')); w.append(ul); return w; }
   if (q.t === 'open') { const p = el('p', null, '→ ' + q.o[0]); p.style.color = 'var(--ok)'; return p; }
   const ul = el('ul', 'anslist'); q.o.forEach(t => ul.append(el('li', null, t)));
   const w = el('div'); w.append(el('span', 'sub', 'À citer : ' + q.need + (q.need < q.o.length ? ' parmi ' + q.o.length : ''))); w.append(ul); return w;

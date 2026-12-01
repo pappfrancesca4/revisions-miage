@@ -315,7 +315,7 @@ function startQuiz(o, title) {
   pool = shuffle(pool).sort((a, b) => (isMastered(a.id) ? 1 : 0) - (isMastered(b.id) ? 1 : 0));
   if (o.prof === 'only' && !o.n) pool = pool.slice().sort((a, b) => a.order - b.order);
   pool = pool.slice(0, o.n || pool.length);
-  quiz = { title, exam:!!o.exam, items:pool.map(q => ({ q, order: (q.prof || q.t) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), pick:null })), i:0 };
+  quiz = { title, exam:!!o.exam, items:pool.map(q => ({ q, order: (q.prof || (q.t && q.t !== 'multi')) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), pick:null })), i:0 };
   go({ name:'quiz' });
 }
 function record(q, ok) { if (typeof ok !== 'boolean') return;
@@ -323,6 +323,7 @@ function record(q, ok) { if (typeof ok !== 'boolean') return;
   ok ? s.ok++ : s.ko++; s.last = ok; s.t = Date.now(); store.stats[q.id] = s; store.pending[q.id] = 1; save(); syncSoon();
 }
 function vQuiz(m) {
+  if (quiz.items[quiz.i].q.t === 'multi') return vMulti(m);
   if (quiz.items[quiz.i].q.t) return vCard(m);
   const it = quiz.items[quiz.i], q = it.q, answered = it.pick !== null, reveal = answered && !quiz.exam;
   setTop(quiz.title, true);
@@ -451,7 +452,57 @@ function vResult(m) {
   m.append(st);
 }
 
+// Questions à réponses multiples (une ou plusieurs bonnes réponses)
+function vMulti(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  if (!it.sel) it.sel = q.o.map(() => false);
+  setTop(quiz.title, true);
+  const pr = el('div', 'prog'); const pi = el('i'); pi.style.width = (100 * quiz.i / quiz.items.length) + '%'; pr.append(pi); m.append(pr);
+  const head = el('div', 'qhead');
+  head.append(el('span', 'pill multi', 'Une ou plusieurs réponses'));
+  head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
+  m.append(head);
+  m.append(el('p', 'sub', chapterOf(q).title));
+  m.append(el('div', 'qtext', q.q));
+  const opts = el('div', 'opts');
+  it.order.forEach((oi, k) => {
+    const b = el('button', 'opt mopt' + (it.sel[oi] ? ' picked' : ''));
+    const L = el('span', 'L box', it.sel[oi] ? '✓' : ''); const T = el('span', 'T', q.o[oi]);
+    b.append(L, T);
+    const right = q.good.includes(oi);
+    if (reveal) {
+      b.disabled = true;
+      if (right) b.classList.add('ok'); else if (it.sel[oi]) b.classList.add('ko'); else b.classList.add('dim');
+      const tag = right ? (it.sel[oi] ? 'Vrai, bien coché' : 'Vrai : il fallait la cocher') : (it.sel[oi] ? 'Faux : il ne fallait pas la cocher' : 'Faux, bien laissée');
+      const note = el('span', 'note'); note.append(el('b', null, tag)); if (q.notes && q.notes[oi]) note.append(document.createTextNode(' · ' + q.notes[oi])); T.append(note);
+    } else if (done) b.disabled = true;
+    else b.onclick = () => { it.sel[oi] = !it.sel[oi]; render(); };
+    opts.append(b);
+  });
+  m.append(opts);
+  const nav = el('div', 'qnav');
+  if (!done) {
+    const v = el('button', 'btn', 'Valider');
+    v.disabled = !it.sel.some(Boolean);
+    v.onclick = () => { it.ok = q.o.every((_, i) => it.sel[i] === q.good.includes(i)); record(q, it.ok); render(); };
+    m.append(v);
+    if (quiz.i > 0) { const p = el('button', 'btn ghost', '‹ Précédente'); p.onclick = () => { quiz.i--; render(); }; nav.append(p); m.append(nav); }
+    return;
+  }
+  if (reveal) {
+    const nGood = q.o.filter((_, i) => it.sel[i] === q.good.includes(i)).length;
+    const vd = el('div', 'verdict ' + (it.ok ? 'good' : 'bad'));
+    vd.append(el('h4', null, it.ok ? 'Tout juste' : nGood + ' / ' + q.o.length + ' propositions bien traitées'));
+    vd.append(el('p', null, q.good.length === 1 ? 'Il n\'y avait qu\'une seule bonne réponse.' : 'Il y avait ' + q.good.length + ' bonnes réponses.'));
+    vd.append(el('p', null, q.e));
+    const l = el('button', 'link', 'Revoir ce point dans le cours ›'); l.onclick = () => go({ name:'chapter', id:q.c, tab:'simple' }); vd.append(l);
+    m.append(vd);
+  }
+  if (quiz.i > 0) { const p = el('button', 'btn ghost', '‹'); p.style.flex = '0 0 64px'; p.onclick = () => { quiz.i--; render(); }; nav.append(p); }
+  quizNav(m, nav, true);
+}
 function answerBlock(q) {
+  if (q.t === 'multi') { const ul = el('ul', 'anslist'); q.good.forEach(i => ul.append(el('li', null, q.o[i]))); const w = el('div'); w.append(el('span', 'sub', q.good.length === 1 ? 'Seule bonne réponse :' : 'Bonnes réponses :')); w.append(ul); return w; }
   if (q.t === 'open') { const p = el('p', null, '→ ' + q.o[0]); p.style.color = 'var(--ok)'; return p; }
   const ul = el('ul', 'anslist'); q.o.forEach(t => ul.append(el('li', null, t)));
   const w = el('div'); w.append(el('span', 'sub', 'À citer : ' + q.need + (q.need < q.o.length ? ' parmi ' + q.o.length : ''))); w.append(ul); return w;
