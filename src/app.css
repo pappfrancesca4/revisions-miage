@@ -187,3 +187,5 @@ details.prevch .course{margin-top:8px}
 .warnbox b{color:var(--warn)} .warnbox p{margin:0}
 .partcard{gap:10px}
 .partcard .btnrow .btn{flex:1;padding:12px 10px;font-size:15px}
+.themebtn{flex:none;border:0;background:var(--surface2);color:var(--ink);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.themebtn svg{width:19px;height:19px}
