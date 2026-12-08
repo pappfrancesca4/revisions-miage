@@ -194,3 +194,5 @@ details.prevch .course{margin-top:8px}
 .opt.picked{border-color:var(--accent)} .opt.picked .L.box{background:var(--accent);border-color:var(--accent)}
 .opt.ok .L.box{background:var(--ok);border-color:var(--ok)} .opt.ko .L.box{background:var(--ko);border-color:var(--ko)}
 .opt .note b{color:var(--ink)}
+
+.model{margin-top:6px;padding:12px 14px;border-radius:12px;background:var(--ok-soft);border-left:4px solid var(--ok)} .model h4{margin:0 0 6px;color:var(--ok)} .model p{white-space:pre-line;margin:0;line-height:1.5}

@@ -79,6 +79,7 @@ function subjectProgress(S) { const qs = qsOf(S.id); const done = qs.filter(q =>
 // Examens annoncés intégrés à l'app (affichés même sans compte)
 const BUILTIN_EXAMS = [
   { id:'b-maths-qcm2', subject:'proba', title:'2ᵉ QCM Outils mathématiques', exam_date:'2026-12-02', details:'8h · 30 min · stats inférentielles : échantillon, estimateurs, intervalles de confiance, tests' },
+  { id:'b-msi', subject:'msi', title:'Évaluation Management du numérique et SI', exam_date:'2026-12-10', details:'Matin · /40 ramené sur /20 · QCM 20 questions (1 seule bonne réponse, points négatifs) + 5 questions ouvertes sur 4 pts' },
 ];
 function allExams() {
   const db = device.exams || [];
@@ -162,7 +163,9 @@ function vSubject(m) {
     tile('book', 'Comprendre le cours', S.chapters.length + ' chapitres expliqués', () => go({ name:'courses' })),
     prof ? tile('star', 'Questions du prof', prof + ' questions expliquées', () => startQuiz({ prof:'only' }, 'Questions du prof')) : tile('quiz', 'Tout réviser', qs.length + ' questions', () => startQuiz({}, 'Toutes les questions')),
   );
-  if (!S.parts) g.append(
+  if (S.blancs) S.blancs.forEach(B => { const n = filterPool(B.opts).length; if (n) g.append(tile(B.icon, B.label, B.sub + ' · ' + n + ' dispo', () => startQuiz(B.opts, B.label))); });
+  if (S.blancs) g.append(tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')));
+  else if (!S.parts) g.append(
     tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')),
     tile('clock', 'Examen blanc', '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true }, 'Examen blanc')),
   );
@@ -303,6 +306,8 @@ function filterPool(o) {
   if (o.prof === 'only') p = p.filter(q => q.prof);
   if (o.prof === 'new') p = p.filter(q => !q.prof);
   if (o.ids) p = p.filter(q => o.ids.includes(q.id));
+  if (o.type === 'qcm') p = p.filter(q => !q.t);
+  if (o.type === 'essay') p = p.filter(q => q.essay);
   return p;
 }
 
@@ -379,9 +384,11 @@ function vCard(m) {
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
   m.append(el('div', 'qtext', q.q));
-  if (q.t === 'list') m.append(el('p', 'sub', q.need >= q.o.length ? 'Il faut tout citer (' + q.need + ').' : 'Il faut en citer ' + q.need + ' (sur ' + q.o.length + ' possibles).'));
+  if (q.essay) m.append(el('p', 'sub', 'Question ouverte sur 4 points : rédige une réponse structurée (définir, expliquer, illustrer, conclure), puis compare avec les éléments attendus.'));
+  else if (q.t === 'list') m.append(el('p', 'sub', q.need >= q.o.length ? 'Il faut tout citer (' + q.need + ').' : 'Il faut en citer ' + q.need + ' (sur ' + q.o.length + ' possibles).'));
   const ta = el('textarea', 'answer'); ta.id = 'answer-' + quiz.i; ta.rows = 4;
-  ta.placeholder = 'Écris ta réponse ici (facultatif), ou réponds dans ta tête / sur papier.';
+  ta.placeholder = q.essay ? 'Rédige ta réponse ici (ou sur papier), en utilisant le vocabulaire du cours.' : 'Écris ta réponse ici (facultatif), ou réponds dans ta tête / sur papier.';
+  if (q.essay) ta.rows = 8;
   ta.value = it.typed || ''; ta.oninput = () => { it.typed = ta.value; };
   if (it.revealed) ta.disabled = true;
   m.append(ta);
@@ -395,7 +402,7 @@ function vCard(m) {
   }
   const box = el('div', 'card stack'); box.style.marginTop = '14px';
   if (q.t === 'list') {
-    box.append(el('b', null, 'Coche ce que tu avais trouvé :'));
+    box.append(el('b', null, q.essay ? 'Coche les éléments attendus que tu as mis dans ta réponse :' : 'Coche ce que tu avais trouvé :'));
     q.o.forEach((txt, k) => {
       const lab = el('label', 'check' + (it.checks[k] ? ' on' : ''));
       const cb = el('input'); cb.type = 'checkbox'; cb.id = 'chk-' + quiz.i + '-' + k; cb.checked = !!it.checks[k];
@@ -407,6 +414,7 @@ function vCard(m) {
     box.append(score);
     if (it.typed && it.typed.trim()) box.append(el('p', 'sub', 'J\'ai pré-coché ce qui ressemble à ta réponse. Corrige si besoin.'));
     if (it.ok === undefined) { it.ok = got >= q.need; record(q, it.ok); }
+    if (q.essay && q.model) { const md = el('div', 'model'); md.append(el('h4', null, 'Exemple de réponse rédigée (4/4)')); md.append(el('p', null, q.model)); box.append(md); }
   } else {
     box.append(el('b', null, 'Réponse attendue :'));
     box.append(el('p', null, q.o[0]));
@@ -697,7 +705,7 @@ function adminExams(m) {
 const GRANT_HINT = 'Si le message parle de « permission denied », exécute le fichier supabase/grants.sql dans Supabase.';
 // ----- Import de calendrier (.ics) -----
 const EXAM_RE = /(examen|exam\b|contr[oô]le|partiel|\bds\b|\bcc\b|[ée]valuation|\bqcm\b|\btest\b|soutenance|\boral\b|rattrapage|interro)/i;
-const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist','outils math','maths'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'] };
+const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist','outils math','maths'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'], msi:['management du num','management des si','management si','numérique et si','systèmes d\'information','infogérance','msi'] };
 function parseICS(text) {
   const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
   const evs = []; let cur = null;

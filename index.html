@@ -204,6 +204,8 @@ details.prevch .course{margin-top:8px}
 .opt.picked{border-color:var(--accent)} .opt.picked .L.box{background:var(--accent);border-color:var(--accent)}
 .opt.ok .L.box{background:var(--ok);border-color:var(--ok)} .opt.ko .L.box{background:var(--ko);border-color:var(--ko)}
 .opt .note b{color:var(--ink)}
+
+.model{margin-top:6px;padding:12px 14px;border-radius:12px;background:var(--ok-soft);border-left:4px solid var(--ok)} .model h4{margin:0 0 6px;color:var(--ok)} .model p{white-space:pre-line;margin:0;line-height:1.5}
 </style>
 <header class="top">
   <button class="back" id="back" aria-label="Retour" hidden>‹</button>
@@ -380,6 +382,7 @@ var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {};
   window.L = function(s, c, q, items, need, tip, src){ QUESTIONS.push({ id:(src ? 'P:' + src : s + ':L' + h(q)), s:s, c:c, src:src || null, prof:!!src, t:'list', q:q, o:items, need:need, e:tip, order:n++ }); };
   window.M = function(s, c, q, o, good, e, notes){ QUESTIONS.push({ id:s + ':M' + h(q), s:s, c:c, prof:false, t:'multi', q:q, o:o, good:good, e:e, notes:notes || null, order:n++ }); };
   window.O = function(s, c, q, ans, tip){ QUESTIONS.push({ id:s + ':O' + h(q), s:s, c:c, prof:false, t:'open', q:q, o:[ans], e:tip, order:n++ }); };
+  window.E = function(s, c, q, items, need, model, tip){ QUESTIONS.push({ id:s + ':E' + h(q), s:s, c:c, prof:false, t:'list', essay:true, q:q, o:items, need:need, model:model, e:tip, order:n++ }); };
   window.Q = function(s, c, q, o, e){ QUESTIONS.push({ id:s + ':' + h(q), s:s, c:c, prof:false, q:q, o:o, a:0, e:e, order:n++ }); };
 })();
 
@@ -3994,6 +3997,461 @@ O('comm','c8',"Quelle différence entre communication média et hors média ?","
 L('comm','c8',"Quelles différences entre mécénat et sponsoring ?",["Mécénat : pas de publicité, avantage fiscal (déduction de 60 % de l'IS, limite 0,05 % du CA), convention","Sponsoring : publicité pour la marque, contrat et facturation, coût intégré aux charges"],2,"Mécène = discret et défiscalisé ; sponsor = visible et payé comme une pub.");
 L('comm','c8',"Citez 3 canaux de communication interne.",["Intranet","Podcast interne","Visio","Blog interne","Signature mail","Journal interne","Lettre d'information","Boîte à idées","Messagerie instantanée","Réseau social d'entreprise","Événement interne","Affichage","Sondage","Plateforme collaborative","Téléphonie"],3,"Descendants (intranet, journal…), interactifs (boîte à idées, RSE…), informationnels (affichage, sondage…).");
 
+// Management du numérique et Système d'information — évaluation du 10 décembre 2026
+SUBJECTS.push({
+  id: 'msi',
+  name: 'Management du numérique et SI',
+  short: 'MSI',
+  code: 'Management SI',
+  blancs: [
+    { icon:'clock', label:'QCM blanc', sub:'20 questions, 1 seule bonne réponse, correction à la fin', opts:{ n:20, exam:true, type:'qcm' } },
+    { icon:'quiz', label:'Questions ouvertes', sub:'5 questions rédigées, comme la partie 2', opts:{ n:5, type:'essay' } },
+  ],
+  chapters: [
+{ id:'m0', title:'L\'épreuve et la méthode', sub:'Format du 10 décembre, répondre à une question ouverte', html:`
+<p class="lead">Évaluation du <b>jeudi 10 décembre 2026, le matin</b>. Notée sur 40 points, ramenée sur 20.</p>
+<h3>1. Partie 1 : QCM (20 points)</h3>
+<ul><li><b>20 questions</b>, <b>une seule bonne réponse</b> par question.</li><li><b>Points négatifs</b> en cas de mauvaise réponse (le barème exact n'était pas dans le mail reçu).</li></ul>
+<div class="trap">Avec des points négatifs, une réponse au hasard peut faire perdre des points. Si tu hésites vraiment entre plusieurs réponses, il vaut souvent mieux ne pas répondre. Vérifie le barème exact sur la copie.</div>
+<h3>2. Partie 2 : questions ouvertes (20 points)</h3>
+<ul><li><b>5 questions</b> de niveau intermédiaire, <b>4 points chacune</b>.</li><li>Réponses <b>rédigées et structurées</b>, avec le <b>vocabulaire du cours</b>.</li><li><b>Aucun calcul</b>.</li></ul>
+<h3>3. Le programme (5 thèmes)</h3>
+<ol><li>Le contrat de services en SI</li><li>L'infogérance et ses caractéristiques contractuelles</li><li>Les obligations contractuelles du client et du prestataire</li><li>Le management et le pilotage de la qualité</li><li>Les coûts du SI et le coût total de possession (TCO)</li></ol>
+<h3>4. Méthode pour une question ouverte sur 4 points</h3>
+<div class="def"><b>Plan en 4 temps</b> (environ 8 à 12 lignes) :<br>
+<b>1. Définir</b> la notion avec les mots du cours (1 phrase).<br>
+<b>2. Expliquer</b> : les éléments, caractéristiques ou étapes (2 à 4 idées).<br>
+<b>3. Illustrer</b> par un exemple concret (celui du cours si possible).<br>
+<b>4. Conclure</b> : l'intérêt, l'enjeu ou une limite (1 phrase).</div>
+<div class="ex"><b>Question</b> : « Qu'est-ce que la clause de réversibilité et pourquoi est-elle importante ? »<br>
+<b>Définir</b> : clause d'un contrat d'infogérance qui permet au client de reprendre la gestion de son SI et sa maintenance (en interne ou chez un autre prestataire).<br>
+<b>Expliquer</b> : elle évite d'être lié définitivement au prestataire ; elle est souvent assortie d'un dédommagement pour le prestataire.<br>
+<b>Illustrer</b> : une entreprise qui a externalisé l'hébergement de ses données veut les rapatrier.<br>
+<b>Conclure</b> : elle protège l'indépendance du client, car l'infogérance est un contrat stratégique.</div>
+<div class="key">Les mots qui rapportent des points : <b>prestataire, client, contrat de services, ANS / SLA, infogérance, externalisation, obligation de moyens / de résultat, réversibilité, confidentialité, RGPD, PAQ, maître d'ouvrage / maître d'œuvre, non-qualité, PDCA, capex / opex, coûts cachés, TCO</b>.</div>
+`},
+{ id:'m1', title:'Le contrat de services en SI', sub:'Définition, ANS, nature, objectifs, catalogue de services', html:`
+<div class="def"><b>Définition</b> : un contrat de services (ou <b>prestation de services</b>, ou <b>louage d'ouvrage</b> au sens du Code civil) est un <b>contrat d'entreprise</b> qui met en place un accord entre un <b>prestataire</b> et un <b>client</b>.</div>
+<ul>
+<li>La prestation peut être <b>matérielle</b> ou <b>intellectuelle</b>.</li>
+<li>Il peut être complété par des <b>accords sur les niveaux de service (ANS)</b>, notamment quand le contrat est signé <b>en interne</b> : ils définissent les engagements que prend la <b>DSI</b> envers les autres directions de l'entreprise. (En anglais : SLA, Service Level Agreement.)</li>
+</ul>
+<h3>1. Ce que formalise le contrat</h3>
+<ul><li>Le <b>service</b> lui-même.</li><li>Le <b>prix</b> (coût final, abonnement mensuel…).</li><li>Les <b>obligations</b> et les <b>garanties</b>.</li></ul>
+<p>La nature du service est très variée : <b>formation, audit, gestion du SI</b>…</p>
+<h3>2. Les objectifs du contrat</h3>
+<ul><li><b>Sécuriser les relations juridiques</b>.</li><li><b>Limiter les litiges</b>.</li><li><b>Mettre en place un cadre</b> : objectifs, responsabilités, qualité attendue, propriété intellectuelle du contenu fourni.</li></ul>
+<h3>3. Le catalogue de services</h3>
+<p>Les entreprises proposent en général un <b>catalogue de services</b>, qui permet :</p>
+<ul><li>de <b>multiplier et diversifier</b> les offres ;</li><li>de <b>négocier plus facilement</b> les demandes ;</li><li>de donner une <b>vision des objectifs et des priorités</b>, notamment quand il est déployé en interne.</li></ul>
+`},
+{ id:'m2', title:'L\'infogérance', sub:'Définition, contrat stratégique, types d\'infogérance partielle', html:`
+<div class="def"><b>Définition</b> : l'infogérance consiste en l'<b>externalisation d'une partie ou de la totalité du système d'information</b> (gestion, exploitation, sécurisation, optimisation) à l'aide d'un <b>contrat de services</b>.</div>
+<p>Le prestataire gère, <b>à distance ou non</b>, le SI, le parc informatique, les logiciels, les serveurs, et utilise souvent un <b>support</b> (helpdesk, hotline) pour accompagner les usagers.</p>
+<p>L'infogérance est <b>l'un des services les plus externalisés</b> : tout ou partie de la gestion du SI (ex. : maintenance du parc, hébergement des données).</p>
+<h3>1. Un contrat stratégique</h3>
+<ul>
+<li>Il est réalisé <b>de façon autonome par le prestataire</b>, qui est donc <b>responsable de son exécution</b> et de tout ce qui s'y attache (livrables intermédiaires, SAV).</li>
+<li>Il contient des <b>clauses supplémentaires ou dérogatoires</b> aux autres contrats de services (gestion du support, gestion des évolutions).</li>
+<li>Les <b>indicateurs clés de performance</b> sont plus poussés et les <b>SLA</b> sont <b>systématiquement développés</b>, à cause des enjeux stratégiques et de la sensibilité des données.</li>
+<li><b>Service récurrent</b> : le prestataire est payé pour une tâche ou un ensemble d'activités, pour un <b>montant fixe quel que soit le temps passé</b>.</li>
+</ul>
+<h3>2. L'infogérance partielle : 4 types</h3>
+<p>Type de contrat <b>plébiscité et en progression continue</b>.</p>
+<div class="def"><b>1. La tierce maintenance applicative (TMA)</b> : 1ᵉʳ type d'infogérance ; développement, exploitation et maintenance des applications (ou d'une partie) de l'entreprise.</div>
+<div class="def"><b>2. Les fournisseurs de services d'applications (ASP)</b> : le prestataire <b>fournit les applications (il en est propriétaire)</b>, leur hébergement, leur maintenance, le stockage des données, les mises à jour, et garantit la disponibilité et la sécurité (services en ligne).</div>
+<div class="def"><b>3. L'exploitation du système et du matériel</b> : le prestataire fournit et gère le parc informatique, les serveurs, leurs mises à jour, leur sécurité, les interconnexions, et gère la qualité du réseau.</div>
+<div class="def"><b>4. L'externalisation de processus métier (BPO, Business Process Outsourcing)</b> : comptabilité, paie, achats. L'enjeu <b>dépasse le SI</b> : c'est une <b>fonction complète</b> de l'entreprise qui est externalisée.</div>
+`},
+{ id:'m3', title:'Le contenu du contrat d\'infogérance', sub:'Besoin, durée, prix, rupture, propriété intellectuelle, clauses', html:`
+<p class="lead">La loi <b>n'impose aucun formalisme</b>, mais certains éléments sont communs à tous les contrats.</p>
+<h3>1. Identification des parties et définition du besoin</h3>
+<p>Les besoins doivent être <b>précis et explicites</b> (périmètre, prérequis, mise en place). Les <b>modalités de travail</b> (exécution des prestations) peuvent faire l'objet d'un article spécifique.</p>
+<h3>2. Durée et prix des prestations</h3>
+<ul><li><b>Prix</b> : fixe ou abonnement.</li><li><b>Durée</b> : celle de la réalisation du service (audit, formation programmés sur une période) ou <b>renouvelable</b> (infogérance).</li><li>Il faut <b>prévoir les conditions de rupture</b>.</li></ul>
+<h3>3. Modalités de rupture, pénalités, résiliation</h3>
+<p>Le prestataire peut ne pas réaliser toutes ses obligations : il faut préciser les <b>conditions de rupture ou de résiliation</b> et les <b>risques encourus</b> (sanctions, pénalités) en cas de non-respect de la procédure ou de <b>dépassement des délais</b>.</p>
+<h3>4. Obligations des parties</h3>
+<p>Le client comme le prestataire sont tenus par leurs obligations contractuelles (voir chapitre suivant).</p>
+<h3>5. Propriété intellectuelle et cession</h3>
+<p>Préciser le <b>transfert de propriété</b>. Le client <b>n'est pas forcément propriétaire</b> du service mais peut en tirer profit. Tous les éléments de propriété intellectuelle doivent figurer dans cette partie.</p>
+<h3>6. Clauses spécifiques (8 éléments)</h3>
+<ul><li>le <b>périmètre</b> de la prestation ;</li><li>les éléments <b>matériels</b> (remplacement, réparation ou non) et les tarifs ;</li><li>les <b>délais et horaires</b> d'intervention ;</li><li>les <b>personnes en charge</b> de la prestation ;</li><li>l'<b>assistance</b> ;</li><li>la <b>sécurité des données</b> ;</li><li>la <b>formation</b> ;</li><li>l'<b>évolution</b>.</li></ul>
+<h3>7. Clause de réversibilité</h3>
+<div class="def">Pour ne pas être <b>lié définitivement</b> au prestataire : le client peut <b>reprendre la gestion de son SI et sa maintenance</b>. Souvent assortie d'un <b>dédommagement pour le prestataire</b>.</div>
+<h3>8. Clause de non-concurrence</h3>
+<p>Difficile à appliquer si le prestataire est une <b>ESN</b>. Elle ne doit porter que sur des <b>services spécifiques</b> et être <b>limitée dans l'espace (zone géographique) et dans le temps</b>.</p>
+<ul><li>Le prestataire pourrait ensuite travailler pour un concurrent direct grâce à son expérience chez le client : il faut définir les services soumis à la non-concurrence.</li><li>Le client doit veiller à ce que la clause ne l'empêche pas de recourir à une autre ESN.</li></ul>
+<h3>9. Clause de confidentialité</h3>
+<p>Le prestataire s'engage à <b>ne pas divulguer les informations</b> auxquelles il a accès pendant sa mission.</p>
+<h3>10. RGPD</h3>
+<p>Point <b>sensible</b> des contrats de services, notamment en <b>infogérance ou sous-traitance</b> (le prestataire traite des données personnelles pour le client).</p>
+<div class="note-block">Le diaporama écrit « Clauses de non-clause » : il s'agit de la clause de <b>non-concurrence</b>, comme le montrent le texte et les exemples.</div>
+`},
+{ id:'m4', title:'Obligations du client et du prestataire', sub:'Moyens ou résultat, payer et collaborer', html:`
+<h3>1. Le prestataire : obligation de moyens ou de résultat</h3>
+<div class="tablewrap"><table class="laws">
+<tr><th>Obligation</th><th>Ce qu'elle impose</th><th>Exemple du cours</th></tr>
+<tr><td><b>De moyens</b></td><td>Faire <b>tout son possible</b> pour atteindre l'objectif, dans les délais impartis.</td><td>Le prestataire met tous les outils en place contre les virus. Si une <b>faille nouvelle, non répertoriée</b>, est exploitée, il n'est <b>pas responsable</b> : il a rempli son obligation de moyens.</td></tr>
+<tr><td><b>De résultat</b></td><td><b>Atteindre le résultat fixé</b> dans le contrat.</td><td>Le contrat fixe une disponibilité moyenne mensuelle du réseau de <b>97,8 %</b>. Si elle est inférieure, le prestataire <b>ne remplit pas</b> son obligation de résultat.</td></tr>
+</table></div>
+<div class="key">Moyens = « j'essaie de mon mieux ». Résultat = « je garantis le chiffre ». En cas de problème, avec une obligation de résultat, il suffit de constater que le résultat n'est pas atteint.</div>
+<h3>2. Le client : 2 obligations</h3>
+<div class="def"><b>1. Payer la prestation</b> : régler les montants prévus dans les délais stipulés.<br><b>2. Collaborer avec le prestataire</b> : fournir les pièces, données ou accès nécessaires (base de données, locaux, mots de passe sensibles…).</div>
+<p>Les obligations sont <b>mutuelles</b> : le client comme le prestataire sont engagés.</p>
+`},
+{ id:'m5', title:'Management et pilotage de la qualité', sub:'ISO 9001, PAQ, non-qualité, 7 principes', html:`
+<h3>1. La notion de qualité</h3>
+<ul>
+<li>La norme <b>ISO 9001</b> a influencé la prise en compte de la qualité dans la gestion des entreprises.</li>
+<li>L'activité est représentée par des <b>processus</b> : on passe d'une <b>vision par fonctions</b> à une <b>vision transverse orientée métiers</b> (première couche de la démarche d'<b>urbanisation des SI</b>).</li>
+<li>Impliquer les <b>parties prenantes</b> dans l'exécution des processus et déterminer des objectifs.</li>
+</ul>
+<div class="def"><b>Performance ≠ qualité</b> : la <b>performance</b> s'attache à la <b>réalisation des objectifs</b> ; la <b>qualité</b> est liée à la <b>satisfaction des besoins des clients</b> (et des parties prenantes en général).</div>
+<div class="def"><b>Définition (Afnor)</b> : capacité d'un produit ou service à <b>satisfaire les attentes, explicites ou implicites, des clients</b>.</div>
+<div class="note-block">Le diaporama attribue cette définition Afnor à la « performance », alors que la diapo précédente lie la satisfaction des clients à la <b>qualité</b>. La définition Afnor usuelle est celle de la qualité. Au QCM, retiens la formule « satisfaire les attentes explicites ou implicites des clients ».</div>
+<h3>2. Le pilotage de la qualité</h3>
+<p>Il reprend les éléments du pilotage d'entreprise. <b>Première étape : planifier la qualité</b>.</p>
+<div class="def"><b>Plan d'assurance qualité (PAQ)</b> : élaboré <b>en accord</b> entre :<br>
+• le <b>maître d'ouvrage</b> (le <b>client</b>), qui définit la <b>qualité du produit ou service attendu</b> ;<br>
+• le <b>maître d'œuvre</b> (le <b>fournisseur</b>), qui définit la <b>qualité du processus</b>.</div>
+<div class="trap">MOA = client = qualité du <b>produit</b>. MOE = fournisseur = qualité du <b>processus</b>. Ne pas inverser.</div>
+<h3>3. La non-qualité</h3>
+<p>La non-qualité est la <b>non-conformité du produit ou service</b>. Elle entraîne <b>3 types de conséquences</b> :</p>
+<div class="formula">Non-conformité → conséquences matérielles · financières · immatérielles</div>
+<h3>4. Les 7 principes du management de la qualité</h3>
+<ol>
+<li><b>Orientation client</b> : c'est lui qui définit les attentes.</li>
+<li><b>Leadership</b> : implication de la direction générale et de l'encadrement.</li>
+<li><b>Implication du personnel</b> : motivation et engagement.</li>
+<li><b>Approche processus</b>.</li>
+<li><b>Amélioration continue</b> : basée sur le <b>PDCA</b> (Plan, Do, Check, Act).</li>
+<li><b>Prise de décision fondée sur des preuves</b> : tout est documenté.</li>
+<li><b>Management des relations avec les parties intéressées</b>.</li>
+</ol>
+`},
+{ id:'m6', title:'Les coûts du SI et le TCO', sub:'Coûts visibles et cachés, capex et opex, coût total de possession', html:`
+<div class="def"><b>Coût</b> : ensemble des frais entraînés par la production ou la distribution de quelque chose (Larousse).</div>
+<p>Pour le SI, il est souvent <b>difficile d'évaluer la totalité des coûts</b> : un <b>inventaire complet</b> des éléments principaux et annexes est nécessaire. Le relevé doit être <b>exhaustif</b>.</p>
+<h3>1. Classement par nature (3 catégories)</h3>
+<div class="tablewrap"><table class="laws">
+<tr><th>Catégorie</th><th>Unité</th><th>Exemples</th></tr>
+<tr><td><b>Équipements</b></td><td>euros</td><td>terminaux (PC, tablettes), réseau (câbles, routeurs, firewalls, armoires de brassage), serveurs (locaux, climatisation, sécurité)</td></tr>
+<tr><td><b>Ressources humaines</b></td><td><b>jours-hommes</b></td><td>internes et externes, équipes techniques, sous-traitance et infogérance, utilisateurs, formateurs/coachs</td></tr>
+<tr><td><b>Immatériels</b></td><td>euros</td><td>licences, services (SaaS, audits), logiciels</td></tr>
+</table></div>
+<h3>2. Les coûts cachés (ou indirects) : 3 origines</h3>
+<ul>
+<li><b>Induits</b> par l'achat d'un matériel ou logiciel, non budgétés : mises à jour, maintenance, migrations, formation, conduite du changement, stockage.</li>
+<li><b>Oubliés</b> : frais d'installation, transferts de données, licences, options, évolutions réglementaires.</li>
+<li><b>Conséquences d'un choix ou d'un problème non réglé</b> : sécurité à ajuster, logiciels incompatibles, matériel à racheter car trop peu puissant, réversibilité, mauvaise utilisation par les employés.</li>
+</ul>
+<h3>3. Investissements et dépenses : capex et opex</h3>
+<div class="tablewrap"><table class="laws">
+<tr><th></th><th>Capex (capital expenditure)</th><th>Opex (operational expenditure)</th></tr>
+<tr><td>Nature</td><td>Coûts d'<b>investissement</b></td><td>Coûts de <b>fonctionnement et d'exploitation</b></td></tr>
+<tr><td>Fréquence</td><td>Dépenses <b>ponctuelles</b></td><td>Dépenses <b>récurrentes</b></td></tr>
+<tr><td>Moment</td><td>Plutôt en <b>début</b> de projet</td><td>Plutôt en <b>milieu et fin</b> de projet</td></tr>
+<tr><td>Exemples</td><td>serveurs, licences pluriannuelles, bien dont la durée de vie dépasse 1 an</td><td>développement, exploitation, maintenance</td></tr>
+<tr><td>Comptabilité</td><td>investissement</td><td>inscrites au <b>compte de résultat</b> chaque année</td></tr>
+</table></div>
+<p>Les coûts ne sont pas toujours rattachés au même budget. Les capex peuvent <b>entraîner des opex</b> (maintenance, mises à jour). Quand les budgets sont serrés, on <b>rogne sur les investissements</b>.</p>
+<h3>4. Le coût total de possession (TCO)</h3>
+<div class="def"><b>TCO (Total Cost of Ownership)</b> : coût global de possession. Il intègre <b>la totalité des coûts</b> constitutifs d'un système <b>tout au long de sa durée de vie</b>, <b>de sa conception jusqu'à son démantèlement</b>.</div>
+<div class="formula">TCO = coûts directs + coûts indirects</div>
+<p><b>Intérêt du TCO (3 points)</b> :</p>
+<ul><li>une meilleure <b>visibilité des coûts réels</b> du SI ou des investissements prévus ;</li><li>améliorer l'<b>efficacité des investissements et des suivis budgétaires</b> ;</li><li><b>évaluer les choix d'investissement</b>, étudier une optimisation économique, <b>aider au calcul du ROI</b>.</li></ul>
+<p>Le TCO est cité dans le <b>Code de la commande publique</b> et s'inscrit dans une <b>démarche environnementale</b>.</p>
+<h3>5. Le calcul du TCO</h3>
+<ul>
+<li>Il existe <b>différentes manières</b> de le calculer : <b>Gartner</b> (à l'origine du TCO) et les autres n'intègrent pas les mêmes éléments.</li>
+<li>Exemple d'un simple ordinateur : <b>7 000 €</b> pour Gartner, <b>10 000 €</b> pour Citrix, <b>9 000 €</b> pour Fortune, <b>8 000 €</b> pour Forrester.</li>
+<li>Il peut se calculer <b>par an</b>, sur la <b>durée de vie</b> ou d'amortissement, ou <b>par utilisateur</b>.</li>
+<li>Exemple du <b>Conseil national des achats (CNA)</b> : <b>23 coûts</b> à intégrer pour le TCO d'un meeting. Directs : lieu, transport, annulation, assurances, personnel du site, intervenants, marketing et communication. Indirects : recherche et repérage des lieux, négociation des CGV, appels d'offres.</li>
+</ul>
+`}
+  ]
+});
+
+// Explications simples — Management du numérique et SI
+SIMPLE.m1 = `
+<p class="lead">Un <b>contrat de services</b>, c'est un accord écrit entre quelqu'un qui rend un service (le <b>prestataire</b>) et quelqu'un qui le paie (le <b>client</b>). Rien de plus.</p>
+<h3>Un exemple de tous les jours</h3>
+<p>Tu engages un professeur particulier. Vous vous mettez d'accord : <b>quoi</b> (2 h de maths par semaine), <b>combien</b> (30 € de l'heure), et <b>ce qui se passe si</b> quelqu'un ne respecte pas l'accord. C'est un contrat de services.</p>
+<p>En informatique, le service peut être une <b>formation</b>, un <b>audit</b> (un contrôle du SI) ou la <b>gestion du SI</b>. Il peut être <b>matériel</b> (installer des serveurs) ou <b>intellectuel</b> (conseiller).</p>
+<div class="key">Le cours lui donne 3 noms : contrat de services = <b>prestation de services</b> = <b>louage d'ouvrage</b> (le mot du Code civil). C'est un <b>contrat d'entreprise</b>.</div>
+<h3>Les ANS (ou SLA)</h3>
+<p>Les <b>accords sur les niveaux de service</b> précisent la qualité promise : « le site sera disponible 99 % du temps », « une panne sera réparée en moins de 4 h ». Le cours insiste sur un cas : quand le contrat est <b>interne</b>, les ANS fixent ce que la <b>DSI</b> (le service informatique) promet aux autres services de l'entreprise (RH, compta…).</p>
+<h3>À quoi sert le contrat ? 3 objectifs</h3>
+<ol><li><b>Sécuriser</b> la relation juridique (chacun sait à quoi il s'engage).</li><li><b>Limiter les litiges</b> (moins de disputes, car tout est écrit).</li><li><b>Poser un cadre</b> : objectifs, responsabilités, qualité attendue, propriété intellectuelle.</li></ol>
+<h3>Le catalogue de services</h3>
+<p>Comme le menu d'un restaurant : la liste des services proposés. Il permet de proposer plus d'offres, de négocier plus facilement, et de montrer clairement les objectifs et les priorités (surtout pour la DSI en interne).</p>
+`;
+SIMPLE.m2 = `
+<p class="lead"><b>Infogérance</b> = « confier son informatique à une autre entreprise ». Au lieu d'avoir sa propre équipe pour gérer les serveurs, les PC et les logiciels, on paie un spécialiste pour le faire. On dit qu'on <b>externalise</b>.</p>
+<h3>L'image</h3>
+<p>C'est comme un syndic qui gère un immeuble à la place des propriétaires : il s'occupe de l'entretien, des réparations, et répond au téléphone en cas de problème (le <b>helpdesk</b> / la <b>hotline</b>).</p>
+<p>On peut externaliser <b>tout</b> le SI (infogérance totale) ou <b>une partie</b> (infogérance partielle), toujours grâce à un <b>contrat de services</b>.</p>
+<h3>Pourquoi c'est un contrat « stratégique » ?</h3>
+<ul>
+<li>Le prestataire travaille <b>en autonomie</b>, donc il est <b>responsable</b> de ce qu'il fait (livrables, SAV).</li>
+<li>Le contrat a des <b>clauses en plus</b> (support, évolutions).</li>
+<li>Il y a beaucoup d'<b>indicateurs de performance</b> et de <b>SLA</b>, car on lui confie des données sensibles.</li>
+<li>Le prix est souvent <b>forfaitaire</b> : un montant fixe, même si la tâche prend plus ou moins de temps (service récurrent).</li>
+</ul>
+<h3>Les 4 types d'infogérance partielle</h3>
+<div class="dict">
+<div><span>TMA, tierce maintenance applicative</span><p>On confie ses <b>applications</b> : les développer, les faire tourner, les réparer. C'est le 1ᵉʳ type.</p></div>
+<div><span>ASP, fournisseur de services d'applications</span><p>On <b>loue</b> des applications en ligne qui appartiennent au prestataire (comme Gmail ou un logiciel SaaS) : il héberge, met à jour, sécurise.</p></div>
+<div><span>Exploitation du système et du matériel</span><p>On confie le <b>matériel</b> : PC, serveurs, réseau.</p></div>
+<div><span>BPO, externalisation de processus métier</span><p>On confie <b>tout un métier</b> : la paie, la comptabilité, les achats. Ça va au-delà de l'informatique.</p></div>
+</div>
+<div class="key">Astuce : <b>Applis → TMA</b> · <b>Applis louées → ASP</b> · <b>Machines → exploitation</b> · <b>Métier entier → BPO</b>.</div>
+`;
+SIMPLE.m3 = `
+<p class="lead">Ce chapitre liste ce qu'on écrit dans un contrat d'infogérance. La loi n'impose <b>aucune forme</b>, mais on y retrouve toujours les mêmes rubriques.</p>
+<h3>Les rubriques, avec une question simple pour chacune</h3>
+<div class="dict">
+<div><span>Parties et besoin</span><p><b>Qui</b> signe, et <b>de quoi</b> le client a besoin exactement (précis et explicite).</p></div>
+<div><span>Durée et prix</span><p><b>Combien de temps</b> (une mission courte ou un contrat renouvelable) et <b>combien</b> (prix fixe ou abonnement).</p></div>
+<div><span>Rupture, pénalités, résiliation</span><p><b>Que se passe-t-il si</b> le prestataire ne fait pas son travail ou dépasse les délais ?</p></div>
+<div><span>Obligations des parties</span><p><b>Qui doit faire quoi</b> (chapitre suivant).</p></div>
+<div><span>Propriété intellectuelle</span><p><b>À qui appartient</b> ce qui est produit ? Le client n'en est pas forcément propriétaire, mais il peut l'utiliser.</p></div>
+<div><span>Clauses spécifiques</span><p>Les <b>détails pratiques</b> : périmètre, matériel, délais et horaires, personnes, assistance, sécurité des données, formation, évolution.</p></div>
+</div>
+<h3>Les 4 clauses à bien connaître</h3>
+<div class="def"><b>Réversibilité</b> : la « porte de sortie ». Le client peut <b>reprendre</b> son SI (ou le confier à un autre). Comme pouvoir récupérer ses clés et ses meubles à la fin d'un bail. Souvent avec un <b>dédommagement</b> pour le prestataire.</div>
+<div class="def"><b>Non-concurrence</b> : le prestataire, qui connaît maintenant tous les secrets du client, ne doit pas aller travailler pour un concurrent direct. Elle doit être <b>limitée</b> : certains services seulement, une zone géographique, une durée. Et elle ne doit pas empêcher le client de faire appel à une autre ESN.</div>
+<div class="def"><b>Confidentialité</b> : le prestataire s'engage à <b>ne rien divulguer</b> de ce qu'il voit pendant sa mission.</div>
+<div class="def"><b>RGPD</b> : le prestataire manipule des <b>données personnelles</b> (clients, salariés) : c'est un point sensible à encadrer.</div>
+<div class="key">Astuce : <b>« Le client veut pouvoir partir (réversibilité), que tu ne parles pas (confidentialité), que tu n'ailles pas chez le voisin (non-concurrence), et que tu protèges les données (RGPD). »</b></div>
+`;
+SIMPLE.m4 = `
+<p class="lead">Dans un contrat, <b>les deux</b> parties ont des devoirs. Le prestataire doit faire le travail, le client doit payer et l'aider.</p>
+<h3>Le prestataire : moyens ou résultat ?</h3>
+<p>Compare un médecin et un garagiste :</p>
+<ul>
+<li>Le <b>médecin</b> ne peut pas promettre de te guérir, mais il doit tout faire pour : c'est une <b>obligation de moyens</b>.</li>
+<li>Le <b>garagiste</b> qui doit changer tes pneus doit te rendre la voiture avec des pneus neufs : c'est une <b>obligation de résultat</b>.</li>
+</ul>
+<div class="dict">
+<div><span>Obligation de moyens (exemple du cours)</span><p>Le prestataire installe tous les outils antivirus. Un virus passe par une faille <b>encore inconnue</b> : il n'est <b>pas fautif</b>, car il a fait tout ce qui était possible.</p></div>
+<div><span>Obligation de résultat (exemple du cours)</span><p>Le contrat promet un réseau disponible <b>97,8 %</b> du temps en moyenne chaque mois. On mesure 96 % : le prestataire est <b>en faute</b>, peu importe ses efforts.</p></div>
+</div>
+<div class="key">Pour reconnaître : un <b>chiffre garanti</b> (taux, délai précis) → résultat. « Mettre tout en œuvre », « faire au mieux » → moyens.</div>
+<h3>Le client : 2 devoirs</h3>
+<ol><li><b>Payer</b> la prestation, dans les délais prévus.</li><li><b>Collaborer</b> : donner au prestataire ce dont il a besoin (accès aux locaux, à une base de données, mots de passe, documents).</li></ol>
+<p>Si le client ne donne pas les accès, le prestataire ne peut pas travailler : c'est pour ça que la collaboration est une vraie obligation.</p>
+`;
+SIMPLE.m5 = `
+<p class="lead">La <b>qualité</b>, c'est le fait que le client soit <b>satisfait</b> : le produit ou service répond à ce qu'il attend, même ce qu'il n'a pas dit.</p>
+<h3>Qualité ou performance ?</h3>
+<ul><li><b>Performance</b> = atteindre ses <b>objectifs</b> (livrer 100 PC ce mois-ci).</li><li><b>Qualité</b> = <b>satisfaire les besoins du client</b> (les PC marchent et conviennent aux utilisateurs).</li></ul>
+<p>La définition à retenir (Afnor) : la capacité d'un produit ou service à <b>satisfaire les attentes explicites ou implicites</b> des clients. Explicite = ce qu'il demande ; implicite = ce qu'il attend sans le dire (qu'un PC neuf ne plante pas).</p>
+<p>La norme <b>ISO 9001</b> a poussé les entreprises à s'organiser en <b>processus</b> (des chaînes d'activités qui traversent les services) plutôt qu'en services séparés.</p>
+<h3>Le PAQ : le plan qualité à deux</h3>
+<p>Imagine la construction d'une maison :</p>
+<ul><li>Le <b>maître d'ouvrage</b> (MOA) = le <b>client</b>, celui qui commande la maison. Il définit la qualité du <b>résultat</b> : « je veux 3 chambres, bien isolées ».</li><li>Le <b>maître d'œuvre</b> (MOE) = le <b>fournisseur</b>, celui qui construit. Il définit la qualité de sa <b>façon de faire</b> (le processus).</li></ul>
+<p>Le <b>plan d'assurance qualité (PAQ)</b> est écrit <b>ensemble</b>, en accord entre les deux. Planifier la qualité est la <b>première étape</b> du pilotage.</p>
+<h3>La non-qualité</h3>
+<p>Quand le produit n'est <b>pas conforme</b>, ça coûte de 3 façons : <b>matériellement</b> (refaire, réparer), <b>financièrement</b> (argent perdu, pénalités) et de façon <b>immatérielle</b> (image, confiance).</p>
+<h3>Les 7 principes</h3>
+<div class="key">Astuce : <b>« Clients, Leaders et Personnel Pilotent l'Amélioration avec Preuves et Partenaires »</b><br>Orientation <b>C</b>lient · <b>L</b>eadership · Implication du <b>P</b>ersonnel · Approche <b>P</b>rocessus · <b>A</b>mélioration continue (PDCA) · Décision fondée sur des <b>P</b>reuves · Relations avec les <b>P</b>arties intéressées.</div>
+<p><b>PDCA</b> = la roue de l'amélioration continue : <b>Plan</b> (prévoir), <b>Do</b> (faire), <b>Check</b> (vérifier), <b>Act</b> (corriger), puis on recommence.</p>
+`;
+SIMPLE.m6 = `
+<p class="lead">Quand on achète un ordinateur à 1 000 €, il coûte en réalité beaucoup plus : installation, logiciels, maintenance, formation, électricité, recyclage… Ce chapitre apprend à voir <b>tous</b> les coûts, y compris ceux qu'on ne voit pas.</p>
+<h3>3 grandes familles de coûts</h3>
+<ul><li><b>Équipements</b> (en euros) : PC, réseau, serveurs.</li><li><b>Ressources humaines</b> (en <b>jours-hommes</b> : le nombre de jours de travail d'une personne) : équipes internes, prestataires, formateurs.</li><li><b>Immatériels</b> (en euros) : licences, logiciels, abonnements SaaS, audits.</li></ul>
+<h3>Les coûts cachés : l'iceberg</h3>
+<p>Le prix d'achat est la partie visible de l'iceberg. Sous l'eau :</p>
+<div class="dict">
+<div><span>Les coûts induits</span><p>Ils viennent <b>avec</b> l'achat mais n'étaient pas prévus : mises à jour, maintenance, migration, formation, conduite du changement, stockage.</p></div>
+<div><span>Les coûts oubliés</span><p>Installation, transfert de données, licences en plus, options, nouvelles lois à respecter.</p></div>
+<div><span>Les coûts de mauvais choix</span><p>Logiciel incompatible, matériel trop faible à racheter, sécurité à refaire, salariés qui utilisent mal l'outil, réversibilité.</p></div>
+</div>
+<h3>Capex et opex : acheter ou faire tourner</h3>
+<p>Pense à une voiture :</p>
+<ul><li>L'<b>achat</b> de la voiture = <b>capex</b> (investissement, <b>une fois</b>, au <b>début</b>).</li><li>L'essence, l'assurance, l'entretien = <b>opex</b> (fonctionnement, <b>tous les mois</b>, pendant toute la vie de la voiture).</li></ul>
+<div class="key"><b>CAPex = CAPital = j'achète (ponctuel, début).</b> <b>OPex = OPérationnel = je fais tourner (récurrent, milieu et fin).</b><br>Les opex vont dans le <b>compte de résultat</b> chaque année. Un capex entraîne souvent des opex.</div>
+<h3>Le TCO : le vrai prix total</h3>
+<p>Le <b>coût total de possession</b> additionne <b>tous</b> les coûts d'un système, <b>de sa conception à son démantèlement</b> (de la naissance à la mort).</p>
+<div class="formula">TCO = coûts directs + coûts indirects</div>
+<p>À quoi ça sert ? Voir les <b>vrais coûts</b>, mieux <b>investir et suivre le budget</b>, <b>comparer des choix</b> et calculer le <b>ROI</b>. Il apparaît aussi dans le <b>Code de la commande publique</b> et dans les démarches <b>environnementales</b>.</p>
+<p>Il n'y a pas une seule façon de le calculer : pour le même ordinateur, Gartner (l'inventeur du TCO) trouve 7 000 €, Forrester 8 000 €, Fortune 9 000 €, Citrix 10 000 €. On peut le calculer par an, sur la durée de vie, ou par utilisateur.</p>
+`;
+
+// QCM (une seule bonne réponse) — Management du numérique et SI
+// m1 Contrat de services
+Q('msi','m1',"Au sens du Code civil, le contrat de services est aussi appelé :",["louage d'ouvrage","contrat de vente","bail commercial","contrat de travail"],"Contrat de services = prestation de services = louage d'ouvrage. C'est un contrat d'entreprise.");
+Q('msi','m1',"Le contrat de services est un contrat :",["d'entreprise, entre un prestataire et un client","de travail, entre un employeur et un salarié","de vente, entre un vendeur et un acheteur","de location d'un bien matériel"],"Définition du cours.");
+Q('msi','m1',"Une prestation de services peut être :",["matérielle ou intellectuelle","uniquement matérielle","uniquement intellectuelle","uniquement informatique"],"Exemples : installer du matériel (matérielle), un audit ou une formation (intellectuelle).");
+Q('msi','m1',"Que signifie ANS ?",["Accord sur les niveaux de service","Analyse des nouveaux services","Assistance numérique standard","Accord national de sous-traitance"],"Les ANS (en anglais SLA) précisent le niveau de service promis.");
+Q('msi','m1',"Dans quel cas le cours cite-t-il particulièrement les ANS ?",["Quand le contrat est signé en interne, pour fixer les engagements de la DSI envers les autres directions","Uniquement pour les contrats de vente de matériel","Uniquement pour les contrats avec l'État","Quand il n'y a pas de prix"],"En interne, la DSI s'engage envers les autres directions de l'entreprise.");
+Q('msi','m1',"Lequel de ces éléments n'est PAS formalisé par le contrat de services ?",["Le salaire des employés du client","Le service rendu","Le prix (coût final, abonnement…)","Les obligations et garanties"],"Le contrat formalise le service, le prix, les obligations et les garanties.");
+Q('msi','m1',"Lequel de ces exemples est cité par le cours comme nature possible d'un service ?",["Un audit","La vente d'un immeuble","Un prêt bancaire","Un contrat de travail"],"Exemples du cours : formation, audit, gestion du SI.");
+Q('msi','m1',"Lequel n'est PAS un objectif du contrat de services selon le cours ?",["Supprimer toute responsabilité du prestataire","Sécuriser les relations juridiques","Limiter les litiges","Mettre en place un cadre (objectifs, responsabilités, qualité…)"],"Au contraire, le contrat fixe les responsabilités.");
+Q('msi','m1',"À quoi sert un catalogue de services ?",["Multiplier et diversifier les offres, négocier plus facilement, donner une vision des objectifs et priorités","Fixer le salaire des prestataires","Remplacer le contrat de services","Calculer le TCO"],"Surtout utile quand il est déployé en interne.");
+Q('msi','m1',"Que désigne la DSI ?",["La direction des systèmes d'information","La direction des services industriels","La délégation de service internet","Le dossier de sécurité informatique"],"C'est le service informatique de l'entreprise.");
+// m2 Infogérance
+Q('msi','m2',"L'infogérance consiste à :",["externaliser tout ou partie du SI à l'aide d'un contrat de services","internaliser toute l'informatique","vendre son SI à un concurrent","acheter des ordinateurs"],"Gestion, exploitation, sécurisation, optimisation du SI confiées à un prestataire.");
+Q('msi','m2',"Quels domaines du SI peuvent être confiés en infogérance selon la définition du cours ?",["Gestion, exploitation, sécurisation, optimisation","Uniquement la sécurisation","Uniquement l'achat de matériel","Uniquement la formation"],"Définition du cours.");
+Q('msi','m2',"Le prestataire d'infogérance gère le SI :",["à distance ou non","uniquement sur place","uniquement à distance","jamais lui-même"],"Il peut intervenir à distance ou dans les locaux du client.");
+Q('msi','m2',"Quel outil le prestataire utilise-t-il souvent pour accompagner les usagers ?",["Un helpdesk ou une hotline","Un catalogue de vente","Un compte de résultat","Un PAQ"],"Le support aux utilisateurs.");
+Q('msi','m2',"Pourquoi le contrat d'infogérance est-il qualifié de stratégique ?",["Le prestataire est autonome et responsable de l'exécution, les SLA sont systématiques et les données sensibles","Parce qu'il est toujours gratuit","Parce qu'il ne contient aucune clause","Parce qu'il dure moins d'un mois"],"Enjeux stratégiques et sensibilité des données.");
+Q('msi','m2',"Dans un contrat d'infogérance, qui est responsable de l'exécution (livrables intermédiaires, SAV) ?",["Le prestataire","Le client","L'État","Personne"],"Il réalise le contrat de façon autonome.");
+Q('msi','m2',"Dans un service récurrent d'infogérance, le prestataire est payé :",["un montant fixe pour une tâche ou un ensemble d'activités, quel que soit le temps passé","à l'heure réellement travaillée","uniquement en cas de panne","par le client final de l'entreprise"],"Logique de forfait.");
+Q('msi','m2',"Le contrat d'infogérance contient, par rapport aux autres contrats de services :",["des clauses supplémentaires ou dérogatoires (support, évolutions)","moins de clauses","aucune clause sur la qualité","uniquement le prix"],"Il est plus complet.");
+Q('msi','m2',"Selon le cours, quel est le 1ᵉʳ type d'infogérance partielle ?",["La tierce maintenance applicative (TMA)","Le BPO","L'exploitation du matériel","La vente de licences"],"Développement, exploitation et maintenance des applications.");
+Q('msi','m2',"La tierce maintenance applicative concerne :",["le développement, l'exploitation et la maintenance des applications","la paie et la comptabilité","la fourniture des PC et serveurs","la formation des salariés"],"TMA = applications.");
+Q('msi','m2',"Dans le modèle « fournisseur de services d'applications » (ASP), qui est propriétaire des applications ?",["Le prestataire","Le client","Les utilisateurs","L'éditeur concurrent"],"Il fournit les applications, l'hébergement, la maintenance, les mises à jour, la disponibilité et la sécurité.");
+Q('msi','m2',"Le prestataire fournit et gère le parc informatique, les serveurs, les interconnexions et la qualité du réseau : de quel type d'infogérance s'agit-il ?",["L'exploitation du système et du matériel","La TMA","Le BPO","L'ASP"],"Infogérance du matériel.");
+Q('msi','m2',"Que signifie BPO ?",["Business Process Outsourcing","Budget Prévisionnel Opérationnel","Bureau des Prestations Organisées","Business Plan Optimisé"],"Externalisation d'un processus métier.");
+Q('msi','m2',"L'externalisation de la paie d'une entreprise est un exemple de :",["BPO (externalisation d'un processus métier)","TMA","ASP","exploitation du matériel"],"Exemples du cours : comptabilité, paie, achats.");
+Q('msi','m2',"Pourquoi le BPO « dépasse le SI » ?",["Car c'est une fonction complète de l'entreprise qui est externalisée","Car il est moins cher","Car il ne concerne que les serveurs","Car il est interdit par le RGPD"],"Exemple : toute la comptabilité.");
+Q('msi','m2',"Comment le cours décrit-il l'évolution de l'infogérance partielle ?",["Plébiscitée et en continuelle progression","En voie de disparition","Interdite en France","Réservée à l'État"],"Remarque du cours.");
+// m3 Contenu du contrat
+Q('msi','m3',"Quel formalisme la loi impose-t-elle au contrat d'infogérance ?",["Aucun formalisme","Un modèle officiel obligatoire","Un acte notarié","Un enregistrement au tribunal"],"Mais certains éléments sont communs à tous les contrats.");
+Q('msi','m3',"Comment doivent être les besoins définis dans le contrat ?",["Précis et explicites","Vagues pour laisser de la souplesse","Oraux uniquement","Fixés par le prestataire seul"],"Périmètre, prérequis, mise en place.");
+Q('msi','m3',"Quels types de prix peut prévoir un contrat d'infogérance ?",["Un prix fixe ou un abonnement","Uniquement un prix à l'heure","Uniquement la gratuité","Uniquement un pourcentage du chiffre d'affaires"],"Rubrique « durée et prix ».");
+Q('msi','m3',"Quelle est en général la durée d'un contrat d'infogérance ?",["Renouvelable","Limitée à une journée","Toujours définitive et sans fin","Celle d'une formation ponctuelle"],"Les audits et formations ont une durée fixe ; l'infogérance est renouvelable.");
+Q('msi','m3',"Que doit préciser la rubrique « modalités de rupture » ?",["Les conditions de rupture ou résiliation et les risques encourus (sanctions, pénalités)","Le salaire du prestataire","La liste des clients du prestataire","Le logo de l'entreprise"],"En cas de non-respect de la procédure ou de dépassement des délais.");
+Q('msi','m3',"Concernant la propriété intellectuelle, le cours précise que le client :",["n'est pas forcément propriétaire du service mais peut en tirer profit","est toujours propriétaire de tout","ne peut jamais utiliser le service","doit racheter le prestataire"],"Il faut préciser le transfert de propriété.");
+Q('msi','m3',"Lequel n'est PAS une clause spécifique citée pour l'infogérance ?",["Le chiffre d'affaires du client","Le périmètre de la prestation","Les délais et horaires d'intervention","La sécurité des données"],"Les 8 : périmètre, matériel, délais/horaires, personnes, assistance, sécurité des données, formation, évolution.");
+Q('msi','m3',"La clause de réversibilité permet :",["au client de reprendre la gestion de son SI et sa maintenance","au prestataire de rompre sans préavis","au client de ne pas payer","au prestataire de travailler pour un concurrent"],"Pour ne pas être lié définitivement au prestataire.");
+Q('msi','m3',"La clause de réversibilité est souvent assortie :",["d'un dédommagement pour le prestataire","d'une amende pour le client","d'une interdiction de travailler","d'un audit obligatoire de l'État"],"Remarque du cours.");
+Q('msi','m3',"Pourquoi la clause de non-concurrence est-elle difficile à appliquer en infogérance ?",["Parce que le prestataire est souvent une ESN qui travaille pour de nombreux clients","Parce qu'elle est interdite par la loi","Parce que le client n'a pas de concurrents","Parce qu'elle concerne uniquement les salariés du client"],"Une ESN travaille par nature pour plusieurs entreprises, parfois concurrentes.");
+Q('msi','m3',"Une clause de non-concurrence doit être limitée :",["à des services spécifiques, dans l'espace et dans le temps","uniquement en montant","à la durée du contrat seulement, sans limite géographique","jamais : elle doit être totale"],"Zone géographique et durée.");
+Q('msi','m3',"Côté client, quel risque la clause de non-concurrence doit-elle éviter ?",["L'empêcher de recourir aux services d'une autre ESN","L'obliger à payer deux fois","L'empêcher de recruter","L'obliger à divulguer ses données"],"Exemple du cours.");
+Q('msi','m3',"Par quelle clause le prestataire s'engage-t-il à ne pas divulguer les informations vues pendant sa mission ?",["La clause de confidentialité","La clause de réversibilité","La clause de non-concurrence","La clause de prix"],"Confidentialité.");
+Q('msi','m3',"Pourquoi le RGPD est-il un point sensible des contrats d'infogérance ?",["Le prestataire peut traiter des données personnelles pour le compte du client (sous-traitance)","Parce qu'il fixe le prix des prestations","Parce qu'il interdit l'infogérance","Parce qu'il concerne uniquement le matériel"],"Notamment en infogérance ou sous-traitance.");
+// m4 Obligations
+Q('msi','m4',"Une obligation de moyens impose au prestataire :",["de faire tout son possible pour atteindre l'objectif, dans les délais","d'atteindre obligatoirement le résultat fixé","de ne rien faire sans accord écrit","de payer le client"],"« Remplir au mieux ses objectifs ».");
+Q('msi','m4',"Une obligation de résultat impose au prestataire :",["d'aboutir au résultat fixé dans le contrat","de seulement essayer","de fournir des moyens humains","de collaborer avec le client"],"Si le résultat n'est pas atteint, il est en faute.");
+Q('msi','m4',"Un prestataire a installé toutes les protections, mais un virus exploite une faille non répertoriée. Selon le cours :",["il n'est pas responsable, il a rempli son obligation de moyens","il est responsable, il a manqué à son obligation de résultat","le client doit payer une pénalité","le contrat est automatiquement annulé"],"Exemple du cours.");
+Q('msi','m4',"Le contrat fixe une disponibilité moyenne mensuelle du réseau de 97,8 %. On mesure 96 %. Selon le cours :",["le prestataire ne remplit pas son obligation de résultat","le prestataire a rempli son obligation de moyens, donc tout va bien","c'est la faute du client","c'est une obligation de collaboration"],"Un chiffre garanti = obligation de résultat.");
+Q('msi','m4',"Quelles sont les 2 obligations du client citées par le cours ?",["Payer la prestation et collaborer avec le prestataire","Former le prestataire et lui prêter du matériel","Assurer la sécurité et rédiger le PAQ","Calculer le TCO et le ROI"],"Payer dans les délais, fournir les pièces et accès nécessaires.");
+Q('msi','m4',"Le prestataire doit accéder à une base de données et à un local du client. De quelle obligation du client s'agit-il ?",["L'obligation de collaborer","L'obligation de résultat","L'obligation de confidentialité","L'obligation de réversibilité"],"Le client doit fournir les informations nécessaires (accès, mots de passe…).");
+Q('msi','m4',"Les obligations dans un contrat d'infogérance sont :",["mutuelles : le client et le prestataire sont tenus","uniquement à la charge du prestataire","uniquement à la charge du client","facultatives"],"Titre du tableau du cours : obligations mutuelles des parties.");
+// m5 Qualité
+Q('msi','m5',"Quelle norme a influencé la prise en compte de la qualité dans la gestion des entreprises ?",["ISO 9001","ISO 27001","RGPD","PDCA"],"ISO 9001 = management de la qualité.");
+Q('msi','m5',"Avec l'approche processus, on passe :",["d'une vision par fonctions à une vision transverse orientée métiers","d'une vision transverse à une vision par fonctions","d'une gestion humaine à une gestion automatique","d'un SI interne à un SI externalisé"],"C'est la première couche de l'urbanisation des SI.");
+Q('msi','m5',"Selon le cours, la performance s'attache surtout :",["à la réalisation des objectifs","à la satisfaction des clients","au coût total de possession","à la confidentialité"],"La qualité, elle, est liée à la satisfaction des besoins des clients.");
+Q('msi','m5',"Selon le cours, la qualité est surtout liée :",["à la satisfaction des besoins des clients et des parties prenantes","à la réduction des coûts","au nombre de serveurs","à la durée du contrat"],"Différence avec la performance.");
+Q('msi','m5',"Selon l'Afnor (définition du cours), il s'agit de la capacité d'un produit ou service à :",["satisfaire les attentes, explicites ou implicites, des clients","réduire les coûts cachés","respecter le RGPD","être livré dans les délais"],"Attentes explicites (demandées) ou implicites (non dites).");
+Q('msi','m5',"Quelle est la première étape du pilotage de la qualité ?",["Planifier la qualité","Contrôler les produits finis","Sanctionner la non-qualité","Calculer le TCO"],"D'où le plan d'assurance qualité.");
+Q('msi','m5',"Que signifie PAQ ?",["Plan d'assurance qualité","Processus d'amélioration qualité","Pilotage annuel de la qualité","Programme d'audit qualité"],"Élaboré entre MOA et MOE.");
+Q('msi','m5',"Dans le PAQ, le maître d'ouvrage (client) définit :",["la qualité du produit ou service attendu","la qualité du processus","le prix du fournisseur","le salaire des équipes"],"MOA = qualité du produit.");
+Q('msi','m5',"Dans le PAQ, le maître d'œuvre (fournisseur) définit :",["la qualité du processus","la qualité du produit attendu","les besoins du client","le budget du client"],"MOE = qualité du processus.");
+Q('msi','m5',"Comment est élaboré le plan d'assurance qualité ?",["En accord entre celui qui attend le produit et celui qui le réalise","Par le fournisseur seul","Par le client seul","Par l'Afnor"],"Accord MOA / MOE.");
+Q('msi','m5',"La non-qualité est :",["la non-conformité du produit ou du service","l'absence de PAQ","un retard de paiement du client","un coût caché"],"Définition du cours.");
+Q('msi','m5',"Quelles conséquences entraîne la non-qualité selon le cours ?",["Matérielles, financières et immatérielles","Uniquement financières","Uniquement juridiques","Aucune"],"Schéma du processus de non-qualité.");
+Q('msi','m5',"Combien de principes compte le management de la qualité selon le cours ?",["7","4","5","10"],"Orientation client, leadership, implication du personnel, approche processus, amélioration continue, décision fondée sur des preuves, relations avec les parties intéressées.");
+Q('msi','m5',"Lequel n'est PAS un des 7 principes du management de la qualité ?",["La réduction des effectifs","L'orientation client","Le leadership","L'amélioration continue"],"Les 7 principes du cours.");
+Q('msi','m5',"Sur quel cycle repose l'amélioration continue ?",["PDCA (Plan, Do, Check, Act)","SWOT","TCO","ROI"],"La roue de Deming.");
+Q('msi','m5',"Le principe « prise de décision fondée sur des preuves » signifie que :",["tout est documenté","le client décide seul","on décide sans données","la direction ne s'implique pas"],"Formulation du cours.");
+Q('msi','m5',"Le principe de leadership désigne :",["l'implication de la direction générale et de l'encadrement","la motivation des clients","la sous-traitance","le choix du prestataire le moins cher"],"Définition du cours.");
+// m6 Coûts et TCO
+Q('msi','m6',"Selon la définition du cours (Larousse), un coût est :",["un ensemble de frais entraînés par la production ou la distribution de quelque chose","le prix de vente d'un produit","le bénéfice d'une entreprise","uniquement le prix d'achat"],"D'où l'importance d'un inventaire complet.");
+Q('msi','m6',"En quelle unité le cours évalue-t-il les coûts de ressources humaines ?",["En jours-hommes","En euros par licence","En mètres carrés","En pourcentage"],"Équipements et immatériels : en euros.");
+Q('msi','m6',"Les licences et les services SaaS appartiennent à quelle catégorie de coûts ?",["Immatériels","Équipements","Ressources humaines","Coûts de démantèlement"],"Immatériels : licences, services, logiciels.");
+Q('msi','m6',"Les firewalls et armoires de brassage sont des coûts :",["d'équipements","immatériels","de ressources humaines","cachés obligatoirement"],"Équipement réseau.");
+Q('msi','m6',"Comment appelle-t-on aussi les coûts cachés ?",["Les coûts indirects","Les coûts fixes","Les capex","Les coûts directs"],"Coûts non visibles au départ.");
+Q('msi','m6',"La formation et la conduite du changement après l'achat d'un logiciel sont des coûts :",["induits par l'achat et souvent non budgétés","directs prévus au contrat","de démantèlement","d'investissement uniquement"],"Première famille de coûts cachés.");
+Q('msi','m6',"Racheter du matériel parce qu'il est trop peu puissant pour un nouveau logiciel est un coût caché :",["conséquence d'un choix ou d'un problème non réglé","oublié","de démantèlement","direct"],"Troisième famille de coûts cachés.");
+Q('msi','m6',"Que désigne le terme capex ?",["Les dépenses d'investissement (capital expenditure)","Les dépenses de fonctionnement","Les coûts cachés","Le coût total de possession"],"Ponctuelles, plutôt en début de projet.");
+Q('msi','m6',"Que désigne le terme opex ?",["Les dépenses de fonctionnement et d'exploitation (operational expenditure)","Les dépenses d'investissement","Les coûts de démantèlement uniquement","Les coûts de licences pluriannuelles"],"Récurrentes, plutôt en milieu et fin de projet.");
+Q('msi','m6',"L'achat de serveurs et de licences pluriannuelles relève :",["des capex","des opex","des coûts cachés oubliés","du compte de résultat annuel"],"Biens dont la durée de vie dépasse un an.");
+Q('msi','m6',"Les coûts de maintenance et d'exploitation chaque année relèvent :",["des opex","des capex","des investissements ponctuels","du démantèlement"],"Ils sont inscrits au compte de résultat chaque année.");
+Q('msi','m6',"Où sont inscrits chaque année les coûts de fonctionnement et d'exploitation ?",["Au compte de résultat","Au bilan comme investissement","Dans le PAQ","Dans le catalogue de services"],"Ce sont des dépenses.");
+Q('msi','m6',"Quand les budgets sont serrés, selon le cours, on a tendance à :",["rogner sur les investissements","augmenter les capex","supprimer les opex","ignorer le TCO"],"Remarque du cours.");
+Q('msi','m6',"Que signifie TCO ?",["Total Cost of Ownership (coût total de possession)","Total Control of Operations","Technical Cost Overview","Taux de Coût Opérationnel"],"Coût global de possession.");
+Q('msi','m6',"Le TCO intègre les coûts d'un système :",["tout au long de sa durée de vie, de sa conception à son démantèlement","uniquement lors de l'achat","uniquement pendant la première année","uniquement la maintenance"],"Définition du cours.");
+Q('msi','m6',"Quelle est la formule du TCO donnée dans le cours ?",["TCO = coûts directs + coûts indirects","TCO = capex − opex","TCO = prix d'achat × durée de vie","TCO = gain − dépense"],"Diapo 36.");
+Q('msi','m6',"Lequel n'est PAS un intérêt du TCO cité par le cours ?",["Supprimer les coûts cachés","Une meilleure visibilité des coûts réels","Améliorer l'efficacité des investissements et des suivis budgétaires","Évaluer les choix d'investissement et aider au calcul du ROI"],"Le TCO rend les coûts cachés visibles, il ne les supprime pas.");
+Q('msi','m6',"Qui est à l'origine du TCO selon le cours ?",["Gartner","Forrester","Citrix","Fortune"],"Les différents cabinets n'intègrent pas les mêmes éléments.");
+Q('msi','m6',"Pour un simple ordinateur, combien Gartner estime-t-il le TCO selon le cours ?",["7 000 €","10 000 €","9 000 €","8 000 €"],"Citrix 10 000 €, Fortune 9 000 €, Forrester 8 000 €.");
+Q('msi','m6',"Pourquoi Gartner, Citrix, Fortune et Forrester trouvent-ils des TCO différents pour un même ordinateur ?",["Ils n'intègrent pas les mêmes coûts dans le calcul","Certains se trompent de monnaie","Le TCO ne dépend que du prix d'achat","Le TCO est fixé par la loi"],"Il existe différentes manières de le calculer.");
+Q('msi','m6',"Comment peut-on calculer le TCO selon le cours ?",["Par an, sur la durée de vie ou d'amortissement, ou par utilisateur","Uniquement par mois","Uniquement à l'achat","Uniquement pour l'ensemble de l'entreprise"],"Diapo 35.");
+Q('msi','m6',"Dans quel texte le TCO est-il cité selon le cours ?",["Le Code de la commande publique","Le Code de la route","Le RGPD","La norme ISO 9001"],"Il s'inscrit aussi dans une démarche environnementale.");
+Q('msi','m6',"Combien de coûts le Conseil national des achats (CNA) liste-t-il pour le TCO d'un meeting ?",["23","7","12","40"],"Exemple du cours.");
+Q('msi','m6',"Dans l'exemple du meeting, la négociation des CGV et les appels d'offres sont des coûts :",["indirects","directs","d'investissement","de démantèlement"],"Directs : lieu, transport, annulation, assurances, personnel, intervenants, marketing.");
+Q('msi','m6',"Dans l'exemple du meeting, le coût du lieu et du transport est un coût :",["direct","indirect","caché","opex uniquement"],"Exemple du cours.");
+
+// ===== Questions ouvertes (partie 2 : 5 questions × 4 points, rédigées, sans calcul) =====
+E('msi','m1',"Définissez le contrat de services en SI et présentez ses principaux objectifs.",
+ ["Définition : contrat d'entreprise (louage d'ouvrage) entre un prestataire et un client","Prestation matérielle ou intellectuelle (ex. formation, audit, gestion du SI)","Il formalise le service rendu, le prix, les obligations et garanties","Objectifs : sécuriser les relations juridiques, mettre en place un cadre (objectifs, responsabilités, qualité), limiter les litiges","Mention des ANS / SLA (niveaux de service), notamment en interne pour la DSI"],4,
+ "Le contrat de services, aussi appelé prestation de services ou louage d'ouvrage, est un contrat d'entreprise conclu entre un prestataire et un client. Le prestataire s'engage à réaliser une prestation, matérielle ou intellectuelle, par exemple une formation, un audit ou la gestion de tout ou partie du système d'information.\n\nCe contrat formalise le service rendu, son prix (coût final ou abonnement), ainsi que les obligations et garanties de chaque partie. Il peut préciser des accords sur les niveaux de service (ANS ou SLA), en particulier lorsqu'il est conclu en interne, entre la DSI et les autres directions.\n\nSes objectifs sont de sécuriser juridiquement la relation, de mettre en place un cadre clair (objectifs, responsabilités, niveau de qualité attendu) et ainsi de limiter les litiges.\n\nEn conclusion, le contrat de services est l'outil qui transforme une prestation en engagement mesurable et opposable.",
+ "Plan : définition → contenu → objectifs → conclusion. Place les mots-clés : louage d'ouvrage, prestataire, SLA, litiges.");
+E('msi','m1',"Qu'est-ce qu'un catalogue de services et quel est son intérêt pour une DSI ?",
+ ["Liste structurée des services proposés (avec leur niveau de service)","Surtout utile quand il est déployé en interne (DSI vers les directions métiers)","Permet de multiplier et diversifier les offres","Facilite la négociation","Donne une vision des objectifs et des priorités"],3,
+ "Un catalogue de services est la liste structurée des services qu'un prestataire, ou une DSI en interne, met à disposition de ses clients, avec pour chacun son contenu et son niveau de service.\n\nIl est particulièrement utile lorsqu'il est déployé en interne : la DSI présente aux autres directions ce qu'elle peut leur fournir. Il permet de multiplier et de diversifier les offres, de négocier plus facilement puisque chaque service est clairement décrit, et de donner à tous une vision des objectifs et des priorités.\n\nAinsi, le catalogue de services rend l'offre du SI lisible et sert de base aux contrats et aux SLA.",
+ "Pense à « menu de restaurant » : chaque plat (service) a sa description et son prix (niveau de service).");
+E('msi','m2',"Définissez l'infogérance et expliquez pourquoi le contrat d'infogérance est qualifié de stratégique.",
+ ["Définition : externalisation de tout ou partie du SI via un contrat de services","Domaines : gestion, exploitation, sécurisation, optimisation ; à distance ou sur place ; helpdesk/hotline","Prestataire autonome et responsable de l'exécution (livrables, SAV)","SLA systématiques ; paiement d'un montant fixe (service récurrent)","Données sensibles / enjeux stratégiques ; clauses supplémentaires (support, évolutions)"],4,
+ "L'infogérance consiste pour une entreprise à externaliser tout ou partie de son système d'information auprès d'un prestataire, au moyen d'un contrat de services. Le prestataire prend en charge la gestion, l'exploitation, la sécurisation et l'optimisation du SI, à distance ou sur place, et accompagne souvent les utilisateurs via un helpdesk ou une hotline.\n\nCe contrat est stratégique pour plusieurs raisons. D'abord, le prestataire réalise la prestation de façon autonome et il est responsable de son exécution (livrables intermédiaires, SAV). Ensuite, les niveaux de service (SLA) y sont systématiques et le prestataire est rémunéré par un montant fixe pour un ensemble d'activités récurrentes. Enfin, il porte sur des données sensibles de l'entreprise, ce qui justifie des clauses supplémentaires ou dérogatoires (support, évolutions, sécurité).\n\nEn conclusion, confier son SI revient à confier une partie de son fonctionnement : le contrat doit donc être particulièrement complet.",
+ "Définition + au moins 3 raisons du caractère stratégique = 4/4.");
+E('msi','m2',"Présentez les différents types d'infogérance partielle en donnant un exemple pour chacun.",
+ ["Tierce maintenance applicative (TMA) : développement, exploitation, maintenance des applications","Fournisseur de services d'applications (ASP) : le prestataire est propriétaire des applications, il héberge, maintient, met à jour, assure disponibilité et sécurité","Exploitation du système et du matériel : parc informatique, serveurs, interconnexions, qualité du réseau","BPO (Business Process Outsourcing) : externalisation d'un processus métier entier (comptabilité, paie, achats), dépasse le SI","Remarque : infogérance partielle plébiscitée et en progression"],4,
+ "L'infogérance partielle consiste à n'externaliser qu'une partie du SI. On en distingue quatre types.\n\nLa tierce maintenance applicative (TMA) confie au prestataire le développement, l'exploitation et la maintenance des applications de l'entreprise, par exemple la maintenance corrective et évolutive d'un logiciel de gestion.\n\nAvec le fournisseur de services d'applications (ASP), le prestataire est propriétaire des applications : il les fournit, les héberge, en assure la maintenance, les mises à jour, la disponibilité et la sécurité, comme une messagerie louée à un fournisseur.\n\nL'exploitation du système et du matériel porte sur le parc informatique, les serveurs, les interconnexions et la qualité du réseau.\n\nEnfin, le BPO (Business Process Outsourcing) externalise un processus métier complet, comme la paie ou la comptabilité : il dépasse le seul SI.\n\nCette infogérance partielle est aujourd'hui plébiscitée et en continuelle progression.",
+ "Astuce : Applis → TMA, Applis louées → ASP, Machines → exploitation, Métier → BPO.");
+E('msi','m3',"Présentez les principaux éléments que doit contenir un contrat d'infogérance.",
+ ["Pas de formalisme imposé par la loi, mais des éléments communs","Parties et besoins précis et explicites (périmètre, prérequis, mise en place)","Durée (souvent renouvelable) et prix (fixe ou abonnement)","Modalités de rupture/résiliation et pénalités ; obligations des parties","Propriété intellectuelle (le client n'est pas forcément propriétaire) ; clauses spécifiques (périmètre, matériel, délais et horaires, personnes, assistance, sécurité des données, formation, évolution)"],4,
+ "La loi n'impose aucun formalisme au contrat d'infogérance, mais certains éléments sont indispensables.\n\nLe contrat identifie d'abord les parties et définit les besoins de manière précise et explicite : périmètre, prérequis, modalités de mise en place. Il fixe ensuite la durée, généralement renouvelable, et le prix, fixe ou sous forme d'abonnement.\n\nIl prévoit les modalités de rupture ou de résiliation ainsi que les risques encourus en cas de manquement (sanctions, pénalités), et précise les obligations de chaque partie. Il traite aussi la propriété intellectuelle : le client n'est pas forcément propriétaire du service mais peut en tirer profit.\n\nEnfin, il comporte des clauses spécifiques à l'infogérance : périmètre de la prestation, matériel concerné, délais et horaires d'intervention, personnes concernées, assistance, sécurité des données, formation et évolution du service.\n\nCes éléments permettent de sécuriser une relation longue et sensible.",
+ "Retiens la logique : QUI (parties), QUOI (besoins), COMBIEN DE TEMPS / COMBIEN (durée, prix), ET SI ÇA SE PASSE MAL (rupture, pénalités), À QUI (PI), PLUS les clauses spécifiques.");
+E('msi','m3',"Expliquez le rôle de la clause de réversibilité dans un contrat d'infogérance.",
+ ["Permet au client de reprendre la gestion de son SI et sa maintenance (en interne ou vers un autre prestataire)","Évite la dépendance définitive envers le prestataire","Organise le transfert (données, documentation, compétences) en fin de contrat","Souvent assortie d'un dédommagement pour le prestataire","Exemple concret de situation de fin de contrat"],3,
+ "La clause de réversibilité permet au client de reprendre, à la fin du contrat ou en cas de rupture, la gestion de son système d'information et sa maintenance, soit en interne, soit en la confiant à un autre prestataire.\n\nSon intérêt est d'éviter que le client soit lié définitivement à son prestataire : elle organise le retour des données, de la documentation et des savoir-faire nécessaires pour que le service continue sans interruption. Par exemple, une entreprise qui change d'infogérant doit pouvoir récupérer ses serveurs, ses procédures et ses accès.\n\nCette clause est souvent assortie d'un dédommagement pour le prestataire, qui doit consacrer du temps à ce transfert.\n\nC'est donc une clause de sécurité essentielle pour garder la maîtrise de son SI.",
+ "Réversibilité = « marche arrière possible ». Sans elle, le client est prisonnier de son prestataire.");
+E('msi','m3',"Expliquez la clause de non-concurrence et la clause de confidentialité dans un contrat d'infogérance.",
+ ["Non-concurrence : interdit d'exercer une activité concurrente","Difficile en infogérance car le prestataire est souvent une ESN aux nombreux clients","Doit être limitée : services spécifiques, espace (zone) et temps (durée)","Ne doit pas empêcher le client de recourir à une autre ESN","Confidentialité : le prestataire ne divulgue pas les informations obtenues pendant sa mission ; lien avec le RGPD (données personnelles)"],4,
+ "La clause de non-concurrence vise à empêcher l'une des parties d'exercer une activité qui ferait concurrence à l'autre. En infogérance, elle est délicate à mettre en œuvre, car le prestataire est souvent une ESN qui travaille par nature pour de nombreux clients, parfois concurrents entre eux. Elle doit donc être limitée à des services spécifiques, dans l'espace et dans le temps. Elle ne doit pas non plus empêcher le client de faire appel aux services d'une autre ESN.\n\nLa clause de confidentialité engage le prestataire à ne pas divulguer les informations auxquelles il a accès pendant sa mission : données clients, stratégie, procédés. Elle est d'autant plus importante que le prestataire peut traiter des données personnelles pour le compte du client, ce qui soumet le contrat au RGPD.\n\nCes deux clauses protègent les intérêts économiques et les informations sensibles des parties.",
+ "Deux clauses = deux paragraphes. Pour chacune : définition + difficulté/limite + exemple.");
+E('msi','m4',"Distinguez l'obligation de moyens et l'obligation de résultat, en illustrant chacune par un exemple.",
+ ["Obligation de moyens : faire tout son possible pour atteindre l'objectif, dans les délais","Exemple : antivirus installé mais virus exploitant une faille non répertoriée → pas de faute","Obligation de résultat : atteindre le résultat fixé dans le contrat","Exemple : disponibilité de 97,8 % garantie non atteinte → faute du prestataire","Conséquence : en résultat, le seul fait de ne pas atteindre l'objectif engage la responsabilité"],4,
+ "Dans un contrat de services, le prestataire peut être tenu de deux types d'obligations.\n\nL'obligation de moyens l'oblige à mettre en œuvre tout ce qui est raisonnablement possible pour atteindre l'objectif, dans les délais prévus, sans garantir le résultat. Par exemple, un prestataire chargé de la sécurité installe toutes les protections nécessaires ; si un virus exploite malgré tout une faille non répertoriée, il n'est pas en faute, car il a rempli son obligation de moyens.\n\nL'obligation de résultat l'oblige au contraire à atteindre le résultat fixé dans le contrat. Par exemple, si le contrat garantit une disponibilité moyenne mensuelle du réseau de 97,8 % et que la disponibilité mesurée est inférieure, le prestataire manque à son obligation, quels que soient ses efforts.\n\nLa différence est donc essentielle en cas de litige : en obligation de résultat, il suffit de constater que l'objectif n'est pas atteint.",
+ "Image : le médecin (moyens : il soigne au mieux) et le garagiste (résultat : la voiture doit rouler).");
+E('msi','m4',"Présentez les obligations du client et du prestataire dans un contrat d'infogérance.",
+ ["Obligations mutuelles : chaque partie est tenue","Prestataire : obligation de moyens et/ou de résultat selon les engagements (SLA)","Prestataire : confidentialité, sécurité des données, respect des délais","Client : payer la prestation (dans les délais prévus)","Client : collaborer (fournir informations, accès, documents, mots de passe nécessaires)"],4,
+ "Le contrat d'infogérance crée des obligations mutuelles : le prestataire comme le client sont tenus d'engagements.\n\nLe prestataire est tenu, selon les clauses, d'une obligation de moyens (tout faire pour atteindre l'objectif) ou d'une obligation de résultat (atteindre un niveau de service chiffré, défini dans les SLA). Il doit aussi respecter les délais, la confidentialité et la sécurité des données qui lui sont confiées.\n\nLe client, de son côté, a deux obligations principales. Il doit payer la prestation dans les conditions prévues. Il doit aussi collaborer avec le prestataire, en lui fournissant les informations, documents et accès nécessaires, par exemple les droits sur une base de données ou l'accès à un local technique.\n\nSans cette collaboration, le prestataire ne peut pas remplir ses engagements : la réussite du contrat dépend des deux parties.",
+ "Deux colonnes : prestataire / client. Pour le client, retiens « payer et collaborer ».");
+E('msi','m5',"Distinguez performance et qualité, puis définissez la qualité.",
+ ["Performance : liée à la réalisation des objectifs","Qualité : liée à la satisfaction des besoins des clients et des parties prenantes","Définition (Afnor) : aptitude d'un produit/service à satisfaire les attentes des clients","Attentes explicites (exprimées) et implicites (non dites)","Exemple illustrant la différence"],4,
+ "La performance et la qualité sont deux notions proches mais distinctes. La performance s'attache à la réalisation des objectifs fixés : livrer dans les délais, respecter un budget, atteindre un taux de disponibilité. La qualité, elle, est liée à la satisfaction des besoins des clients et des autres parties prenantes.\n\nSelon l'Afnor, la qualité est l'aptitude d'un produit ou d'un service à satisfaire les attentes, explicites ou implicites, de ses clients. Les attentes explicites sont celles exprimées, par exemple dans un cahier des charges ; les attentes implicites ne sont pas dites mais vont de soi, comme la simplicité d'utilisation d'une application.\n\nAinsi, un projet peut être performant (livré à temps) sans être de qualité si les utilisateurs n'en sont pas satisfaits.\n\nLa qualité impose donc de partir du client, et pas seulement des objectifs internes.",
+ "Attention : la diapo écrit « performance » dans la définition Afnor, mais c'est bien la définition de la qualité.");
+E('msi','m5',"Expliquez ce qu'est le plan d'assurance qualité (PAQ) et le rôle de chacun des acteurs.",
+ ["Le pilotage de la qualité commence par la planification de la qualité","PAQ : document élaboré en accord entre celui qui attend le produit et celui qui le réalise","MOA (maître d'ouvrage, le client) : définit la qualité du produit/service attendu","MOE (maître d'œuvre, le fournisseur) : définit la qualité du processus","Intérêt : engagements partagés, contrôle, prévention de la non-qualité"],4,
+ "Le pilotage de la qualité commence par sa planification, qui prend la forme d'un plan d'assurance qualité (PAQ).\n\nLe PAQ est élaboré en accord entre celui qui attend le produit ou le service et celui qui le réalise. Le maître d'ouvrage (MOA), c'est-à-dire le client, y définit la qualité du produit ou du service attendu : fonctionnalités, niveau de service, critères d'acceptation. Le maître d'œuvre (MOE), c'est-à-dire le fournisseur, y définit la qualité du processus : méthodes de travail, contrôles, tests, organisation de l'équipe.\n\nPar exemple, pour le développement d'une application, la MOA fixe les attentes des utilisateurs et la MOE précise comment elle va garantir la conformité (recette, revues de code).\n\nLe PAQ permet ainsi de partager les engagements dès le départ et de prévenir la non-qualité.",
+ "MOA = maître d'Ouvrage = client = qualité du prOduit. MOE = maître d'œuvrE = fournisseur = qualité du processus.");
+E('msi','m5',"Qu'est-ce que la non-qualité et quelles en sont les conséquences ?",
+ ["Définition : non-conformité du produit ou du service (aux attentes, au contrat)","Conséquences matérielles (reprises, retouches, rebuts…)","Conséquences financières (coûts supplémentaires, pénalités)","Conséquences immatérielles (image, insatisfaction, perte de clients)","Lien avec la prévention : PAQ, amélioration continue"],3,
+ "La non-qualité correspond à la non-conformité d'un produit ou d'un service : il ne répond pas aux exigences fixées ou aux attentes du client.\n\nElle entraîne trois types de conséquences. Des conséquences matérielles : il faut reprendre le travail, corriger les anomalies, refaire des livraisons. Des conséquences financières : ces reprises ont un coût, auquel peuvent s'ajouter des pénalités prévues au contrat. Des conséquences immatérielles enfin : dégradation de l'image, insatisfaction des utilisateurs, perte de confiance voire perte de clients.\n\nPar exemple, une application livrée avec de nombreux bugs oblige à mobiliser l'équipe pour la corriger, peut déclencher des pénalités et nuit à la réputation du prestataire.\n\nC'est pourquoi la démarche qualité cherche à prévenir la non-qualité, grâce au PAQ et à l'amélioration continue.",
+ "Retiens les 3 conséquences : matérielles, financières, immatérielles.");
+E('msi','m5',"Présentez les principes du management de la qualité.",
+ ["Orientation client","Leadership (implication de la direction et de l'encadrement)","Implication du personnel","Approche processus","Amélioration continue (cycle PDCA : Plan, Do, Check, Act)","Prise de décision fondée sur des preuves (tout est documenté)","Management des relations avec les parties intéressées"],5,
+ "Le management de la qualité repose sur sept principes, issus de la norme ISO 9001.\n\nL'orientation client place la satisfaction du client au centre. Le leadership traduit l'implication de la direction générale et de l'encadrement. L'implication du personnel mobilise tous les salariés. L'approche processus remplace la vision par fonctions par une vision transverse, orientée métiers.\n\nL'amélioration continue repose sur le cycle PDCA : planifier (Plan), réaliser (Do), vérifier (Check), corriger et améliorer (Act). La prise de décision fondée sur des preuves impose que tout soit documenté et mesuré. Enfin, le management des relations avec les parties intéressées (fournisseurs, partenaires) étend la démarche au-delà de l'entreprise.\n\nEnsemble, ces principes font de la qualité une démarche globale et permanente, et non un simple contrôle final.",
+ "Moyen mnémotechnique : « Clients, Leaders et Personnel Pilotent l'Amélioration avec Preuves et Partenaires ».");
+E('msi','m6',"Présentez les différentes catégories de coûts d'un SI et expliquez la notion de coûts cachés.",
+ ["Équipements (en €) : matériels, réseaux, serveurs, firewalls…","Ressources humaines (en jours-hommes)","Immatériels (en €) : licences, logiciels, services (SaaS…)","Coûts cachés = coûts indirects, non visibles au départ","3 origines : coûts induits non budgétés (formation, conduite du changement), coûts oubliés, conséquences d'un choix ou d'un problème non réglé (ex. matériel à racheter)"],4,
+ "Un coût est l'ensemble des frais entraînés par la production ou la distribution d'un bien ou d'un service. Pour un SI, on distingue trois catégories de coûts : les équipements (postes, serveurs, réseau, firewalls), évalués en euros ; les ressources humaines, évaluées en jours-hommes ; et les coûts immatériels (licences, logiciels, services comme le SaaS), évalués en euros.\n\nÀ côté de ces coûts visibles existent des coûts cachés, aussi appelés coûts indirects. Ils ont trois origines : des coûts induits par l'achat mais rarement budgétés, comme la formation ou la conduite du changement ; des coûts tout simplement oubliés dans l'inventaire ; et des coûts qui sont la conséquence d'un choix ou d'un problème non réglé, par exemple devoir racheter du matériel trop peu puissant pour un nouveau logiciel.\n\nCes coûts cachés expliquent qu'un projet coûte souvent bien plus que prévu, d'où l'intérêt du TCO.",
+ "Image de l'iceberg : le prix d'achat est la partie visible, les coûts cachés sont sous l'eau.");
+E('msi','m6',"Distinguez capex et opex, en donnant des exemples.",
+ ["Capex (capital expenditure) : dépenses d'investissement","Ponctuelles, plutôt en début de projet ; biens dont la durée de vie dépasse un an (serveurs, licences pluriannuelles)","Opex (operational expenditure) : dépenses de fonctionnement et d'exploitation","Récurrentes, plutôt en milieu/fin de projet ; inscrites chaque année au compte de résultat (maintenance, exploitation, abonnements)","Quand les budgets sont serrés, on a tendance à rogner sur les investissements"],4,
+ "Les dépenses d'un SI se répartissent entre capex et opex.\n\nLes capex (capital expenditure) sont les dépenses d'investissement. Elles sont ponctuelles et interviennent plutôt en début de projet ; elles concernent des biens dont la durée de vie dépasse un an, comme l'achat de serveurs ou de licences pluriannuelles.\n\nLes opex (operational expenditure) sont les dépenses de fonctionnement et d'exploitation. Elles sont récurrentes, interviennent plutôt en milieu et en fin de projet, et sont inscrites chaque année au compte de résultat : maintenance, exploitation, abonnements.\n\nPar analogie, acheter une voiture est un capex, alors que l'essence, l'assurance et l'entretien sont des opex.\n\nCette distinction est importante pour piloter le budget : quand les budgets sont serrés, les entreprises ont tendance à rogner sur les investissements, au risque d'augmenter les coûts de fonctionnement futurs.",
+ "Capex = Capital = j'achète une fois. Opex = Opérations = je paie tout le temps.");
+E('msi','m6',"Définissez le TCO et présentez ses intérêts pour une entreprise.",
+ ["TCO = Total Cost of Ownership = coût total de possession (origine : Gartner)","Intègre tous les coûts d'un système sur toute sa durée de vie, de la conception au démantèlement","TCO = coûts directs + coûts indirects (cachés)","Intérêts : meilleure visibilité des coûts réels ; efficacité des investissements et suivi budgétaire ; évaluation des choix d'investissement et aide au calcul du ROI","Calcul par an, sur la durée de vie, ou par utilisateur ; résultats différents selon les cabinets (Gartner, Forrester…) ; cité dans le Code de la commande publique, démarche environnementale"],4,
+ "Le TCO (Total Cost of Ownership), ou coût total de possession, est une notion créée par le cabinet Gartner. Il intègre l'ensemble des coûts d'un système tout au long de sa durée de vie, de sa conception à son démantèlement. Il se résume par : TCO = coûts directs + coûts indirects.\n\nSon premier intérêt est d'offrir une meilleure visibilité des coûts réels, en faisant apparaître les coûts cachés (formation, support, maintenance). Il améliore ensuite l'efficacité des investissements et le suivi budgétaire. Enfin, il permet d'évaluer et de comparer des choix d'investissement et aide au calcul du retour sur investissement (ROI).\n\nLe TCO peut être calculé par an, sur la durée de vie ou d'amortissement, ou par utilisateur. Les résultats varient selon les cabinets, qui n'intègrent pas les mêmes éléments : pour un simple ordinateur, Gartner l'estime à 7 000 € et Forrester à 8 000 €. Il est aussi cité par le Code de la commande publique et s'inscrit dans une démarche environnementale.\n\nLe TCO est donc un outil d'aide à la décision qui évite de choisir une solution sur son seul prix d'achat.",
+ "Pas de calcul à l'examen : on demande de définir et d'expliquer. Formule + 3 intérêts + un exemple chiffré du cours suffisent.");
+E('msi','m6',"Pourquoi ne faut-il pas choisir une solution informatique uniquement sur son prix d'achat ? Argumentez à l'aide du cours.",
+ ["Le prix d'achat n'est qu'une partie des coûts (capex)","Coûts de fonctionnement récurrents (opex) : maintenance, exploitation, abonnements","Coûts cachés : formation, conduite du changement, oublis, conséquences d'un choix (matériel à racheter)","Le TCO intègre tous les coûts sur la durée de vie (conception → démantèlement)","Exemple : TCO d'un ordinateur 7 000 à 10 000 € selon les cabinets, bien au-delà du prix d'achat"],4,
+ "Choisir une solution informatique sur son seul prix d'achat conduit souvent à de mauvaises décisions, car ce prix ne représente qu'une petite partie de son coût réel.\n\nL'achat correspond aux dépenses d'investissement (capex). Or la solution engendre ensuite des dépenses de fonctionnement récurrentes (opex) : maintenance, exploitation, abonnements, support. S'y ajoutent des coûts cachés : formation des utilisateurs et conduite du changement, coûts oubliés dans l'inventaire, ou conséquences d'un choix, comme le rachat de matériel trop peu puissant.\n\nC'est pour cela que le cours propose le TCO, qui intègre tous les coûts du système sur toute sa durée de vie, de sa conception à son démantèlement. Pour un simple ordinateur, il est estimé entre 7 000 € (Gartner) et 10 000 € (Citrix), bien au-delà du prix d'achat.\n\nUne solution moins chère à l'achat peut donc coûter plus cher au total : le TCO permet de comparer les options de façon juste.",
+ "Question d'argumentation : thèse claire en intro, 2 ou 3 arguments du cours, un exemple, conclusion.");
+E('msi','m5',"Expliquez le lien entre l'approche processus et la qualité dans la gestion des SI.",
+ ["ISO 9001 a fait entrer la qualité dans la gestion des entreprises","Approche processus : passage d'une vision par fonctions à une vision transverse orientée métiers","C'est la première couche de l'urbanisation des SI","La qualité s'évalue sur tout le processus, jusqu'au client (orientation client)","L'approche processus est l'un des 7 principes du management de la qualité"],3,
+ "La norme ISO 9001 a fortement influencé la prise en compte de la qualité dans la gestion des entreprises, notamment à travers l'approche processus.\n\nCelle-ci consiste à passer d'une vision par fonctions, où chaque service travaille de son côté, à une vision transverse orientée métiers : on suit l'ensemble des activités qui produisent un résultat pour le client, par exemple de la commande à la livraison. En matière de SI, cette approche constitue la première couche de l'urbanisation des systèmes d'information.\n\nElle sert la qualité car elle permet d'évaluer et d'améliorer tout le processus jusqu'à la satisfaction du client, et non chaque service isolément. C'est d'ailleurs l'un des sept principes du management de la qualité.\n\nL'approche processus est donc un outil central pour construire un SI au service de la qualité.",
+ "Mots-clés à placer : ISO 9001, transverse, métiers, urbanisation.");
+
 QUESTIONS.forEach(function(q){ if (q.prof && !q.notes && NOTES[q.src]) q.notes = NOTES[q.src]; });
 
 (function(){
@@ -4077,6 +4535,7 @@ function subjectProgress(S) { const qs = qsOf(S.id); const done = qs.filter(q =>
 // Examens annoncés intégrés à l'app (affichés même sans compte)
 const BUILTIN_EXAMS = [
   { id:'b-maths-qcm2', subject:'proba', title:'2ᵉ QCM Outils mathématiques', exam_date:'2026-12-02', details:'8h · 30 min · stats inférentielles : échantillon, estimateurs, intervalles de confiance, tests' },
+  { id:'b-msi', subject:'msi', title:'Évaluation Management du numérique et SI', exam_date:'2026-12-10', details:'Matin · /40 ramené sur /20 · QCM 20 questions (1 seule bonne réponse, points négatifs) + 5 questions ouvertes sur 4 pts' },
 ];
 function allExams() {
   const db = device.exams || [];
@@ -4160,7 +4619,9 @@ function vSubject(m) {
     tile('book', 'Comprendre le cours', S.chapters.length + ' chapitres expliqués', () => go({ name:'courses' })),
     prof ? tile('star', 'Questions du prof', prof + ' questions expliquées', () => startQuiz({ prof:'only' }, 'Questions du prof')) : tile('quiz', 'Tout réviser', qs.length + ' questions', () => startQuiz({}, 'Toutes les questions')),
   );
-  if (!S.parts) g.append(
+  if (S.blancs) S.blancs.forEach(B => { const n = filterPool(B.opts).length; if (n) g.append(tile(B.icon, B.label, B.sub + ' · ' + n + ' dispo', () => startQuiz(B.opts, B.label))); });
+  if (S.blancs) g.append(tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')));
+  else if (!S.parts) g.append(
     tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')),
     tile('clock', 'Examen blanc', '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true }, 'Examen blanc')),
   );
@@ -4301,6 +4762,8 @@ function filterPool(o) {
   if (o.prof === 'only') p = p.filter(q => q.prof);
   if (o.prof === 'new') p = p.filter(q => !q.prof);
   if (o.ids) p = p.filter(q => o.ids.includes(q.id));
+  if (o.type === 'qcm') p = p.filter(q => !q.t);
+  if (o.type === 'essay') p = p.filter(q => q.essay);
   return p;
 }
 
@@ -4377,9 +4840,11 @@ function vCard(m) {
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
   m.append(el('div', 'qtext', q.q));
-  if (q.t === 'list') m.append(el('p', 'sub', q.need >= q.o.length ? 'Il faut tout citer (' + q.need + ').' : 'Il faut en citer ' + q.need + ' (sur ' + q.o.length + ' possibles).'));
+  if (q.essay) m.append(el('p', 'sub', 'Question ouverte sur 4 points : rédige une réponse structurée (définir, expliquer, illustrer, conclure), puis compare avec les éléments attendus.'));
+  else if (q.t === 'list') m.append(el('p', 'sub', q.need >= q.o.length ? 'Il faut tout citer (' + q.need + ').' : 'Il faut en citer ' + q.need + ' (sur ' + q.o.length + ' possibles).'));
   const ta = el('textarea', 'answer'); ta.id = 'answer-' + quiz.i; ta.rows = 4;
-  ta.placeholder = 'Écris ta réponse ici (facultatif), ou réponds dans ta tête / sur papier.';
+  ta.placeholder = q.essay ? 'Rédige ta réponse ici (ou sur papier), en utilisant le vocabulaire du cours.' : 'Écris ta réponse ici (facultatif), ou réponds dans ta tête / sur papier.';
+  if (q.essay) ta.rows = 8;
   ta.value = it.typed || ''; ta.oninput = () => { it.typed = ta.value; };
   if (it.revealed) ta.disabled = true;
   m.append(ta);
@@ -4393,7 +4858,7 @@ function vCard(m) {
   }
   const box = el('div', 'card stack'); box.style.marginTop = '14px';
   if (q.t === 'list') {
-    box.append(el('b', null, 'Coche ce que tu avais trouvé :'));
+    box.append(el('b', null, q.essay ? 'Coche les éléments attendus que tu as mis dans ta réponse :' : 'Coche ce que tu avais trouvé :'));
     q.o.forEach((txt, k) => {
       const lab = el('label', 'check' + (it.checks[k] ? ' on' : ''));
       const cb = el('input'); cb.type = 'checkbox'; cb.id = 'chk-' + quiz.i + '-' + k; cb.checked = !!it.checks[k];
@@ -4405,6 +4870,7 @@ function vCard(m) {
     box.append(score);
     if (it.typed && it.typed.trim()) box.append(el('p', 'sub', 'J\'ai pré-coché ce qui ressemble à ta réponse. Corrige si besoin.'));
     if (it.ok === undefined) { it.ok = got >= q.need; record(q, it.ok); }
+    if (q.essay && q.model) { const md = el('div', 'model'); md.append(el('h4', null, 'Exemple de réponse rédigée (4/4)')); md.append(el('p', null, q.model)); box.append(md); }
   } else {
     box.append(el('b', null, 'Réponse attendue :'));
     box.append(el('p', null, q.o[0]));
@@ -4695,7 +5161,7 @@ function adminExams(m) {
 const GRANT_HINT = 'Si le message parle de « permission denied », exécute le fichier supabase/grants.sql dans Supabase.';
 // ----- Import de calendrier (.ics) -----
 const EXAM_RE = /(examen|exam\b|contr[oô]le|partiel|\bds\b|\bcc\b|[ée]valuation|\bqcm\b|\btest\b|soutenance|\boral\b|rattrapage|interro)/i;
-const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist','outils math','maths'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'] };
+const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist','outils math','maths'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'], msi:['management du num','management des si','management si','numérique et si','systèmes d\'information','infogérance','msi'] };
 function parseICS(text) {
   const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
   const evs = []; let cur = null;

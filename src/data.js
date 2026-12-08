@@ -6,5 +6,6 @@ var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {};
   window.L = function(s, c, q, items, need, tip, src){ QUESTIONS.push({ id:(src ? 'P:' + src : s + ':L' + h(q)), s:s, c:c, src:src || null, prof:!!src, t:'list', q:q, o:items, need:need, e:tip, order:n++ }); };
   window.M = function(s, c, q, o, good, e, notes){ QUESTIONS.push({ id:s + ':M' + h(q), s:s, c:c, prof:false, t:'multi', q:q, o:o, good:good, e:e, notes:notes || null, order:n++ }); };
   window.O = function(s, c, q, ans, tip){ QUESTIONS.push({ id:s + ':O' + h(q), s:s, c:c, prof:false, t:'open', q:q, o:[ans], e:tip, order:n++ }); };
+  window.E = function(s, c, q, items, need, model, tip){ QUESTIONS.push({ id:s + ':E' + h(q), s:s, c:c, prof:false, t:'list', essay:true, q:q, o:items, need:need, model:model, e:tip, order:n++ }); };
   window.Q = function(s, c, q, o, e){ QUESTIONS.push({ id:s + ':' + h(q), s:s, c:c, prof:false, q:q, o:o, a:0, e:e, order:n++ }); };
 })();
