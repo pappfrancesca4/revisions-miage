@@ -79,6 +79,8 @@ function subjectProgress(S) { const qs = qsOf(S.id); const done = qs.filter(q =>
 // Examens annoncés intégrés à l'app (affichés même sans compte)
 const BUILTIN_EXAMS = [
   { id:'b-maths-qcm2', subject:'proba', title:'2ᵉ QCM Outils mathématiques', exam_date:'2026-12-02', details:'8h · 30 min · stats inférentielles : échantillon, estimateurs, intervalles de confiance, tests' },
+  { id:'b-java-td', subject:'java', title:'TD noté Programmation avancée', exam_date:'2026-12-10', details:'5ᵉ séance de TD · sur machine, internet autorisé · introspection (TD1) et suite' },
+  { id:'b-java-cc', subject:'java', title:'Contrôle continu Programmation avancée', exam_date:'2026-12-17', details:'Sur papier · compréhension + bouts de code' },
   { id:'b-comm', subject:'comm', title:'Évaluation Communication 4 Business', exam_date:'2026-12-11', details:'Épreuve écrite + épreuve orale de prise de parole en public · tout le programme (3 thématiques)' },
   { id:'b-msi', subject:'msi', title:'Évaluation Management du numérique et SI', exam_date:'2026-12-10', details:'Matin · /40 ramené sur /20 · QCM 20 questions (1 seule bonne réponse, points négatifs) + 5 questions ouvertes sur 4 pts' },
 ];
@@ -176,6 +178,19 @@ function vSubject(m) {
   r.querySelector('span').textContent = wrong ? 'Retravaille les questions ratées' : 'Aucune erreur pour l\'instant';
   r.onclick = () => go({ name:'errors' });
   m.append(r);
+  const LS = lessonsOf(S);
+  if (LS.length) {
+    m.append(el('h3', 'sect', 'Leçons interactives : apprendre pas à pas'));
+    m.append(el('p', 'sub', 'Une explication courte, puis des exercices : compléter du code, remettre des lignes dans l\'ordre, écrire une ligne. Chaque réponse est expliquée.'));
+    const ls = el('div', 'stack'); ls.style.marginTop = '8px';
+    LS.forEach((c, k) => { const L = LESSONS[c.id], done = device.lessons && device.lessons[c.id];
+      const b = el('button', 'row lessonrow' + (done ? ' done' : ''));
+      b.innerHTML = '<div class="n"></div><div class="t"><b></b><span></span></div><div class="chev">›</div>';
+      b.querySelector('.n').textContent = done ? '✓' : (k + 1); b.querySelector('b').textContent = L.title;
+      b.querySelector('span').textContent = L.steps.length + ' étapes' + (done ? ' · terminée, tu peux la refaire' : '');
+      b.onclick = () => startLesson(c.id); ls.append(b); });
+    m.append(ls);
+  }
 
   partsOf(S).forEach(P => {
   if (P.label) {
@@ -253,7 +268,8 @@ function vChapter(m) {
     view.find = null;
   }
   const n = qsOf(S.id).filter(q => q.c === c.id).length;
-  const btn = el('button', 'btn', 'S\'entraîner sur ce chapitre (' + n + ' questions)'); btn.style.marginTop = '20px';
+  if (LESSONS[c.id]) { const lb = el('button', 'btn', 'Faire la leçon interactive (' + LESSONS[c.id].steps.length + ' étapes)'); lb.style.marginTop = '20px'; lb.onclick = () => startLesson(c.id); m.append(lb); }
+  const btn = el('button', 'btn' + (LESSONS[c.id] ? ' ghost' : ''), 'S\'entraîner sur ce chapitre (' + n + ' questions)'); btn.style.marginTop = LESSONS[c.id] ? '10px' : '20px';
   btn.onclick = () => startQuiz({ chapter:c.id }, c.title);
   m.append(btn);
   const nav = el('div', 'qnav');
@@ -332,8 +348,10 @@ function record(q, ok) { if (typeof ok !== 'boolean') return;
   const s = store.stats[q.id] || { ok:0, ko:0 };
   ok ? s.ok++ : s.ko++; s.last = ok; s.t = Date.now(); store.stats[q.id] = s; store.pending[q.id] = 1; save(); syncSoon();
 }
-function figOf(m, q) { if (q.fig && FIGS[q.fig]) { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; m.append(f); } }
+function figOf(m, q) { if (q.fig && FIGS[q.fig]) { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; m.append(f); } if (q.code && !q.t) m.append(codeBlock(q.code)); }
 function vQuiz(m) {
+  const tt = quiz.items[quiz.i].q.t;
+  if (tt === 'fill') return vFill(m); if (tt === 'order') return vOrder(m); if (tt === 'type') return vType(m); if (tt === 'info') return vInfo(m);
   if (quiz.items[quiz.i].q.t === 'multi') return vMulti(m);
   if (quiz.items[quiz.i].q.t) return vCard(m);
   const it = quiz.items[quiz.i], q = it.q, answered = it.pick !== null, reveal = answered && !quiz.exam;
@@ -377,9 +395,9 @@ function vQuiz(m) {
 }
 function quizNav(m, nav, answered) {
   const last = quiz.i === quiz.items.length - 1;
-  const nx = el('button', 'btn', last ? 'Voir mon score' : 'Question suivante');
+  const nx = el('button', 'btn', last ? 'Voir mon score' : (quiz.items[quiz.i].q.t === 'info' ? 'Continuer' : 'Question suivante'));
   nx.disabled = !answered;
-  nx.onclick = () => { if (last) { history = history.filter(h => h.name !== 'quiz'); go({ name:'result' }, false); } else { quiz.i++; render(); window.scrollTo(0, 0); } };
+  nx.onclick = () => { if (last) { if (quiz.lesson) { device.lessons = Object.assign({}, device.lessons, { [quiz.lesson]: true }); saveDevice(); } quiz.items = quiz.items.filter(x => x.q.t !== 'info'); history = history.filter(h => h.name !== 'quiz'); go({ name:'result' }, false); } else { quiz.i++; render(); window.scrollTo(0, 0); } };
   nav.append(nx); m.append(nav);
 }
 // Cartes « Citez… » et questions ouvertes
@@ -464,7 +482,7 @@ function vResult(m) {
     const good = isGood(x);
     const d = el('div', 'card');
     d.append(el('span', 'pill', (good ? '✓ ' : '✗ ') + 'Question ' + (i + 1)));
-    d.append(el('p', null, x.q.q)); d.lastChild.style.fontWeight = '600';
+    d.append(el('p', null, x.q.q)); d.lastChild.style.fontWeight = '600'; if (x.q.code && !x.q.t) d.append(codeBlock(x.q.code));
     if (x.q.t) { d.append(answerBlock(x.q)); }
     else {
     if (x.pick === -1 || x.pick === null) { const p = el('p', null, 'Pas de réponse (0 point)'); p.style.color = 'var(--muted)'; d.append(p); }
@@ -529,6 +547,9 @@ function vMulti(m) {
   quizNav(m, nav, true);
 }
 function answerBlock(q) {
+  if (q.t === 'fill') { let k = 0; return codeBlock(q.code.replace(/⟨(\d+)⟩/g, (_, i) => q.blanks[+i - 1].a)); }
+  if (q.t === 'order') return codeBlock(q.lines.join('\n'));
+  if (q.t === 'type') { const w = el('div'); if (q.code) w.append(codeBlock(q.code.replace(/⟨1⟩/g, q.ans[0]))); else w.append(codeBlock(q.ans[0])); return w; }
   if (q.t === 'multi') { const ul = el('ul', 'anslist'); q.good.forEach(i => ul.append(el('li', null, q.o[i]))); const w = el('div'); w.append(el('span', 'sub', q.good.length === 1 ? 'Seule bonne réponse :' : 'Bonnes réponses :')); w.append(ul); return w; }
   if (q.t === 'open') { const p = el('p', null, '→ ' + q.o[0]); p.style.color = 'var(--ok)'; return p; }
   const ul = el('ul', 'anslist'); q.o.forEach(t => ul.append(el('li', null, t)));
@@ -724,7 +745,7 @@ function adminExams(m) {
 const GRANT_HINT = 'Si le message parle de « permission denied », exécute le fichier supabase/grants.sql dans Supabase.';
 // ----- Import de calendrier (.ics) -----
 const EXAM_RE = /(examen|exam\b|contr[oô]le|partiel|\bds\b|\bcc\b|[ée]valuation|\bqcm\b|\btest\b|soutenance|\boral\b|rattrapage|interro)/i;
-const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist','outils math','maths'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'], msi:['management du num','management des si','management si','numérique et si','systèmes d\'information','infogérance','msi'] };
+const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist','outils math','maths'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'], java:['programmation avanc','prog avanc','prog. avanc','java','introspection','réflexivité'], msi:['management du num','management des si','management si','numérique et si','systèmes d\'information','infogérance','msi'] };
 function parseICS(text) {
   const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
   const evs = []; let cur = null;
@@ -890,4 +911,149 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e) {}
 }
+// ---------- Exercices de code interactifs (style Duolingo) ----------
+const JKW = /\b(public|private|protected|static|final|void|class|interface|extends|implements|return|new|try|catch|throws|throw|for|while|if|else|import|package|int|boolean|char|double|float|long|short|byte|null|true|false|this|super|instanceof|abstract|native|transient)\b/g;
+function hlCode(src) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return src.split('\n').map(line => {
+    let code = line, com = '';
+    const ci = line.indexOf('//'); if (ci >= 0 && !/"[^"]*\/\/[^"]*"/.test(line)) { code = line.slice(0, ci); com = line.slice(ci); }
+    const parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    const out = parts.map((p, k) => k % 2 ? '<span class="str">' + esc(p) + '</span>' : esc(p).replace(JKW, '<span class="kw">$1</span>').replace(/(@\w+)/g, '<span class="an">$1</span>')).join('');
+    return out + (com ? '<span class="cm">' + esc(com) + '</span>' : '');
+  }).join('\n');
+}
+function codeBlock(src) { const pre = el('pre', 'code'); pre.innerHTML = hlCode(src); return pre; }
+function qHeader(m, q, label) {
+  setTop(quiz.title, true);
+  const pr = el('div', 'prog'); const pi = el('i'); pi.style.width = (100 * quiz.i / quiz.items.length) + '%'; pr.append(pi); m.append(pr);
+  const head = el('div', 'qhead');
+  head.append(el('span', 'pill' + (label ? ' multi' : ''), label || chapterOf(q).title));
+  head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
+  m.append(head);
+}
+function shuffledOnce(it, key, arr) { if (!it[key]) it[key] = shuffle(arr.slice()); return it[key]; }
+function verdictBox(m, ok, title, q, extra) {
+  const v = el('div', 'verdict ' + (ok ? 'good' : 'bad'));
+  v.append(el('h4', null, title));
+  if (extra) v.append(extra);
+  if (q.e) v.append(el('p', null, q.e));
+  const l = el('button', 'link', 'Revoir dans le cours ›'); l.onclick = () => go({ name:'chapter', id:q.c, tab:'simple' }); v.append(l);
+  m.append(v);
+}
+function backBtn(nav) { if (quiz.i > 0) { const p = el('button', 'btn ghost', '‹'); p.style.flex = '0 0 64px'; p.onclick = () => { quiz.i--; render(); }; nav.append(p); } }
+
+// 1. Code à trous : on tape un mot de la banque pour remplir chaque trou
+function vFill(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  if (!it.fill) { it.fill = q.blanks.map(() => null); it.act = 0; }
+  qHeader(m, q, 'Complète le code');
+  m.append(el('div', 'qtext', q.q));
+  const pre = el('pre', 'code');
+  q.code.split(/⟨(\d+)⟩/).forEach((part, k) => {
+    if (k % 2 === 0) { const sp = el('span'); sp.innerHTML = hlCode(part); pre.append(sp); return; }
+    const i = +part - 1, v = it.fill[i];
+    const b = el('button', 'slot' + (!done && it.act === i ? ' act' : '') + (v ? ' full' : ''));
+    if (reveal) { const good = v === q.blanks[i].a; b.classList.add(good ? 'ok' : 'ko'); b.textContent = good ? v : (v || '?') + ' → ' + q.blanks[i].a; }
+    else b.textContent = v || ' '.repeat(6);
+    if (!done) b.onclick = () => { it.act = i; render(); };
+    pre.append(b);
+  });
+  m.append(pre);
+  if (!done) {
+    m.append(el('p', 'sub', 'Trou n° ' + (it.act + 1) + ' : touche le bon mot.'));
+    const bank = el('div', 'bank');
+    shuffledOnce(it, 'bank' + it.act, q.blanks[it.act].o).forEach(w => {
+      const c = el('button', 'tok' + (it.fill[it.act] === w ? ' on' : ''), w);
+      c.onclick = () => { it.fill[it.act] = w; const nx = it.fill.findIndex(x => !x); if (nx >= 0) it.act = nx; render(); };
+      bank.append(c);
+    });
+    m.append(bank);
+    const chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = it.fill.some(x => !x);
+    chk.onclick = () => { it.ok = it.fill.every((v, i) => v === q.blanks[i].a); record(q, it.ok); render(); };
+    m.append(chk);
+  } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
+  if (reveal) {
+    let extra = null;
+    if (q.why) { extra = el('ul', 'whys'); q.why.forEach((w, i) => { if (w) extra.append(el('li', null, 'Trou ' + (i + 1) + ' : ' + w)); }); }
+    verdictBox(m, it.ok, it.ok ? 'Parfait, le code compile !' : 'Pas tout à fait : regarde les corrections en rouge', q, extra);
+  }
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
+
+// 2. Remettre les lignes dans l'ordre
+function vOrder(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  const pool = shuffledOnce(it, 'pool', q.lines.map((t, i) => ({ t, i })).concat(q.extra.map(t => ({ t, i:-1 }))));
+  if (!it.seq) it.seq = [];
+  qHeader(m, q, 'Remets les lignes dans l\'ordre');
+  m.append(el('div', 'qtext', q.q));
+  const ans = el('div', 'orderans');
+  if (!it.seq.length) ans.append(el('p', 'sub', 'Touche les lignes ci-dessous dans le bon ordre.'));
+  it.seq.forEach((pi, k) => {
+    const row = el('button', 'oline'); row.innerHTML = '<span class="ln">' + (k + 1) + '</span>' + hlCode(pool[pi].t);
+    if (reveal) row.classList.add(pool[pi].t === q.lines[k] ? 'ok' : 'ko');
+    if (!done) row.onclick = () => { it.seq.splice(k, 1); render(); };
+    ans.append(row);
+  });
+  m.append(ans);
+  if (!done) {
+    const bank = el('div', 'bank col');
+    pool.forEach((p, pi) => { if (it.seq.includes(pi)) return; const c = el('button', 'tok code'); c.innerHTML = hlCode(p.t); c.onclick = () => { it.seq.push(pi); render(); }; bank.append(c); });
+    m.append(bank);
+    const chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = it.seq.length !== q.lines.length;
+    chk.onclick = () => { it.ok = it.seq.every((pi, k) => pool[pi].t === q.lines[k]); record(q, it.ok); render(); };
+    m.append(chk);
+  } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
+  if (reveal) { const w = el('div'); if (!it.ok) { w.append(el('p', 'sub', 'Le bon ordre :')); w.append(codeBlock(q.lines.join('\n'))); } verdictBox(m, it.ok, it.ok ? 'Bien joué, tout est dans l\'ordre !' : 'L\'ordre n\'est pas bon', q, w); }
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
+
+// 3. Écrire soi-même la ligne de code
+const normCode = s => String(s || '').replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, '').replace(/;+$/, '');
+function vType(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  qHeader(m, q, 'Écris le code');
+  m.append(el('div', 'qtext', q.q));
+  if (q.code) m.append(codeBlock(q.code.replace(/⟨1⟩/g, '▢▢▢')));
+  const inp = el('textarea', 'answer mono'); inp.rows = 2; inp.id = 'type-' + quiz.i;
+  inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false;
+  inp.placeholder = 'Écris ici ce qui remplace ▢▢▢'; inp.value = it.typed || ''; inp.oninput = () => { it.typed = inp.value; chk && (chk.disabled = !inp.value.trim()); };
+  if (done) inp.disabled = true;
+  m.append(inp);
+  let chk = null;
+  if (!done) {
+    if (q.hint) { const hb = el('button', 'link', it.showHint ? 'Indice : ' + q.hint : 'Voir un indice'); hb.onclick = () => { it.showHint = true; render(); }; m.append(hb); }
+    chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = !(it.typed || '').trim();
+    chk.onclick = () => { it.ok = q.ans.some(a => normCode(a) === normCode(it.typed)); record(q, it.ok); render(); };
+    m.append(chk);
+  } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
+  if (reveal) {
+    const w = el('div'); w.append(el('p', 'sub', it.ok ? 'Réponse attendue :' : 'Une réponse correcte :')); w.append(codeBlock(q.ans[0]));
+    if (!it.ok) { const eq = el('button', 'btn ghost small', 'Ma réponse était équivalente : la compter juste'); eq.onclick = () => { it.ok = true; record(q, true); render(); }; w.append(eq); }
+    verdictBox(m, it.ok, it.ok ? 'Exact !' : 'Pas exactement', q, w);
+  }
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
+
+// 4. Carte de leçon (explication avant les exercices)
+function vInfo(m) {
+  const it = quiz.items[quiz.i], q = it.q;
+  setTop(quiz.title, true);
+  const pr = el('div', 'prog'); const pi = el('i'); pi.style.width = (100 * quiz.i / quiz.items.length) + '%'; pr.append(pi); m.append(pr);
+  const head = el('div', 'qhead'); head.append(el('span', 'pill prof', '💡 À savoir')); head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length)); m.append(head);
+  m.append(el('h2', null, q.title));
+  const body = el('div', 'course lessoncard'); body.innerHTML = q.html.replace(/<code-block>([\s\S]*?)<\/code-block>/g, (_, c) => '<pre class="code">' + hlCode(c.replace(/^\n/, '')) + '</pre>'); m.append(body);
+  it.ok = it.ok || 'seen';
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, true);
+}
+
+function startLesson(cid) {
+  const L = LESSONS[cid]; if (!L) return;
+  quiz = { title:'Leçon · ' + L.title, exam:false, lesson:cid, items:L.steps.map(q => ({ q, order:(q.o || []).map((_, i) => i), pick:null })), i:0 };
+  quiz.items.forEach(x => { if (!x.q.t && !x.q.prof) x.order = shuffle(x.order); if (x.q.t === 'multi') x.order = shuffle(x.order); });
+  go({ name:'quiz' });
+}
+function lessonsOf(S) { return S.chapters.filter(c => LESSONS[c.id]); }
+
 })();

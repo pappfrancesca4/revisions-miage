@@ -220,6 +220,21 @@ details.prevch .course{margin-top:8px}
 .btn.skip{margin-top:10px;width:100%;font-size:14px}
 .bareme{margin-top:14px;padding:12px;border-radius:12px;background:var(--surface2, var(--bg));border:1px solid var(--line);text-align:left}
 .bareme .chips{margin-top:8px;align-items:center}
+pre.code{font-family:var(--f-mono);font-size:13px;line-height:1.55;background:var(--code-bg);color:var(--code-ink);padding:12px 14px;border-radius:12px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+pre.code .kw{color:#c678dd;font-weight:600} pre.code .str{color:#98c379} pre.code .cm{color:#7f8c98;font-style:italic} pre.code .an{color:#e5c07b}
+pre.code .slot{font:inherit;min-width:52px;padding:1px 6px;margin:0 2px;border-radius:6px;border:2px dashed #8aa4ff;background:rgba(120,140,255,.15);color:inherit;cursor:pointer;vertical-align:baseline}
+pre.code .slot.act{border-style:solid;border-color:#ffd166;background:rgba(255,209,102,.2)} pre.code .slot.full{border-style:solid}
+pre.code .slot.ok{border-color:#3ecf8e;background:rgba(62,207,142,.2)} pre.code .slot.ko{border-color:#ff6b6b;background:rgba(255,107,107,.2)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .bank.col{flex-direction:column;align-items:stretch}
+.tok{font-family:var(--f-mono);font-size:14px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.tok.on{border-color:var(--accent)} .tok.code{white-space:pre-wrap;font-size:13px}
+.orderans{min-height:60px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.oline{font-family:var(--f-mono);font-size:13px;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--code-bg);color:var(--code-ink);white-space:pre-wrap;cursor:pointer}
+.oline .ln{display:inline-block;width:22px;opacity:.5} .oline.ok{outline:2px solid #3ecf8e} .oline.ko{outline:2px solid #ff6b6b}
+.answer.mono{font-family:var(--f-mono);font-size:14px}
+.whys{margin:6px 0 8px;padding-left:18px} .whys li{margin:4px 0}
+.lessoncard{font-size:16px} .lessonrow.done .n{background:var(--ok-soft);color:var(--ok)}
+.btn.small{font-size:14px;padding:8px 12px;margin-top:8px}
 </style>
 <header class="top">
   <button class="back" id="back" aria-label="Retour" hidden>‹</button>
@@ -388,8 +403,8 @@ window.Packs = (function(){
   return { validate, apply, clean };
 })();
 
-var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {}, FIGS = {};
-(function(){ var push = QUESTIONS.push; QUESTIONS.push = function(q){ if (window._nf) { q.fig = window._nf; window._nf = null; } return push.apply(this, arguments); }; window.F = function(k){ window._nf = k; }; })();
+var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {}, FIGS = {}, LESSONS = {};
+(function(){ var push = QUESTIONS.push; QUESTIONS.push = function(q){ if (window._nf) { q.fig = window._nf; window._nf = null; } window._lastQ = q; return push.apply(this, arguments); }; window.F = function(k){ window._nf = k; }; })();
 (function(){
   var n = 0;
   function h(s){ var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
@@ -399,6 +414,14 @@ var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {}, FIGS = {};
   window.O = function(s, c, q, ans, tip){ QUESTIONS.push({ id:s + ':O' + h(q), s:s, c:c, prof:false, t:'open', q:q, o:[ans], e:tip, order:n++ }); };
   window.E = function(s, c, q, items, need, model, tip){ QUESTIONS.push({ id:s + ':E' + h(q), s:s, c:c, prof:false, t:'list', essay:true, q:q, o:items, need:need, model:model, e:tip, order:n++ }); };
   window.Q = function(s, c, q, o, e){ QUESTIONS.push({ id:s + ':' + h(q), s:s, c:c, prof:false, q:q, o:o, a:0, e:e, order:n++ }); };
+  // Exercices de code interactifs
+  window.CODE = function(s, c, q, code, o, e){ QUESTIONS.push({ id:s + ':K' + h(q + code), s:s, c:c, prof:false, q:q, code:code, o:o, a:0, e:e, order:n++ }); };
+  window.FILL = function(s, c, q, code, blanks, e, why){ QUESTIONS.push({ id:s + ':F' + h(q + code), s:s, c:c, prof:false, t:'fill', q:q, code:code, blanks:blanks.map(function(b){ return { a:b[0], o:b.slice() }; }), o:[], e:e, why:why || null, order:n++ }); };
+  window.ORDER = function(s, c, q, lines, e, extra){ QUESTIONS.push({ id:s + ':R' + h(q + lines.join('|')), s:s, c:c, prof:false, t:'order', q:q, lines:lines, extra:extra || [], o:[], e:e, order:n++ }); };
+  window.TYPE = function(s, c, q, code, ans, e, hint){ QUESTIONS.push({ id:s + ':T' + h(q + code), s:s, c:c, prof:false, t:'type', q:q, code:code, ans:ans, o:[], e:e, hint:hint || null, order:n++ }); };
+  window.INFO = function(title, html){ return { t:'info', id:'info:' + h(title + html), title:title, html:html, o:[] }; };
+  window.LESSON = function(c, title, steps){ LESSONS[c] = { title:title, steps:steps }; };
+  ['P','L','M','O','Q','E','CODE','FILL','ORDER','TYPE'].forEach(function(k){ var f = window[k]; window[k] = function(){ f.apply(this, arguments); return window._lastQ; }; });
 })();
 
 // Résumés détaillés — Outils probabilistes (L. Donati, M1 MIAGE)
@@ -6055,6 +6078,491 @@ Q('oib','i4b',"Quelle technique de résolution de conflit consiste à faire tran
 Q('oib','i4b',"Dans une inspection, que faut-il séparer selon le manuel ?",["L'identification des défauts et leur correction","Les testeurs et les développeurs","Les exigences fonctionnelles et de qualité","Les versions et les configurations"],"Aspect important de la validation.");
 Q('oib','i7',"Laquelle est une perspective d'évaluation d'un outil d'IE citée par le manuel ?",["La perspective économique","La perspective astrologique","La perspective du concurrent","La perspective du glossaire"],"Projet, processus, utilisateur, produit, fournisseur, économique, architecture.");
 
+// Programmation avancée (Java) — Ph. Lahire, M1 MIAGE 2026-2027 — 1ʳᵉ partie : réflexivité et introspection + TD1
+SUBJECTS.push({
+  id: 'java',
+  name: 'Programmation avancée (Java)',
+  short: 'Java',
+  code: 'Prog. avancée',
+  color: '#e76f00',
+  chapters: [
+{ id:'j1', title:'Réflexivité, introspection, intercession', sub:'Définitions, métaprogrammation, AOP, les langages', html:`
+<p class="lead">Évaluations : <b>TD noté le jeudi 10 décembre</b> (sur machine, internet autorisé) et <b>contrôle continu le jeudi 17 décembre</b> (sur papier : compréhension + bouts de code). Plan du module : réflexivité et introspection, annotations, persistance / sérialisation (+ flots de données, chargement dynamique, classes internes).</p>
+<div class="def"><b>Réflexivité</b> : capacité d'un programme à se manipuler lui-même : inspecter sa propre structure et modifier son comportement <b>pendant l'exécution</b>. Un langage réflexif peut utiliser l'<b>introspection</b> et l'<b>intercession</b>.</div>
+<div class="tablewrap"><table class="laws"><tr><th>Introspection</th><th>Intercession</th></tr>
+<tr><td>Le programme <b>examine et analyse</b> sa propre structure : variables, fonctions, classes, type, attributs…</td><td>Le programme <b>intervient</b> dans les opérations sur ses composants (accès aux attributs, appels de méthodes) : il <b>modifie ou étend le comportement</b> à la volée, sans changer la définition d'origine.</td></tr>
+<tr><td>Utile pour le débogage, la vérification de types, la documentation automatique, les outils de développement.</td><td>Utile pour la sécurité, la journalisation (logs), le cache…</td></tr>
+<tr><td>Python : <code>dir()</code>, <code>type()</code>, <code>isinstance()</code>, <code>getattr()</code>, <code>hasattr()</code></td><td>Python : <code>__getattribute__</code>, <code>__setattr__</code>, <code>__delattr__</code>, <code>__getattr__</code> (méthodes « dunder »)</td></tr></table></div>
+<div class="def"><b>Métaprogrammation</b> : capacité d'un programme à créer, modifier ou manipuler d'autres programmes pendant l'exécution. Exemple de mise en œuvre : un <b>protocole à métaobjets</b> (l'interprète devient un objet du programme, qu'on peut réécrire).</div>
+<h3>Exemple : AspectJ (programmation orientée aspect, AOP)</h3>
+<pre>@Aspect
+public class LoggingAspect {
+  @Pointcut("execution(* *(..))")   // à chaque appel de méthode
+  public void logMethod() {}
+  @Before("logMethod()")            // exécuté AVANT, avec le contexte
+  public void logBefore(JoinPoint jp) { System.out.println("Entrée dans " + jp.getSignature().getName()); }
+  @After("logMethod()")             // exécuté APRÈS
+  public void logAfter(JoinPoint jp) { System.out.println("Sortie de " + jp.getSignature().getName()); }
+}</pre>
+<h3>Tour d'horizon des langages</h3>
+<ul><li><b>Python</b> : introspection et intercession (méthodes dunder).</li><li><b>JavaScript</b> : introspection + une forme d'intercession avec les <b>Proxy</b> (gestionnaires get, set, has, deleteProperty, apply, defineProperty, construct…).</li><li><b>Ruby</b> : introspection et intercession (alias_method, méthodes magiques, define_method).</li><li><b>PHP</b> : introspection et intercession (méthodes magiques).</li><li><b>C#</b> : introspection + une forme d'intercession (Castle, PostSharp en AOP).</li><li><b>Java</b> : <b>introspection</b> (la persistance est une certaine forme d'intercession). Pas de protocole de métaprogrammation.</li></ul>
+<div class="key">Java = <b>introspection réflexive</b>, paquetage <b>java.lang.reflect</b> (+ java.lang) + des éléments de syntaxe (<code>.class</code>).</div>
+<h3>À quoi sert l'introspection ?</h3>
+<p>Afficher le contenu des classes, exécuter des méthodes, lire/modifier des champs <b>sans écrire le nom de la classe dans le code</b>. Utilisée par : le <b>débogage</b>, <b>JUnit</b>, les annotations avec <b>JPA</b> (correspondance objet/relationnel : Hibernate, OpenJDO), le framework <b>Spring</b>, les environnements de développement, l'échange de classes dans les systèmes distribués, les outils spécifiques.</p>
+` },
+{ id:'j2', title:'Java : type dynamique et la classe Class', sub:'Type statique/dynamique, RTTI, getClass, .class, forName, getName', html:`
+<h3>Type statique et type dynamique</h3>
+<pre>Personne p = new Etudiant();   // Etudiant extends Personne
+p.setAge(21);</pre>
+<ul><li><b>Type statique</b> de p : <b>Personne</b> (vérifié à la <b>compilation</b> : setAge existe-t-il dans Personne ?).</li><li><b>Type dynamique</b> de p : <b>Etudiant</b> (la <b>liaison dynamique</b> à l'exécution choisit la version de setAge d'Etudiant).</li></ul>
+<h3>RTTI (Run-Time Type Identification)</h3>
+<p>Java garde à l'exécution le type de chaque objet. <code>getClass()</code> (méthode de Object) renvoie la <b>classe dynamique</b> de l'objet, un objet de type <code>Class</code>.</p>
+<pre>Personne p2 = new Etudiant("Henri L.");
+Class&lt;? extends Personne&gt; c2 = p2.getClass();
+System.out.println(c2.getName());   // miage.m1.cm.Etudiant</pre>
+<h3>Le « champ » statique .class</h3>
+<p>Construction du langage : tout se passe comme si chaque classe, type primitif ou tableau avait un champ statique <code>class</code>. Un objet Class représente un <b>type</b>, pas forcément une classe (interface, int, void, tableau…).</p>
+<pre>Class&lt;Etudiant&gt; c1 = Etudiant.class;
+Class&lt;Integer&gt; c2 = int.class;
+Class&lt;Void&gt; c4 = void.class;
+Class&lt;Etudiant[]&gt; c5 = Etudiant[].class;</pre>
+<h3>Charger une classe à partir de son nom</h3>
+<pre>try {
+  Class&lt;?&gt; cl = Class.forName("java.lang.reflect.Array");   // nom COMPLET (avec le package)
+  Method[] md = cl.getDeclaredMethods();
+} catch (ClassNotFoundException x) { ... }</pre>
+<p>Utile pour charger des classes dont on ne connaît pas le nom à l'avance. <code>ClassNotFoundException</code> est une exception <b>vérifiée</b> : il faut la traiter (try/catch ou throws).</p>
+<h3>3 façons d'obtenir un objet Class</h3>
+<div class="tablewrap"><table class="laws"><tr><td><code>objet.getClass()</code></td><td>à partir d'une instance (type dynamique)</td></tr><tr><td><code>NomClasse.class</code></td><td>à partir du nom écrit dans le code (connu à la compilation)</td></tr><tr><td><code>Class.forName("pkg.Nom")</code></td><td>à partir d'une chaîne (connue à l'exécution)</td></tr></table></div>
+<h3>Décoder getName()</h3>
+<div class="tablewrap"><table class="laws"><tr><td><code>String.class.getName()</code></td><td>java.lang.String</td></tr><tr><td><code>String[].class.getName()</code></td><td>[Ljava.lang.String;</td></tr><tr><td><code>int[].class.getName()</code></td><td>[I</td></tr><tr><td><code>int.class.getName()</code></td><td>int</td></tr><tr><td><code>getSimpleName()</code></td><td>sans le package : String, String[]</td></tr></table></div>
+<h3>Autres méthodes de Class&lt;T&gt;</h3>
+<ul><li><code>getSuperclass()</code> : la super-classe (<b>null</b> pour Object, une interface, un type primitif).</li><li><code>getInterfaces()</code> : les interfaces implémentées. Une interface est aussi représentée par un objet Class.</li><li><code>isInterface()</code>, <code>isArray()</code>, <code>isPrimitive()</code>.</li><li><code>isInstance(obj)</code> : équivalent dynamique de <code>instanceof</code>. <code>isAssignableFrom(Class)</code>.</li><li><code>getComponentType()</code> : le type des éléments si c'est un tableau.</li><li><code>getEnclosingClass()</code>, <code>getEnclosingMethod()</code> (classes internes).</li></ul>
+<div class="note-block">Le diaporama affiche « [Ljava.lang.String » : la vraie sortie se termine par un point-virgule : <b>[Ljava.lang.String;</b></div>
+` },
+{ id:'j3', title:'Analyser une classe : Field, Method, Constructor', sub:'getX vs getDeclaredX, Modifier, types génériques', html:`
+<p class="lead"><b>Object</b> et <b>Class</b> (java.lang) sont le point de départ pour accéder à « tout ». Dans <b>java.lang.reflect</b> : <b>Field</b>, <b>Method</b>, <b>Constructor</b>, <b>Modifier</b>, Parameter, Array…</p>
+<h3>Hiérarchie</h3>
+<p><code>AccessibleObject</code> (qui a <b>setAccessible(boolean)</b>) est la super-classe de <b>Field</b>, <b>Method</b> et <b>Constructor</b> ; elle implémente <code>AnnotatedElement</code>. Method et Constructor héritent aussi de <code>Executable</code>.</p>
+<h3>Récupérer les membres</h3>
+<div class="tablewrap"><table class="laws"><tr><th>Méthode</th><th>Ce qu'elle renvoie</th></tr>
+<tr><td><code>getFields()</code></td><td>champs <b>publics</b>, déclarés ET <b>hérités</b></td></tr>
+<tr><td><code>getDeclaredFields()</code></td><td><b>tous</b> les champs (même private) déclarés <b>dans cette classe seulement</b></td></tr>
+<tr><td><code>getMethods()</code></td><td>méthodes <b>publiques</b>, déclarées et <b>héritées</b></td></tr>
+<tr><td><code>getDeclaredMethods()</code></td><td><b>toutes</b> les méthodes <b>locales</b> uniquement</td></tr>
+<tr><td><code>getConstructors()</code></td><td>constructeurs <b>publics</b></td></tr>
+<tr><td><code>getDeclaredConstructors()</code></td><td><b>tous</b> les constructeurs</td></tr>
+<tr><td><code>getDeclaredClasses()</code></td><td>les classes imbriquées (internes et static)</td></tr>
+<tr><td><code>getField(nom)</code>, <code>getDeclaredField(nom)</code>, <code>getMethod(nom, types...)</code>, <code>getConstructor(types...)</code></td><td>un seul membre, par son nom (et ses types de paramètres)</td></tr></table></div>
+<div class="key">Astuce : <b>Declared</b> = tout ce qui est écrit <b>dans</b> la classe (toutes visibilités, pas d'héritage). <b>Sans Declared</b> = seulement le <b>public</b>, mais <b>avec l'héritage</b>.</div>
+<p>Ces méthodes renvoient un <b>tableau vide</b> (longueur 0) s'il n'y a rien ou si la classe est un type primitif.</p>
+<h3>Les modificateurs</h3>
+<p><code>getModifiers()</code> (sur Class, Field, Method, Constructor) renvoie un <b>int</b> : chaque <b>bit</b> à 0 ou 1 signifie static, public, private… On le décode avec les méthodes <b>statiques</b> de <code>java.lang.reflect.Modifier</code> :</p>
+<pre>int mod = f.getModifiers();
+Modifier.toString(mod);    // "private static final"
+Modifier.isPrivate(mod);   // true / false
+Modifier.isStatic(mod); Modifier.isFinal(mod); Modifier.isPublic(mod);</pre>
+<p>Pour un champ sans modificateur (visibilité « package »), <code>Modifier.toString</code> renvoie une chaîne <b>vide</b>.</p>
+<h3>Infos sur un champ (Field)</h3>
+<ul><li><code>getName()</code> (les 4 classes l'ont), <code>getDeclaringClass()</code> (classe où il est déclaré).</li><li><code>getType()</code> : le type statique (un objet Class) ; <code>getGenericType()</code> : un <code>Type</code> qui garde les paramètres génériques.</li></ul>
+<pre>public ArrayList&lt;Personne&gt; tab_p;
+f.getType().getName();          // java.util.ArrayList
+f.getGenericType().getTypeName(); // java.util.ArrayList&lt;miage.m1.td1.Personne&gt;</pre>
+<h3>Infos sur une méthode / un constructeur</h3>
+<ul><li><code>getParameterTypes()</code> : Class&lt;?&gt;[] ; <code>getGenericParameterTypes()</code> : Type[] ; <code>getParameterCount()</code>.</li><li><code>getReturnType()</code>, <code>getGenericReturnType()</code> (Method).</li><li><code>getExceptionTypes()</code>, <code>getModifiers()</code>, <code>getParameters()</code> (classe Parameter).</li><li><code>isDefault()</code> : méthode default d'une interface.</li></ul>
+` },
+{ id:'j4', title:'Agir sur les objets : créer, lire, modifier, invoquer', sub:'newInstance, get/set, types primitifs, invoke, setAccessible', html:`
+<h3>Créer une instance sans « new »</h3>
+<pre>Class&lt;?&gt; cl = Class.forName("miage.m1.cm.Personne");
+Constructor&lt;?&gt; c = cl.getConstructor(String.class, String.class);
+Object o = c.newInstance("Martin", "Jean");</pre>
+<p><code>newInstance(Object... initargs)</code> lève <b>InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException</b>. <code>cl.newInstance()</code> existe mais est <b>dépréciée</b> : on écrit <code>cl.getDeclaredConstructor().newInstance()</code>.</p>
+<h3>Lire et modifier un champ</h3>
+<pre>Field f = o.getClass().getField("age");   // champ PUBLIC
+Object v = f.get(o);    // lire  (un int est rendu « emballé » en Integer)
+int a = f.getInt(o);    // lire directement un int
+f.set(o, 2);            // modifier</pre>
+<ul><li>Un <b>Field</b> ne contient <b>pas la valeur</b> : il décrit la <b>structure</b> du champ. La valeur est dans l'objet : <code>f.get(obj)</code>.</li><li><code>f.getType()</code> = type statique ; <code>f.get(o).getClass().getTypeName()</code> = type dynamique de la valeur.</li><li>Champ <b>static</b> : le paramètre objet est ignoré (on peut passer <code>null</code>).</li></ul>
+<h3>Types primitifs</h3>
+<p>char, boolean, float, double, long, int, short, byte sont des <b>valeurs</b>, pas des objets. Classes associées : Character, Boolean, Float, Double, Long, Integer, Short, Byte (<b>boxing</b> / <b>unboxing</b>). <code>f.get(obj)</code> renvoie un <b>Object</b> : la valeur est encapsulée. Field a aussi <code>getInt</code>, <code>getBoolean</code>, <code>getChar</code>, <code>getDouble</code>… et <code>setInt</code>, <code>setBoolean</code>…</p>
+<h3>Le contrôle d'accès</h3>
+<p>Par défaut, la réflexion <b>respecte le contrôle d'accès</b> : lire un champ <b>private</b> lève <b>IllegalAccessException</b>. Solutions : le mettre public, mettre le code dans la classe, ou appeler <code>setAccessible(true)</code> sur le Field / Method / Constructor (si aucun gestionnaire de sécurité ne l'interdit). Version groupée : <code>AccessibleObject.setAccessible(tableau, true)</code>.</p>
+<pre>Field f = cl.getDeclaredField("prenom");   // private : getDECLAREDField
+f.setAccessible(true);
+Object v = f.get(p);</pre>
+<div class="trap"><b>Piège</b> : <code>getField("prenom")</code> sur un champ <b>private</b> ne le trouve pas du tout (<b>NoSuchFieldException</b>), car getField ne voit que les champs publics. Il faut <b>getDeclaredField</b> puis <b>setAccessible(true)</b>. (Le diaporama écrit getField : c'est une erreur.)</div>
+<h3>Invoquer une méthode</h3>
+<pre>Method m = Personne.class.getMethod("getNom");
+String n = (String) m.invoke(p);          // = p.getNom()
+
+Method s = Personne.class.getMethod("setAge", int.class);
+s.invoke(p, 33);                          // = p.setAge(33)
+
+Method st = Math.class.getMethod("abs", int.class);
+Object r = st.invoke(null, -5);           // méthode STATIQUE : objet = null</pre>
+<ul><li><code>Object invoke(Object o, Object... args)</code> : o = l'objet cible (<b>null</b> si méthode <b>statique</b>), args = les paramètres.</li><li>Résultat et paramètres primitifs passent par les classes enveloppes (Integer…).</li><li>Si la méthode appelée lève une exception, invoke la « emballe » dans une <b>InvocationTargetException</b>.</li></ul>
+<div class="trap"><b>Piège</b> : pour <code>setAge(int a)</code>, on cherche avec <b>int.class</b>, pas Integer.class (sinon NoSuchMethodException : int et Integer sont deux types différents). Le diaporama utilise Integer.class et <code>new Integer(33)</code> (déprécié) : écris <code>int.class</code> et <code>33</code>.</div>
+<h3>Les exceptions à connaître</h3>
+<div class="tablewrap"><table class="laws">
+<tr><td>ClassNotFoundException</td><td>Class.forName : classe introuvable</td></tr>
+<tr><td>NoSuchFieldException / NoSuchMethodException</td><td>getField / getMethod : membre introuvable (ou pas public)</td></tr>
+<tr><td>IllegalAccessException</td><td>accès interdit (private sans setAccessible)</td></tr>
+<tr><td>IllegalArgumentException</td><td>mauvais objet ou mauvais type d'argument</td></tr>
+<tr><td>InvocationTargetException</td><td>la méthode / le constructeur appelé a lui-même levé une exception</td></tr>
+<tr><td>InstantiationException</td><td>impossible d'instancier (classe abstraite, interface)</td></tr></table></div>
+` },
+{ id:'j5', title:'Applications : tableaux génériques et JUnit', sub:'java.lang.reflect.Array, JUnit 3, 4, 5', html:`
+<h3>Agrandir un tableau : pourquoi Object[] ne suffit pas</h3>
+<pre>static Object[] agrandir(Object[] tab, int n) {
+  Object[] newTab = new Object[n];
+  System.arraycopy(tab, 0, newTab, 0, Math.min(tab.length, n));
+  return newTab;
+}
+String[] ts = (String[]) agrandir(oldTab, 5);   // ClassCastException !</pre>
+<p>Le nouveau tableau est un <b>java.lang.Object[]</b> : on ne peut pas le convertir en String[] (Object[] n'est pas un String[]).</p>
+<h3>Solution réflexive avec java.lang.reflect.Array</h3>
+<pre>static Object agrandir2(Object[] tab, int n) {
+  Class&lt;?&gt; type = tab.getClass().getComponentType();   // String
+  Object newTab = Array.newInstance(type, n);            // un vrai String[]
+  for (int i = 0; i &lt; Math.min(Array.getLength(tab), n); i++)
+    Array.set(newTab, i, tab[i]);
+  return newTab;
+}
+String[] ok = (String[]) agrandir2(oldTab, 5);   // java.lang.String[]</pre>
+<p><b>Array</b> permet de <b>créer</b> des tableaux (newInstance), de lire leur taille (getLength) et de <b>lire / modifier</b> leurs éléments (get, set).</p>
+<h3>JUnit : l'introspection au service des tests</h3>
+<p>JUnit (framework open source de tests unitaires automatisables, tests de non-régression) <b>sépare</b> le code de la classe du code de test : pas de main dans chaque classe. Les tests sont dans des classes dédiées ; JUnit les trouve et les exécute <b>par introspection</b>, et signale une erreur par exception.</p>
+<div class="tablewrap"><table class="laws"><tr><th>JUnit 3</th><th>JUnit 4</th><th>JUnit 5</th></tr>
+<tr><td>La classe de test <b>hérite de TestCase</b>, est public, a un constructeur sans paramètre.<br>Méthodes de test : <b>nom qui commence par « test »</b>, public, pas de retour (void), pas de paramètre.</td>
+<td>Pas d'héritage obligatoire. Méthode de test : <b>annotation @Test</b> (+ public, void, sans paramètre).<br>Aussi <b>@Before / @After</b>, <b>@BeforeClass / @AfterClass</b>.</td>
+<td>Annotations différentes et plus nombreuses : <code>org.junit.jupiter.api.Test</code>, <b>@BeforeAll</b>…, <b>@ExtendWith</b>(LogExtension.class) pour ajouter un traitement (ex. un log avant/après).</td></tr></table></div>
+<h3>Comment JUnit 3 exécute les tests</h3>
+<ol><li><code>c = Class.forName("ExempleClasseTest")</code></li><li>Vérifier que c est sous-classe de <b>TestCase</b>, créer une instance i.</li><li>Parcourir <code>c.getDeclaredMethods()</code> et garder celles dont le nom commence par <b>test</b>.</li><li>Pour chacune : <code>m.invoke(i)</code> (ou <code>null</code> si méthode de classe).</li></ol>
+<p>JUnit 4 et 5 = la même chose + l'introspection sur les <b>annotations</b> (chapitre suivant du cours).</p>
+<pre>java -cp junit.jar;. junit.textui.TestRunner ExempleClasseTest</pre>
+` },
+{ id:'j6', title:'TD1 · Exercice 1 : AnalyseurDeClasse', sub:'Reproduire javap : en-tête, champs, constructeurs, méthodes', html:`
+<p class="lead">But : on donne le <b>nom d'une classe</b> (une chaîne) et le programme affiche tout ce qu'on peut savoir par introspection, comme la commande <code>javap -public java.lang.Class</code> : modificateurs, super-classe, interfaces, champs, constructeurs, méthodes, sans oublier les <b>classes imbriquées</b>.</p>
+<h3>1. Le main et getClasse</h3>
+<pre>public static void main(String[] args) {
+  String nomClasse = args[0];
+  try { analyseClasse(nomClasse, ""); }
+  catch (ClassNotFoundException e) { System.out.println("Classe introuvable : " + nomClasse); }
+}
+public static Class&lt;?&gt; getClasse(String nomClasse) throws ClassNotFoundException {
+  return Class.forName(nomClasse);
+}</pre>
+<h3>2. Le package</h3>
+<pre>Package p = cl.getPackage();
+if (p != null) System.out.println(decalage + "package " + p.getName() + ";");</pre>
+<h3>3. L'en-tête : « public class Toto extends Tata implements Titi, Tutu {»</h3>
+<pre>String enTete = decalage + Modifier.toString(cl.getModifiers()) + " class " + cl.getSimpleName();
+Class&lt;?&gt; sup = cl.getSuperclass();
+if (sup != null &amp;&amp; sup != Object.class) enTete += " extends " + sup.getSimpleName();
+Class&lt;?&gt;[] itf = cl.getInterfaces();
+if (itf.length &gt; 0) {
+  enTete += " implements ";
+  for (int i = 0; i &lt; itf.length; i++) { if (i &gt; 0) enTete += ", "; enTete += itf[i].getSimpleName(); }
+}
+System.out.println(enTete + " {");</pre>
+<h3>4. Les classes imbriquées (récursion)</h3>
+<pre>for (Class&lt;?&gt; inner : cl.getDeclaredClasses())
+  analyseClasse(inner.getName(), decalage + "  ");   // décalage pour l'indentation</pre>
+<h3>5. Les champs</h3>
+<pre>for (Field f : cl.getDeclaredFields()) {
+  System.out.print(decalage + "  " + Modifier.toString(f.getModifiers()) + " ");
+  System.out.print(f.getGenericType().getTypeName());   // version « Full » (génériques)
+  System.out.println(" " + f.getName() + ";");
+}</pre>
+<p>Version <b>Basic</b> : <code>f.getType().getSimpleName()</code> (ignore les génériques : ArrayList au lieu de ArrayList&lt;Personne&gt;).</p>
+<h3>6. Constructeurs et méthodes</h3>
+<pre>for (Constructor&lt;?&gt; c : cl.getDeclaredConstructors()) {
+  System.out.print(decalage + "  " + Modifier.toString(c.getModifiers()) + " " + c.getName() + "(");
+  afficheParamsFull(c.getParameterTypes(), c.getGenericParameterTypes(), decalage);
+  System.out.println(");");
+}
+for (Method m : cl.getDeclaredMethods()) {
+  System.out.print(decalage + "  " + Modifier.toString(m.getModifiers()) + " "
+     + m.getGenericReturnType().getTypeName() + " " + m.getName() + "(");
+  afficheParamsFull(m.getParameterTypes(), m.getGenericParameterTypes(), decalage);
+  System.out.println(");");
+}
+// afficheParamsFull : séparer par ", " et afficher gparams[i].getTypeName()</pre>
+<h3>7. Exemple : java AnalyseurDeClasse exemple.Etudiant</h3>
+<pre>package exemple;
+public class Etudiant extends Personne {
+// Inner Classes
+// Champs
+   int noteJava;
+   exemple.Personne[] parents;
+
+// Constructeurs
+  public exemple.Etudiant(java.lang.String, int);
+  public exemple.Etudiant(java.lang.String, int, exemple.Personne, exemple.Personne);
+
+// Méthodes
+}</pre>
+<div class="key">Le champ <code>noteJava</code> n'a pas de modificateur (visibilité package) : Modifier.toString renvoie "" (d'où les espaces). Etudiant ne déclare aucune méthode : les méthodes de Personne ne sont pas listées car on utilise getDeclaredMethods.</div>
+` },
+{ id:'j7', title:'TD1 · Exercice 2 : GenericToString', sub:'toString récursif avec profondeur, tableaux, héritage', html:`
+<p class="lead">But : une méthode <code>public String toString(Object o, int profondeur)</code> qui affiche la valeur de <b>chaque champ</b> d'un objet quelconque, et qui <b>descend récursivement</b> dans les objets référencés, jusqu'à une <b>profondeur</b> donnée (pour que le programme s'arrête, même s'il y a des cycles).</p>
+<h3>Le code (dans l'ordre des cas)</h3>
+<pre>private void buildString(Object o, int profondeur) {
+  if (o == null) { sb.append("null"); return; }                  // cas 1
+  if (profondeur &lt;= 0) { sb.append(o.toString()); return; }     // cas 2 : on s'arrête
+  Class&lt;?&gt; cl = o.getClass();
+  if (o instanceof String) { sb.append("\\"").append(o).append("\\""); return; }   // cas 3
+  if (cl == Integer.class || cl == Double.class || ... ) { sb.append(o.toString()); return; } // cas 4 : primitif emballé
+  if (cl.isArray()) {                                               // cas 5 : tableau
+    sb.append("[");
+    for (int i = 0; i &lt; Array.getLength(o); i++) {
+      if (i &gt; 0) sb.append(", ");
+      buildString(Array.get(o, i), profondeur - 1);
+    }
+    sb.append("]"); return;
+  }
+  sb.append(cl.getSimpleName()).append(" {");                       // cas 6 : objet
+  boolean premier = true;
+  for (Class&lt;?&gt; c = cl; c != null &amp;&amp; c != Object.class; c = c.getSuperclass()) {   // + champs hérités
+    for (Field f : c.getDeclaredFields()) {
+      f.setAccessible(true);                                        // champs private
+      if (!premier) sb.append(","); premier = false;
+      sb.append(" ").append(f.getName()).append("=");
+      try { buildString(f.get(o), profondeur - 1); }
+      catch (IllegalAccessException ex) { sb.append("???"); }
+    }
+  }
+  sb.append(" }");
+}</pre>
+<h3>Les idées clés</h3>
+<ul><li><b>Récursion</b> : chaque champ est affiché avec <code>profondeur - 1</code>.</li><li><b>Tableau</b> : on ne connaît pas son type → <code>java.lang.reflect.Array</code> (getLength, get) marche pour tous les tableaux, même int[].</li><li><b>Champs hérités</b> : getDeclaredFields ne donne que les champs locaux → on remonte avec <code>getSuperclass()</code> jusqu'à Object.</li><li><b>Champs private</b> : <code>setAccessible(true)</code> avant <code>f.get(o)</code>.</li><li>Un int lu par <code>f.get(o)</code> arrive en <b>Integer</b> → traité par le cas 4.</li><li>La <b>profondeur</b> évite les boucles infinies (ex. <code>Object self = this;</code> dans la classe anonyme du main).</li></ul>
+<h3>Le main</h3>
+<pre>Adresse a = new Adresse("Nice", "Valrose", 28);
+Personne p = new Personne("Martin", "jean", a);
+Personne m = new Personne("Martin", "jeanne", a);
+Etudiant e = new Etudiant("Dupond", 15, p, m);
+System.out.println("classic:" + e.toString());   // exemple.Etudiant@1b6d3586 (toString de Object)
+System.out.println("deep:" + new GenericToString().toString(e, 4));
+// deep:Etudiant { noteJava=15, parents=[Personne { nom="Martin", ... }, ...], nom="Dupond", prenom=null, adresse=null }</pre>
+<p>Les champs d'Etudiant (noteJava, parents) apparaissent <b>avant</b> ceux de Personne (nom, prenom, adresse), car la boucle part de la classe dynamique et remonte.</p>
+<div class="note-block">Avec Java 17+, <code>setAccessible(true)</code> sur des classes du JDK (ex. les champs internes d'une ArrayList) peut lever <b>InaccessibleObjectException</b> (modules). Pour être robuste, on peut aussi attraper <code>RuntimeException</code>.</div>
+` }
+  ],
+});
+
+// Explications simples — Programmation avancée (Java)
+SIMPLE.j1 = `
+<p class="lead">Imagine un programme qui peut se regarder dans un <b>miroir</b> pendant qu'il tourne : « quelles sont mes classes ? mes champs ? mes méthodes ? ». C'est la <b>réflexivité</b>.</p>
+<ul><li><b>Introspection</b> = se <b>regarder</b> (lire sa propre structure). Comme lire l'étiquette d'un vêtement.</li><li><b>Intercession</b> = se <b>modifier</b> pendant l'exécution (changer ce qui se passe quand on lit un attribut ou appelle une méthode). Comme retoucher le vêtement pendant qu'on le porte.</li></ul>
+<p>En <b>Java</b>, on fait surtout de l'<b>introspection</b>, avec le paquetage <b>java.lang.reflect</b>.</p>
+<p><b>À quoi ça sert ?</b> À écrire des outils qui marchent avec <b>n'importe quelle classe</b>, sans connaître son nom à l'avance : JUnit (trouve tout seul tes méthodes de test), les débogueurs, Hibernate, Spring…</p>
+<div class="key">À l'examen : introspection = <b>examiner</b> ; intercession = <b>intervenir / modifier le comportement</b>.</div>`;
+SIMPLE.j2 = `
+<p class="lead">En Java, chaque objet sait <b>de quelle classe il est</b>, même à l'exécution. Cette info est un objet de type <b>Class</b>.</p>
+<p><b>Type statique vs dynamique</b> : <code>Personne p = new Etudiant();</code><br>• statique (ce qui est écrit à gauche) = Personne → le <b>compilateur</b> vérifie avec ça.<br>• dynamique (ce qui est vraiment créé) = Etudiant → à l'<b>exécution</b>, c'est la méthode d'Etudiant qui tourne.</p>
+<p><b>3 façons d'obtenir le Class</b> :</p>
+<pre>p.getClass()                // depuis un objet → Etudiant (le vrai type)
+Etudiant.class              // depuis le nom écrit dans le code
+Class.forName("exemple.Etudiant")  // depuis une chaîne (nom complet !)</pre>
+<p><b>getName()</b> donne le nom complet (avec le package), <b>getSimpleName()</b> le nom court. Les tableaux ont des noms bizarres : <code>[I</code> = int[], <code>[Ljava.lang.String;</code> = String[].</p>`;
+SIMPLE.j3 = `
+<p class="lead">Une fois qu'on a le <b>Class</b>, on peut lister ce qu'il y a dedans, comme ouvrir une boîte.</p>
+<ul><li><b>Field</b> = un champ (attribut). <b>Method</b> = une méthode. <b>Constructor</b> = un constructeur.</li></ul>
+<div class="key"><b>La règle d'or</b> :<br>• <code>getDeclaredXxx()</code> → <b>tout ce qui est écrit dans la classe</b> (même private), mais <b>pas l'héritage</b>.<br>• <code>getXxx()</code> → <b>seulement le public</b>, mais <b>avec l'héritage</b>.</div>
+<p><b>Les modificateurs</b> (public, private, static…) sont rangés dans un <b>nombre</b> (int). Pour le lire en français : <code>Modifier.toString(f.getModifiers())</code> → "private static".</p>
+<p><b>getType()</b> donne le type d'un champ (ArrayList) ; <b>getGenericType()</b> garde ce qu'il y a entre &lt; &gt; (ArrayList&lt;Personne&gt;).</p>`;
+SIMPLE.j4 = `
+<p class="lead">L'introspection ne sert pas qu'à regarder : on peut aussi <b>agir</b>, sans écrire le nom des classes dans le code.</p>
+<ul><li><b>Créer un objet</b> : on prend un constructeur et on fait <code>c.newInstance(arguments)</code>.</li><li><b>Lire un champ</b> : <code>f.get(objet)</code>. Attention : le Field est le « plan » du champ, la valeur est dans l'objet.</li><li><b>Modifier un champ</b> : <code>f.set(objet, nouvelleValeur)</code>.</li><li><b>Appeler une méthode</b> : <code>m.invoke(objet, arguments)</code>. Si la méthode est <b>static</b>, l'objet est <b>null</b>.</li></ul>
+<p><b>Les champs private</b> : Java dit « interdit » (IllegalAccessException). On force la porte avec <code>f.setAccessible(true)</code>. Et pour trouver un champ private, il faut <code>getDeclaredField</code> (getField ne voit que le public).</p>
+<p><b>Les int, double…</b> ne sont pas des objets : get() les rend dans une « boîte » (Integer, Double). Pour chercher <code>setAge(int)</code>, on écrit <code>int.class</code>, pas Integer.class.</p>`;
+SIMPLE.j5 = `
+<p class="lead">Deux exemples concrets où l'introspection est vraiment utile.</p>
+<p><b>1. Agrandir un tableau de n'importe quel type</b> : si on crée un <code>new Object[n]</code>, on ne peut plus le transformer en String[]. Avec <code>Array.newInstance(type, n)</code>, on crée un tableau du <b>bon type</b> (le type des éléments est donné par <code>getComponentType()</code>).</p>
+<p><b>2. JUnit</b> : tu écris des méthodes de test, JUnit les trouve <b>tout seul</b> par introspection :</p>
+<ul><li>JUnit 3 : la classe hérite de <b>TestCase</b> et les méthodes commencent par <b>test</b>.</li><li>JUnit 4/5 : les méthodes ont l'annotation <b>@Test</b>.</li></ul>
+<p>Puis JUnit crée une instance et appelle chaque méthode avec <code>invoke</code>.</p>`;
+SIMPLE.j6 = `
+<p class="lead">On fabrique notre propre <b>javap</b> : on donne un nom de classe, le programme écrit à quoi elle ressemble.</p>
+<ol><li><b>Trouver la classe</b> : <code>Class.forName(nom)</code>.</li><li><b>Écrire l'en-tête</b> : modificateurs + "class" + nom, puis "extends" (sauf si c'est Object) et "implements" (s'il y a des interfaces).</li><li><b>Classes imbriquées</b> : pour chacune, on relance l'analyse (récursion) avec un décalage pour l'indentation.</li><li><b>Champs</b> : getDeclaredFields → modificateurs, type, nom.</li><li><b>Constructeurs et méthodes</b> : getDeclaredConstructors / getDeclaredMethods → modificateurs, (type de retour), nom, (paramètres séparés par des virgules).</li><li>Fermer avec <b>}</b>.</li></ol>
+<div class="key">Version « Basic » = getSimpleName (sans les génériques). Version « Full » = getGenericType().getTypeName() (avec les &lt; &gt;).</div>`;
+SIMPLE.j7 = `
+<p class="lead">On veut un <b>toString universel</b> : il prend n'importe quel objet et affiche tous ses champs, et les champs de ses champs… jusqu'à une certaine profondeur.</p>
+<p>On regarde l'objet et on se demande « qu'est-ce que c'est ? » :</p>
+<ol><li><b>null</b> → on écrit null.</li><li><b>Profondeur épuisée</b> → on s'arrête (toString normal).</li><li><b>Une chaîne</b> → on l'écrit entre guillemets.</li><li><b>Un nombre / booléen emballé</b> (Integer…) → on l'écrit.</li><li><b>Un tableau</b> → [ élément, élément ] avec la classe <b>Array</b>.</li><li><b>Un objet</b> → NomClasse { champ=valeur, … } en remontant les super-classes, avec <b>setAccessible(true)</b> pour les champs private.</li></ol>
+<p>À chaque fois qu'on descend dans un champ, la profondeur <b>diminue de 1</b>. C'est ce qui empêche une boucle infinie quand un objet pointe sur lui-même.</p>`;
+
+// Programmation avancée — leçons interactives + questions (QCM, code à trous, ordre des lignes, code à écrire)
+// ===== j1 Réflexivité =====
+LESSON('j1', 'Réflexivité : introspection et intercession', [
+  INFO('La réflexivité', `<p>Un programme <b>réflexif</b> peut, pendant qu'il tourne, <b>regarder sa propre structure</b> et <b>changer son comportement</b>.</p><p>Deux façons de le faire :</p><ul><li><b>Introspection</b> : <b>examiner</b> (classes, champs, méthodes, types).</li><li><b>Intercession</b> : <b>intervenir</b> (modifier ce qui se passe quand on accède à un attribut ou appelle une méthode).</li></ul>`),
+  Q('java','j1',"Un programme affiche la liste des méthodes d'une classe qu'il ne connaît pas à l'avance. C'est de…",["…l'introspection","…l'intercession","…la compilation","…la sérialisation"],"Il examine sa structure sans la modifier."),
+  Q('java','j1',"Un mécanisme ajoute un log avant chaque appel de méthode, sans modifier le code des méthodes. C'est de…",["…l'intercession","…l'introspection","…l'héritage","…la surcharge"],"On intervient dans les appels de méthodes : c'est l'idée de l'AOP (AspectJ)."),
+  INFO('Et Java ?', `<p>Java fait de l'<b>introspection</b> (pas de protocole de métaprogrammation). Tout est dans le paquetage <b>java.lang.reflect</b> + la classe <b>Class</b> de java.lang.</p><p>Python, Ruby, PHP font aussi de l'intercession (méthodes magiques). JavaScript utilise des <b>Proxy</b>.</p>`),
+  Q('java','j1',"Quel paquetage Java contient les classes Field, Method et Constructor ?",["java.lang.reflect","java.util","java.io","java.lang.annotation"],"Class et Object sont dans java.lang."),
+  M('java','j1',"Lesquels utilisent l'introspection Java selon le cours ?",["JUnit","Hibernate / JPA","Spring","Le compilateur javac pour vérifier les types"],[0,1,2],"javac travaille à la compilation, pas par réflexion à l'exécution."),
+  Q('java','j1',"Dans AspectJ, que signifie @Before(\"logMethod()\") ?",["Le code est exécuté avant chaque méthode visée par le point de coupe logMethod","Le code est exécuté avant la compilation","La méthode logMethod est appelée en premier dans main","Le code remplace la méthode"],"@Pointcut(\"execution(* *(..))\") vise tous les appels ; @After s'exécute après."),
+]);
+Q('java','j1',"Quelle est la définition de la métaprogrammation ?",["La capacité d'un programme à créer, modifier ou manipuler d'autres programmes pendant l'exécution","Le fait d'écrire des commentaires","La compilation en bytecode","L'utilisation d'interfaces"],"Exemple : protocole à métaobjets.");
+Q('java','j1',"En Python, quelles fonctions servent à l'introspection ?",["dir(), type(), isinstance(), getattr(), hasattr()","__setattr__, __delattr__","Proxy, Reflect","alias_method, define_method"],"__setattr__ etc. servent à l'intercession.");
+Q('java','j1',"Comment JavaScript fait-il une forme d'intercession ?",["Avec les Proxy (gestionnaires get, set, has, deleteProperty…)","Avec java.lang.reflect","Avec les annotations","Il ne peut pas"],"Tableau comparatif du cours.");
+Q('java','j1',"Pour Java, le cours dit qu'il fait…",["…de l'introspection (la persistance étant une certaine forme d'intercession)","…uniquement de l'intercession","…ni l'un ni l'autre","…de l'intercession complète avec méthodes magiques"],"Java = introspection réflexive, pas de protocole de métaprogrammation.");
+Q('java','j1',"Quelles sont les deux évaluations du module ?",["Un TD noté sur machine le 10 décembre et un contrôle sur papier le 17 décembre","Un seul examen final en janvier","Deux QCM en ligne","Un projet de groupe"],"Papier = compréhension + bouts de code ; machine = internet autorisé.");
+// ===== j2 Class =====
+LESSON('j2', 'Type dynamique et la classe Class', [
+  INFO('Statique ou dynamique ?', `<code-block>Personne p = new Etudiant();  // Etudiant extends Personne
+p.setAge(21);</code-block><ul><li><b>Type statique</b> de p = <b>Personne</b> : le compilateur vérifie que setAge existe dans Personne.</li><li><b>Type dynamique</b> de p = <b>Etudiant</b> : à l'exécution, c'est le setAge d'Etudiant qui est appelé (liaison dynamique).</li></ul>`),
+  CODE('java','j2',"Quel est le type dynamique de p ?","Personne p = new Etudiant(\"Henri\");",["Etudiant","Personne","Object","Class"],"Le type dynamique est celui de l'objet réellement créé avec new."),
+  CODE('java','j2',"Qu'affiche ce code ?","Personne p = new Etudiant(\"Henri\");\nSystem.out.println(p.getClass().getSimpleName());",["Etudiant","Personne","Class","exemple.Etudiant"],"getClass renvoie la classe dynamique ; getSimpleName enlève le package."),
+  INFO('3 façons d\'obtenir un Class', `<code-block>Class<?> a = p.getClass();                  // depuis un objet
+Class<Etudiant> b = Etudiant.class;          // depuis le nom dans le code
+Class<?> c = Class.forName("exemple.Etudiant"); // depuis une chaîne</code-block><p>forName prend le nom <b>complet</b> (avec le package) et peut lever <b>ClassNotFoundException</b>.</p>`),
+  FILL('java','j2',"Complète pour charger la classe dont le nom est dans la variable nom.","Class<?> cl = Class.⟨1⟩(nom);",[["forName","getClass","newInstance","load"]],"Class.forName(String) charge une classe à partir de son nom complet."),
+  TYPE('java','j2',"Écris la ligne qui récupère l'objet Class de la classe String à partir de son nom dans le code (sans chaîne).","Class<String> c = ⟨1⟩;",["String.class"],"Le « champ » statique .class existe pour toute classe, type primitif, tableau.","Nom de la classe + un point + un mot-clé"),
+  CODE('java','j2',"Qu'affiche ce code ?","System.out.println(String[].class.getName());",["[Ljava.lang.String;","java.lang.String[]","String[]","[String"],"Codage JVM des tableaux : [ + L + nom complet + ;. getSimpleName donnerait String[]."),
+  Q('java','j2',"Quelle exception faut-il traiter avec Class.forName ?",["ClassNotFoundException","NullPointerException","NoSuchFieldException","IOException"],"C'est une exception vérifiée : try/catch ou throws."),
+]);
+CODE('java','j2',"Qu'affiche ce code ?","System.out.println(int[].class.getName());",["[I","int[]","[Ljava.lang.Integer;","[int"],"I = int. Les tableaux de primitifs utilisent une lettre : [I, [D, [Z (boolean)…");
+CODE('java','j2',"Qu'affiche ce code ?","System.out.println(int.class.getName());",["int","java.lang.Integer","I","Integer"],"int.class représente le type primitif int.");
+CODE('java','j2',"Qu'affiche ce code ?","System.out.println(Object.class.getSuperclass());",["null","java.lang.Object","class java.lang.Object","Une exception"],"Object n'a pas de super-classe.");
+CODE('java','j2',"Qu'affiche ce code ? (Etudiant extends Personne)","System.out.println(Etudiant.class.getSuperclass().getSimpleName());",["Personne","Object","Etudiant","null"],"getSuperclass renvoie la super-classe directe.");
+CODE('java','j2',"Qu'affiche ce code ?","Personne p = new Etudiant(\"Henri\", 12);\nSystem.out.println(Personne.class.isInstance(p));",["true","false","Etudiant","Erreur de compilation"],"isInstance = instanceof dynamique : un Etudiant est une Personne.");
+CODE('java','j2',"Qu'affiche ce code ?","System.out.println(String[].class.getComponentType().getSimpleName());",["String","String[]","Object","null"],"getComponentType donne le type des éléments d'un tableau.");
+Q('java','j2',"Que signifie RTTI ?",["Run-Time Type Identification : Java connaît le type de chaque objet à l'exécution","Remote Type Transfer Interface","Real-Time Thread Interruption","Reflective Type Template Instance"],"Permet de connaître le type dynamique d'une référence.");
+Q('java','j2',"Que représente un objet de type Class ?",["Un type : classe, interface, type primitif, tableau ou void","Uniquement une classe concrète","Une instance d'objet","Un fichier .java"],"Une interface est aussi représentée par un Class.");
+Q('java','j2',"Quelle méthode de Class est l'équivalent dynamique de instanceof ?",["isInstance(Object)","isAssignableFrom(Class)","getInterfaces()","cast()"],"isAssignableFrom compare deux Class.");
+Q('java','j2',"Que renvoie getSuperclass() appelée sur une interface ?",["null","Object.class","l'interface mère","une exception"],"Les interfaces n'ont pas de super-classe (on utilise getInterfaces).");
+ORDER('java','j2',"Remets dans l'ordre pour charger la classe exemple.Personne et afficher son nom simple, en gérant l'erreur.",["try {","  Class<?> cl = Class.forName(\"exemple.Personne\");","  System.out.println(cl.getSimpleName());","} catch (ClassNotFoundException e) {","  System.out.println(\"introuvable\");","}"],"forName peut échouer : on l'entoure d'un try/catch qui attrape ClassNotFoundException.");
+// ===== j3 Analyser une classe =====
+LESSON('j3', 'Analyser une classe', [
+  INFO('Les 3 outils', `<p>Dans <b>java.lang.reflect</b> : <b>Field</b> (champ), <b>Method</b> (méthode), <b>Constructor</b> (constructeur). Tous ont <code>getName()</code> et <code>getModifiers()</code>.</p>`),
+  INFO('La règle d\'or', `<code-block>getDeclaredFields()   // TOUS les champs écrits dans la classe (même private), PAS hérités
+getFields()           // seulement les PUBLIC, mais AVEC les hérités</code-block><p>Pareil pour Methods et Constructors.</p>`),
+  Q('java','j3',"Quelle méthode renvoie TOUS les champs déclarés dans une classe, même private, sans les champs hérités ?",["getDeclaredFields()","getFields()","getAllFields()","getPrivateFields()"],"Declared = écrit dans la classe, toutes visibilités."),
+  Q('java','j3',"Quelle méthode renvoie les champs publics, y compris hérités ?",["getFields()","getDeclaredFields()","getPublicFields()","getInheritedFields()"],"Sans Declared = public + héritage."),
+  CODE('java','j3',"Combien d'éléments contient ce tableau ? (fichier Etudiant.java du TD)","// class Etudiant extends Personne { int noteJava; Personne[] parents; ... }\n// Personne : public String nom; public String prenom; private Adresse adresse;\nField[] t = Etudiant.class.getDeclaredFields();",["2","5","0","3"],"Seulement les champs écrits dans Etudiant : noteJava et parents."),
+  CODE('java','j3',"Et celui-ci ?","Field[] t = Etudiant.class.getFields();",["2 (nom et prenom, hérités et publics)","5","0","4"],"getFields : public + hérités. noteJava et parents ne sont pas public ; adresse est private."),
+  INFO('Les modificateurs', `<p><code>getModifiers()</code> renvoie un <b>int</b> (chaque bit = public, static, final…). On le traduit avec la classe <b>Modifier</b> :</p><code-block>int mod = f.getModifiers();
+String s = Modifier.toString(mod);   // "private static final"
+boolean b = Modifier.isStatic(mod);</code-block>`),
+  FILL('java','j3',"Complète pour afficher les modificateurs du champ f (ex. « private »).","System.out.println(⟨1⟩.toString(f.⟨2⟩()));",[["Modifier","Field","Class","Method"],["getModifiers","getType","getName","getModifier"]],"Modifier.toString(int) traduit l'entier renvoyé par getModifiers().",["Modifier (java.lang.reflect) a des méthodes statiques.","getModifiers() renvoie un int."]),
+  TYPE('java','j3',"Écris l'expression qui récupère le tableau de TOUTES les méthodes déclarées dans la classe cl.","Method[] ms = ⟨1⟩;",["cl.getDeclaredMethods()"],"getDeclaredMethods : toutes les méthodes locales (pas les héritées).","Pense à « Declared »"),
+  CODE('java','j3',"Qu'affiche ce code ?","// private Adresse adresse;  (dans Personne)\nField f = Personne.class.getDeclaredField(\"adresse\");\nSystem.out.println(Modifier.toString(f.getModifiers()));",["private","public","","Adresse"],"Le modificateur du champ est private."),
+]);
+Q('java','j3',"Quelle méthode renvoie tous les constructeurs, même private ?",["getDeclaredConstructors()","getConstructors()","getAllConstructors()","newInstance()"],"getConstructors() ne renvoie que les publics.");
+Q('java','j3',"Les constructeurs sont-ils hérités ?",["Non : getConstructors() ne renvoie que les constructeurs publics de la classe elle-même","Oui, comme les méthodes","Oui, seulement les publics","Seulement en Java 17"],"Un constructeur n'est jamais hérité en Java.");
+Q('java','j3',"Que renvoie getDeclaredFields() pour int.class ?",["Un tableau de longueur 0","null","Une exception","Le champ value"],"Pas de champs, ou type prédéfini : tableau vide.");
+Q('java','j3',"Quelle classe est la super-classe commune de Field, Method et Constructor ?",["AccessibleObject","Member","Class","Object directement"],"AccessibleObject fournit setAccessible(boolean).");
+Q('java','j3',"Que renvoie getModifiers() ?",["Un int dont chaque bit représente un modificateur","Une String","Un tableau de String","Un objet Modifier"],"On le décode avec Modifier.toString, isPublic, isStatic…");
+CODE('java','j3',"Qu'affiche ce code ?","// int noteJava;  (aucun modificateur, dans Etudiant)\nField f = Etudiant.class.getDeclaredField(\"noteJava\");\nSystem.out.println(\"[\" + Modifier.toString(f.getModifiers()) + \"]\");",["[]","[package]","[default]","[int]"],"Visibilité package = aucun bit : chaîne vide.");
+CODE('java','j3',"Qu'affiche ce code ?","// public ArrayList<Personne> tab_p;\nField f = Exemple.class.getField(\"tab_p\");\nSystem.out.println(f.getGenericType().getTypeName());",["java.util.ArrayList<miage.m1.td1.Personne>","java.util.ArrayList","ArrayList","tab_p"],"getGenericType garde le paramètre générique ; getType() donnerait la classe ArrayList seule.");
+CODE('java','j3',"Qu'affiche ce code ?","// public ArrayList<Personne> tab_p;\nField f = Exemple.class.getField(\"tab_p\");\nSystem.out.println(f.getType().getName());",["java.util.ArrayList","java.util.ArrayList<miage.m1.td1.Personne>","Personne","tab_p"],"getType renvoie un Class : les génériques sont effacés.");
+Q('java','j3',"Quelle méthode de Method donne le type de retour en gardant les génériques (ex. List<String>) ?",["getGenericReturnType()","getReturnType()","getType()","getGenericType()"],"getReturnType() renvoie un Class (List).");
+Q('java','j3',"Quelle méthode de Method ou Constructor donne les types des paramètres ?",["getParameterTypes()","getArguments()","getFields()","getTypes()"],"getGenericParameterTypes() pour les versions génériques ; getParameterCount() pour le nombre.");
+Q('java','j3',"Quelle méthode renvoie les classes imbriquées d'une classe ?",["getDeclaredClasses()","getInnerClasses()","getNestedClasses()","getClasses() uniquement"],"Utilisée dans l'AnalyseurDeClasse pour les inner classes.");
+FILL('java','j3',"Complète pour afficher le nom et le type de chaque champ déclaré de cl.","for (⟨1⟩ f : cl.⟨2⟩()) {\n  System.out.println(f.⟨3⟩().getSimpleName() + \" \" + f.getName());\n}",[["Field","Method","Class","Object"],["getDeclaredFields","getFields","getDeclaredMethods","getModifiers"],["getType","getClass","getName","getDeclaringClass"]],"getDeclaredFields() renvoie un Field[] ; getType() renvoie le Class du champ.",["Un champ = un objet Field","Tous les champs déclarés","getType() = type statique du champ (attention, getClass() donnerait Field)"]);
+M('java','j3',"Quelles méthodes renvoient aussi des membres HÉRITÉS ?",["getFields()","getMethods()","getDeclaredFields()","getDeclaredMethods()"],[0,1],"Les versions Declared ne donnent que les membres locaux.");
+M('java','j3',"Lesquelles de ces classes possèdent getModifiers() ?",["Class","Field","Method","Constructor","Modifier"],[0,1,2,3],"Modifier sert à DÉCODER l'entier.");
+// ===== j4 Agir sur les objets =====
+LESSON('j4', 'Créer, lire, modifier, invoquer', [
+  INFO('Lire un champ', `<p>Un <b>Field</b> décrit le champ (son plan), il <b>ne contient pas la valeur</b>. La valeur est dans l'objet :</p><code-block>Field f = o.getClass().getField("age"); // champ public
+Object v = f.get(o);   // lire
+f.set(o, 2);           // modifier</code-block>`),
+  FILL('java','j4',"Complète pour lire la valeur du champ f dans l'objet p.","Object v = f.⟨1⟩(⟨2⟩);",[["get","getValue","read","invoke"],["p","f","null","Personne.class"]],"f.get(obj) renvoie la valeur du champ f dans obj.",["get(Object)","on passe l'objet qui contient la valeur"]),
+  Q('java','j4',"Le champ age est un int. Quel est le type réel de l'objet renvoyé par f.get(p) ?",["Integer","int","Object sans type","String"],"La valeur primitive est « emballée » (boxing). Pour avoir un int : f.getInt(p)."),
+  INFO('Les champs private', `<p>Par défaut, la réflexion <b>respecte</b> les droits d'accès : lire un champ private lève <b>IllegalAccessException</b>.</p><code-block>Field f = cl.getDeclaredField("prenom"); // getDeclaredField : trouve aussi les private
+f.setAccessible(true);                   // on « ouvre la porte »
+Object v = f.get(p);</code-block>`),
+  ORDER('java','j4',"Remets dans l'ordre pour lire le champ private prenom de p.",["Class<?> cl = p.getClass();","Field f = cl.getDeclaredField(\"prenom\");","f.setAccessible(true);","Object v = f.get(p);"],"Obtenir la classe → trouver le champ (Declared car private) → setAccessible → lire."),
+  Q('java','j4',"prenom est private. Que se passe-t-il avec p.getClass().getField(\"prenom\") ?",["NoSuchFieldException : getField ne voit que les champs publics","Ça marche normalement","IllegalAccessException au moment de getField","Le champ est rendu public"],"Il faut getDeclaredField (le diaporama utilise getField : c'est une erreur)."),
+  INFO('Appeler une méthode', `<code-block>Method m = Personne.class.getMethod("setNom", String.class);
+m.invoke(p, "Bob");              // = p.setNom("Bob")
+Method s = Math.class.getMethod("abs", int.class);
+Object r = s.invoke(null, -5);   // statique : objet = null</code-block>`),
+  FILL('java','j4',"Complète pour appeler p.getNom() par introspection.","Method m = Personne.class.⟨1⟩(\"getNom\");\nString n = (String) m.⟨2⟩(⟨3⟩);",[["getMethod","getField","getDeclaredField","forName"],["invoke","call","get","newInstance"],["p","null","m","Personne.class"]],"getMethod(nom, types...) trouve la méthode publique ; invoke(objet, args...) l'exécute sur l'objet ; le résultat est un Object à caster.",["getMethod cherche une méthode publique","invoke exécute","getNom est une méthode d'instance : on passe l'objet p"]),
+  Q('java','j4',"Pour invoquer une méthode STATIQUE avec invoke, que passe-t-on comme premier argument ?",["null","la classe","this","l'objet Method"],"Pas d'objet cible pour une méthode de classe."),
+  TYPE('java','j4',"Écris la recherche de la méthode setAge(int a) de Personne.","Method m = Personne.class.getMethod(\"setAge\", ⟨1⟩);",["int.class"],"Le type du paramètre est le primitif int : int.class. Integer.class donnerait NoSuchMethodException.","Le paramètre est un int, pas un Integer"),
+  INFO('Créer un objet sans new', `<code-block>Class<?> cl = Class.forName("exemple.Personne");
+Constructor<?> c = cl.getConstructor(String.class);
+Object o = c.newInstance("Martin");</code-block><p><code>cl.newInstance()</code> est <b>dépréciée</b> : on passe par un Constructor.</p>`),
+  FILL('java','j4',"Complète pour créer une Adresse(\"Nice\", \"Valrose\", 28) par introspection.","Constructor<?> c = Adresse.class.⟨1⟩(String.class, String.class, ⟨2⟩);\nObject a = c.⟨3⟩(\"Nice\", \"Valrose\", 28);",[["getConstructor","getMethod","forName","getDeclaredField"],["int.class","Integer.class","int","Number.class"],["newInstance","invoke","create","build"]],"On cherche le constructeur par les types de ses paramètres, puis newInstance(args).",["getConstructor(types...)","le 3ᵉ paramètre est un int","newInstance crée l'objet"]),
+]);
+Q('java','j4',"Quelle méthode de Field permet de lire directement un int sans boxing ?",["getInt(Object)","get(Object)","intValue()","readInt()"],"Il existe aussi getBoolean, getChar, getDouble… et setInt…");
+Q('java','j4',"Pour un champ static, que vaut l'argument objet de f.get(obj) ?",["Il est ignoré (on peut passer null)","Il doit être la classe","Il doit être une instance non nulle","Il doit être f"],"Slide « Analyser un objet de type inconnu ».");
+Q('java','j4',"Une méthode appelée par invoke lève une exception. Que reçoit l'appelant ?",["Une InvocationTargetException qui emballe l'exception d'origine","Directement l'exception d'origine","Rien, elle est ignorée","Une ClassNotFoundException"],"getCause() donne l'exception d'origine.");
+Q('java','j4',"Comment obtenir le type DYNAMIQUE de la valeur d'un champ f dans o ?",["f.get(o).getClass().getTypeName()","f.getType()","f.getGenericType()","f.getDeclaringClass()"],"f.getType() donne le type statique déclaré.");
+Q('java','j4',"Quelle méthode statique rend accessibles plusieurs membres d'un coup ?",["AccessibleObject.setAccessible(AccessibleObject[] array, boolean flag)","Modifier.setPublic(...)","Class.setAccessible(...)","Field.openAll()"],"Version groupée de setAccessible.");
+Q('java','j4',"Pourquoi Class.newInstance() est-elle déconseillée ?",["Elle est dépréciée : on utilise getDeclaredConstructor().newInstance()","Elle n'existe pas","Elle crée des tableaux","Elle appelle toujours le constructeur avec paramètres"],"Le cours la marque « deprecated ».");
+M('java','j4',"Quelles exceptions peut lever Constructor.newInstance(...) ?",["InstantiationException","IllegalAccessException","IllegalArgumentException","InvocationTargetException","ClassNotFoundException"],[0,1,2,3],"ClassNotFoundException vient de Class.forName.");
+M('java','j4',"Quelles solutions permettent de lire un champ private par réflexion ?",["Appeler setAccessible(true) sur le Field","Rendre le champ public","Mettre le code dans la classe elle-même","Utiliser getField au lieu de getDeclaredField"],[0,1,2],"getField ne trouve pas les champs private.");
+CODE('java','j4',"Qu'affiche ce code ?","Method st = Math.class.getMethod(\"abs\", int.class);\nSystem.out.println(st.invoke(null, -5));",["5","-5","null","Une exception"],"Méthode statique : objet null ; le résultat est un Integer 5.");
+CODE('java','j4',"Quel problème a ce code ? (setAge(int a) dans Personne)","Method m = Personne.class.getMethod(\"setAge\", Integer.class);",["NoSuchMethodException : il faut int.class","Aucun problème","IllegalAccessException","Il manque le cast"],"int et Integer sont deux types différents pour la recherche de méthode.");
+TYPE('java','j4',"Écris l'appel qui exécute la méthode m sur l'objet p avec l'argument \"Bob\".","⟨1⟩;",["m.invoke(p, \"Bob\")","m.invoke(p,\"Bob\")"],"invoke(objet, arguments...).","invoke(qui ?, quoi ?)");
+TYPE('java','j4',"Écris l'instruction qui modifie le champ f de l'objet p pour lui donner la valeur 42.","⟨1⟩;",["f.set(p, 42)","f.setInt(p, 42)"],"set(objet, valeur) ou setInt pour un int.","Le contraire de get");
+ORDER('java','j4',"Remets dans l'ordre pour créer une Personne(\"Martin\") à partir du nom de sa classe.",["Class<?> cl = Class.forName(\"exemple.Personne\");","Constructor<?> c = cl.getConstructor(String.class);","Object o = c.newInstance(\"Martin\");","System.out.println(o.getClass().getSimpleName());"],"Charger la classe → trouver le constructeur → créer → utiliser.");
+// ===== j5 Applications =====
+LESSON('j5', 'Tableaux génériques et JUnit', [
+  INFO('Le problème du tableau', `<code-block>Object[] t = new Object[5];
+String[] s = (String[]) t;   // ClassCastException !</code-block><p>Un <b>Object[]</b> n'est pas un <b>String[]</b>. Pour créer un tableau du <b>bon type</b> sans le connaître : <code>Array.newInstance(type, n)</code>.</p>`),
+  FILL('java','j5',"Complète pour créer un nouveau tableau du même type que tab, de taille n.","Class<?> type = tab.getClass().⟨1⟩();\nObject newTab = ⟨2⟩.newInstance(type, n);",[["getComponentType","getType","getSuperclass","getClass"],["Array","Arrays","Class","Object"]],"getComponentType donne le type des éléments ; java.lang.reflect.Array.newInstance crée le tableau.",["type des éléments du tableau","la classe Array de java.lang.reflect (pas Arrays de java.util)"]),
+  Q('java','j5',"Quelle méthode de java.lang.reflect.Array donne la taille d'un tableau quelconque (même int[]) ?",["Array.getLength(obj)","obj.length() ","Array.size(obj)","Arrays.length(obj)"],"Avec un Object, on ne peut pas écrire .length."),
+  INFO('JUnit', `<p>JUnit trouve et lance tes tests <b>par introspection</b>.</p><ul><li><b>JUnit 3</b> : classe qui <b>hérite de TestCase</b> ; méthodes <b>public void testXxx()</b> sans paramètre.</li><li><b>JUnit 4</b> : annotation <b>@Test</b> (+ @Before, @After, @BeforeClass, @AfterClass).</li><li><b>JUnit 5</b> : @Test de org.junit.jupiter.api, @BeforeAll, @ExtendWith…</li></ul>`),
+  Q('java','j5',"En JUnit 3, comment une méthode est-elle reconnue comme méthode de test ?",["Son nom commence par « test », elle est public, void, sans paramètre","Elle a l'annotation @Test","Elle s'appelle main","Elle est static"],"La classe doit hériter de TestCase."),
+  ORDER('java','j5',"Remets dans l'ordre ce que fait JUnit 3 pour lancer les tests.",["Class<?> c = Class.forName(\"ExempleClasseTest\");","Object i = c.getDeclaredConstructor().newInstance();","for (Method m : c.getDeclaredMethods())","  if (m.getName().startsWith(\"test\")) m.invoke(i);"],"Charger la classe de test, créer une instance, parcourir les méthodes, invoquer celles qui commencent par test."),
+  Q('java','j5',"En JUnit 4, qu'est-ce qui remplace la règle « le nom commence par test » ?",["L'annotation @Test","L'héritage de TestCase","Le mot-clé static","Une interface Testable"],"JUnit 4/5 font de l'introspection sur les annotations."),
+]);
+Q('java','j5',"Que renvoie newTab.getClass().getTypeName() si newTab a été créé par new Object[5] ?",["java.lang.Object[]","java.lang.String[]","Object","[Ljava.lang.Object;"],"getTypeName écrit les tableaux avec [] ; getName donnerait [Ljava.lang.Object;.");
+Q('java','j5',"Quelle méthode de Array modifie un élément d'un tableau quelconque ?",["Array.set(tab, i, valeur)","Array.put(tab, i, valeur)","tab.set(i, valeur)","Arrays.fill(tab, valeur)"],"Array.get(tab, i) pour lire.");
+Q('java','j5',"Pourquoi JUnit sépare-t-il le code de test du code de la classe ?",["Pour ne pas mettre de main dans chaque classe et lancer les tests automatiquement (non-régression)","Pour compiler plus vite","Parce que Java l'impose","Pour cacher les tests"],"Tests dans des classes dédiées, exécutés par introspection.");
+Q('java','j5',"Quelles annotations JUnit 4 s'exécutent avant / après chaque test ?",["@Before et @After","@BeforeClass et @AfterClass","@BeforeAll et @AfterAll","@Setup et @Teardown"],"@BeforeClass / @AfterClass : une fois pour toute la classe.");
+Q('java','j5',"À quoi sert @ExtendWith(LogExtension.class) en JUnit 5 ?",["Ajouter un traitement autour du test (ex. log de début et de fin)","Hériter d'une autre classe de test","Ignorer le test","Répéter le test"],"Exemple du cours : « Début du test… Fin du test… ».");
+Q('java','j5',"En JUnit 3, quelles conditions doit remplir la classe de test ?",["Hériter de TestCase, être public, avoir un constructeur sans paramètre","Avoir l'annotation @Test","Avoir une méthode main","Être abstraite"],"Recherche par introspection.");
+CODE('java','j5',"Que vaut addSiPetit(90, 11) ?","public static int addSiPetit(int a, int b) {\n  int res = a + b;\n  if (res > 100) res = -1;\n  return res;\n}",["-1","101","100","0"],"90 + 11 = 101 > 100 donc -1 (c'est le 2ᵉ test JUnit du cours).");
+// ===== j6 TD1 Ex1 =====
+LESSON('j6', 'TD1 · AnalyseurDeClasse', [
+  INFO('Le but', `<p>On donne un nom de classe ; le programme affiche sa structure comme <code>javap</code> : en-tête, classes imbriquées, champs, constructeurs, méthodes.</p><code-block>public static void main(String[] args) {
+  String nomClasse = args[0];
+  try { analyseClasse(nomClasse, ""); }
+  catch (ClassNotFoundException e) { System.out.println("Classe introuvable : " + nomClasse); }
+}</code-block>`),
+  TYPE('java','j6',"Écris le corps de getClasse.","public static Class<?> getClasse(String nomClasse) throws ClassNotFoundException {\n  ⟨1⟩\n}",["return Class.forName(nomClasse);"],"On charge la classe à partir de son nom.","return + la méthode statique de Class qui prend un nom"),
+  FILL('java','j6',"Complète l'affichage du package.","Package p = cl.⟨1⟩();\nif (p != ⟨2⟩) System.out.println(decalage + \"package \" + p.getName() + \";\");",[["getPackage","getPackageName","getName","getModule"],["null","\"\"","0","Object.class"]],"getPackage() peut renvoyer null (classe du package par défaut).",["renvoie un objet Package","on teste l'absence de package"]),
+  INFO('L\'en-tête', `<p>Il faut produire par ex. <b>public class Toto extends Tata implements Titi, Tutu {</b></p><ul><li>« extends » seulement si la super-classe existe <b>et</b> n'est pas Object.</li><li>« implements » seulement s'il y a des interfaces, séparées par des virgules.</li></ul>`),
+  FILL('java','j6',"Complète la partie « extends ».","Class<?> sup = cl.⟨1⟩();\nif (sup != null && sup != ⟨2⟩) enTete += \" extends \" + sup.getSimpleName();",[["getSuperclass","getSuper","getParent","getInterfaces"],["Object.class","null","cl","Class.class"]],"On n'écrit pas « extends Object » : c'est implicite.",["la super-classe directe","Object.class est la racine"]),
+  ORDER('java','j6',"Remets dans l'ordre la boucle qui ajoute les interfaces.",["Class<?>[] itf = cl.getInterfaces();","if (itf.length > 0) {","  enTete += \" implements \";","  for (int i = 0; i < itf.length; i++) {","    if (i > 0) enTete += \", \";","    enTete += itf[i].getSimpleName();","  }","}"],"On récupère les interfaces, on écrit « implements » une seule fois, puis chaque nom séparé par une virgule."),
+  FILL('java','j6',"Complète l'affichage des champs (version Full avec génériques).","for (Field f : cl.⟨1⟩()) {\n  System.out.print(decalage + \"  \" + Modifier.toString(f.⟨2⟩()) + \" \");\n  System.out.print(f.⟨3⟩().getTypeName());\n  System.out.println(\" \" + f.getName() + \";\");\n}",[["getDeclaredFields","getFields","getDeclaredMethods","getClasses"],["getModifiers","getType","getName","getModifier"],["getGenericType","getType","getClass","getDeclaringClass"]],"getDeclaredFields pour tous les champs, getGenericType().getTypeName() pour garder les <…>.",["tous les champs de la classe","l'int des modificateurs","la version qui garde les génériques"]),
+  FILL('java','j6',"Complète l'analyse récursive des classes imbriquées.","for (Class<?> inner : cl.⟨1⟩())\n  ⟨2⟩(inner.getName(), decalage + \"  \");",[["getDeclaredClasses","getInterfaces","getClasses","getSuperclass"],["analyseClasse","afficheEnTeteClasse","getClasse","main"]],"On relance toute l'analyse sur chaque classe imbriquée, avec un décalage plus grand : c'est une récursion.",["les classes imbriquées","on rappelle la méthode principale"]),
+  CODE('java','j6',"Qu'affiche l'en-tête pour java AnalyseurDeClasse exemple.Etudiant ?","public class Etudiant extends Personne { int noteJava; Personne[] parents; ... }",["public class Etudiant extends Personne {","public class Etudiant extends Personne implements Object {","class Etudiant {","public class exemple.Etudiant extends java.lang.Object {"],"Pas d'interface donc pas de « implements » ; getSimpleName donne Etudiant et Personne."),
+]);
+Q('java','j6',"Dans l'AnalyseurDeClasse, pourquoi passe-t-on decalage + \"  \" en analysant une classe imbriquée ?",["Pour indenter son affichage à l'intérieur de la classe englobante","Pour éviter une exception","Pour trier les classes","Parce que getName l'exige"],"Le décalage grandit à chaque niveau d'imbrication.");
+Q('java','j6',"Quelle commande du JDK produit le résultat attendu de l'exercice 1 ?",["javap","javac","javadoc","jar"],"Ex. : javap -public java.lang.Class.");
+Q('java','j6',"Quelle différence entre afficheTypeBasic et afficheTypeFull ?",["Basic ignore les génériques (getSimpleName) ; Full les garde (getGenericType().getTypeName())","Basic affiche les modificateurs","Full n'affiche que les types primitifs","Aucune"],"ArrayList vs java.util.ArrayList<exemple.Personne>.");
+CODE('java','j6',"Pour exemple.Etudiant, combien de lignes affiche la partie « // Méthodes » ?","// Etudiant ne déclare aucune méthode (getNom/setNom sont dans Personne)\nfor (Method m : cl.getDeclaredMethods()) { ... }",["0","2","4","9 (avec celles d'Object)"],"getDeclaredMethods ne donne pas les méthodes héritées.");
+CODE('java','j6',"Que s'affiche-t-il pour les constructeurs de exemple.Adresse ?","public Adresse(String v, String r, int n) { ... }   // seul constructeur\nSystem.out.print(Modifier.toString(c.getModifiers()) + \" \" + c.getName() + \"(\"); /* + params Full */",["public exemple.Adresse(java.lang.String, java.lang.String, int);","public Adresse(String, String, int);","exemple.Adresse(v, r, n);","public void Adresse(String v, String r, int n);"],"c.getName() donne le nom complet ; getTypeName des paramètres aussi.");
+TYPE('java','j6',"Écris la première instruction du main : récupérer le nom de la classe passé en argument.","public static void main(String[] args) {\n  String nomClasse = ⟨1⟩;\n  ...",["args[0]"],"Le premier argument de la ligne de commande.","Le tableau de main");
+ORDER('java','j6',"Remets dans l'ordre le corps de analyseClasse.",["Class<?> cl = getClasse(nomClasse);","affichePackageDeLaClasse(cl, decalage);","afficheEnTeteClasse(cl, decalage);","afficheInnerClasses(cl, decalage);","afficheAttributs(cl, decalage);","afficheConstructeurs(cl, decalage);","afficheMethodes(cl, decalage);","System.out.println(decalage + \"}\");"],"Comme javap : package, en-tête, imbriquées, champs, constructeurs, méthodes, puis l'accolade fermante.");
+FILL('java','j6',"Complète afficheParamsFull (paramètres séparés par une virgule).","for (int i = 0; i < gparams.length; i++) {\n  if (i ⟨1⟩ 0) System.out.print(\", \");\n  System.out.print(gparams[i].⟨2⟩());\n}",[[">","==","<",">="],["getTypeName","getName","getSimpleName","toString"]],"On met une virgule avant chaque paramètre sauf le premier ; Type a getTypeName().",["pas de virgule avant le premier","les Type ont getTypeName"]);
+// ===== j7 TD1 Ex2 =====
+LESSON('j7', 'TD1 · GenericToString', [
+  INFO('Le but', `<p>Une méthode <code>toString(Object o, int profondeur)</code> qui affiche <b>tous les champs</b> de n'importe quel objet, et descend dans les objets référencés jusqu'à la <b>profondeur</b> voulue.</p><p>On traite les cas dans l'ordre : null → profondeur 0 → String → nombre emballé → tableau → objet.</p>`),
+  FILL('java','j7',"Complète les deux cas d'arrêt.","if (o == ⟨1⟩) { sb.append(\"null\"); return; }\nif (profondeur ⟨2⟩ 0) { sb.append(o.toString()); return; }",[["null","0","\"\"","false"],["<=",">","==","!="]],"On s'arrête si l'objet est null ou si on est descendu assez profond.",["objet absent","profondeur épuisée"]),
+  Q('java','j7',"Pourquoi le paramètre profondeur est-il indispensable ?",["Pour arrêter la récursion, même si des objets se référencent en boucle","Pour trier les champs","Pour afficher les champs private","Pour compter les objets"],"Ex. : Object self = this dans la classe anonyme du main."),
+  INFO('Les tableaux', `<p>On ne connaît pas le type du tableau (int[], Personne[]…) → on utilise <b>java.lang.reflect.Array</b> qui marche pour tous :</p><code-block>for (int i = 0; i < Array.getLength(o); i++)
+  buildString(Array.get(o, i), profondeur - 1);</code-block>`),
+  FILL('java','j7',"Complète le cas « tableau ».","if (cl.⟨1⟩()) {\n  sb.append(\"[\");\n  for (int i = 0; i < Array.⟨2⟩(o); i++) {\n    if (i > 0) sb.append(\", \");\n    buildString(Array.⟨3⟩(o, i), profondeur ⟨4⟩ 1);\n  }\n  sb.append(\"]\"); return;\n}",[["isArray","isPrimitive","isInterface","isInstance"],["getLength","length","size","getSize"],["get","set","getInt","newInstance"],["-","+","*","/"]],"Array.getLength et Array.get marchent sur n'importe quel tableau ; on descend d'un niveau.",["est-ce un tableau ?","taille","lire l'élément i","on descend d'un niveau"]),
+  INFO('Les objets et l\'héritage', `<p><code>getDeclaredFields()</code> ne donne que les champs de la classe elle-même. Pour avoir aussi les champs <b>hérités</b>, on remonte la chaîne avec <code>getSuperclass()</code> jusqu'à Object. Et on ouvre les champs private avec <code>setAccessible(true)</code>.</p>`),
+  ORDER('java','j7',"Remets dans l'ordre la boucle qui affiche tous les champs, y compris hérités.",["for (Class<?> c = cl; c != null && c != Object.class; c = c.getSuperclass()) {","  for (Field f : c.getDeclaredFields()) {","    f.setAccessible(true);","    sb.append(\" \").append(f.getName()).append(\"=\");","    buildString(f.get(o), profondeur - 1);","  }","}"],"On remonte les classes ; pour chaque champ on l'ouvre, on écrit son nom, puis sa valeur (récursivement)."),
+  Q('java','j7',"Le champ noteJava (int) vaut 15. Dans quel cas de buildString arrive sa valeur ?",["Le cas « type simple » : f.get(o) renvoie un Integer","Le cas « objet quelconque » qui affiche ses champs","Le cas « tableau »","Le cas null"],"La valeur primitive est emballée en Integer."),
+  CODE('java','j7',"Dans quel ordre apparaissent les champs de e ?","Etudiant e = new Etudiant(\"Dupond\", 15, p, m);\nSystem.out.println(new GenericToString().toString(e, 4));",["noteJava, parents, puis nom, prenom, adresse","nom, prenom, adresse, puis noteJava, parents","dans l'ordre alphabétique","seulement noteJava et parents"],"La boucle part de la classe dynamique (Etudiant) puis remonte vers Personne."),
+]);
+Q('java','j7',"Que donne e.toString() « classique » pour un Etudiant qui ne redéfinit pas toString ?",["Quelque chose comme exemple.Etudiant@1b6d3586 (nom de classe @ code de hachage)","Tous ses champs","null","Une exception"],"C'est le toString d'Object : d'où l'intérêt du toString générique.");
+Q('java','j7',"Pourquoi appeler f.setAccessible(true) dans GenericToString ?",["Pour pouvoir lire les champs private (sinon IllegalAccessException)","Pour rendre le champ public définitivement dans le code source","Pour accélérer la boucle","Pour trier les champs"],"Le contrôle d'accès est respecté par défaut.");
+Q('java','j7',"Pourquoi traiter String à part ?",["Pour l'afficher entre guillemets au lieu de détailler ses champs internes","Parce que String n'a pas de classe","Parce que String est un tableau","Parce que getClass ne marche pas sur String"],"Sinon on afficherait les champs internes de String (value, hash…).");
+Q('java','j7',"Quelle est la signature demandée par le TD ?",["public String toString(Object o, int profondeur)","public void toString(Object o)","public static String print(Object o)","public String toString()"],"Dans une classe GenericToString avec un main qui crée un graphe d'objets.");
+TYPE('java','j7',"Écris la condition qui teste si l'objet o est une chaîne de caractères.","if (⟨1⟩) { sb.append(\"\\\"\").append(o).append(\"\\\"\"); return; }",["o instanceof String","o.getClass() == String.class","cl == String.class"],"instanceof String (ou comparaison de Class).","Le mot-clé qui teste le type");
+CODE('java','j7',"Avec profondeur 1, comment s'affiche le champ adresse d'une Personne ?","toString(p, 1)  // p.adresse = new Adresse(\"Nice\", \"Valrose\", 28)",["Avec le toString classique de Adresse (exemple.Adresse@…), car la profondeur tombe à 0","Adresse { ville=\"Nice\", rue=\"Valrose\", numero=28 }","null","Le programme boucle"],"buildString(p,1) → champs à profondeur 0 → cas « profondeur ≤ 0 » → o.toString(). Les String à profondeur 0 s'affichent aussi sans guillemets.");
+M('java','j7',"Quelles affirmations sur GenericToString sont vraies ?",["Elle utilise java.lang.reflect.Array pour les tableaux","Elle remonte les super-classes pour les champs hérités","Elle utilise setAccessible(true)","Elle utilise getFields() pour avoir les champs private"],[0,1,2],"getFields ne donne que les champs publics.");
+
 QUESTIONS.forEach(function(q){ if (q.prof && !q.notes && NOTES[q.src]) q.notes = NOTES[q.src]; });
 
 (function(){
@@ -6138,6 +6646,8 @@ function subjectProgress(S) { const qs = qsOf(S.id); const done = qs.filter(q =>
 // Examens annoncés intégrés à l'app (affichés même sans compte)
 const BUILTIN_EXAMS = [
   { id:'b-maths-qcm2', subject:'proba', title:'2ᵉ QCM Outils mathématiques', exam_date:'2026-12-02', details:'8h · 30 min · stats inférentielles : échantillon, estimateurs, intervalles de confiance, tests' },
+  { id:'b-java-td', subject:'java', title:'TD noté Programmation avancée', exam_date:'2026-12-10', details:'5ᵉ séance de TD · sur machine, internet autorisé · introspection (TD1) et suite' },
+  { id:'b-java-cc', subject:'java', title:'Contrôle continu Programmation avancée', exam_date:'2026-12-17', details:'Sur papier · compréhension + bouts de code' },
   { id:'b-comm', subject:'comm', title:'Évaluation Communication 4 Business', exam_date:'2026-12-11', details:'Épreuve écrite + épreuve orale de prise de parole en public · tout le programme (3 thématiques)' },
   { id:'b-msi', subject:'msi', title:'Évaluation Management du numérique et SI', exam_date:'2026-12-10', details:'Matin · /40 ramené sur /20 · QCM 20 questions (1 seule bonne réponse, points négatifs) + 5 questions ouvertes sur 4 pts' },
 ];
@@ -6235,6 +6745,19 @@ function vSubject(m) {
   r.querySelector('span').textContent = wrong ? 'Retravaille les questions ratées' : 'Aucune erreur pour l\'instant';
   r.onclick = () => go({ name:'errors' });
   m.append(r);
+  const LS = lessonsOf(S);
+  if (LS.length) {
+    m.append(el('h3', 'sect', 'Leçons interactives : apprendre pas à pas'));
+    m.append(el('p', 'sub', 'Une explication courte, puis des exercices : compléter du code, remettre des lignes dans l\'ordre, écrire une ligne. Chaque réponse est expliquée.'));
+    const ls = el('div', 'stack'); ls.style.marginTop = '8px';
+    LS.forEach((c, k) => { const L = LESSONS[c.id], done = device.lessons && device.lessons[c.id];
+      const b = el('button', 'row lessonrow' + (done ? ' done' : ''));
+      b.innerHTML = '<div class="n"></div><div class="t"><b></b><span></span></div><div class="chev">›</div>';
+      b.querySelector('.n').textContent = done ? '✓' : (k + 1); b.querySelector('b').textContent = L.title;
+      b.querySelector('span').textContent = L.steps.length + ' étapes' + (done ? ' · terminée, tu peux la refaire' : '');
+      b.onclick = () => startLesson(c.id); ls.append(b); });
+    m.append(ls);
+  }
 
   partsOf(S).forEach(P => {
   if (P.label) {
@@ -6312,7 +6835,8 @@ function vChapter(m) {
     view.find = null;
   }
   const n = qsOf(S.id).filter(q => q.c === c.id).length;
-  const btn = el('button', 'btn', 'S\'entraîner sur ce chapitre (' + n + ' questions)'); btn.style.marginTop = '20px';
+  if (LESSONS[c.id]) { const lb = el('button', 'btn', 'Faire la leçon interactive (' + LESSONS[c.id].steps.length + ' étapes)'); lb.style.marginTop = '20px'; lb.onclick = () => startLesson(c.id); m.append(lb); }
+  const btn = el('button', 'btn' + (LESSONS[c.id] ? ' ghost' : ''), 'S\'entraîner sur ce chapitre (' + n + ' questions)'); btn.style.marginTop = LESSONS[c.id] ? '10px' : '20px';
   btn.onclick = () => startQuiz({ chapter:c.id }, c.title);
   m.append(btn);
   const nav = el('div', 'qnav');
@@ -6391,8 +6915,10 @@ function record(q, ok) { if (typeof ok !== 'boolean') return;
   const s = store.stats[q.id] || { ok:0, ko:0 };
   ok ? s.ok++ : s.ko++; s.last = ok; s.t = Date.now(); store.stats[q.id] = s; store.pending[q.id] = 1; save(); syncSoon();
 }
-function figOf(m, q) { if (q.fig && FIGS[q.fig]) { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; m.append(f); } }
+function figOf(m, q) { if (q.fig && FIGS[q.fig]) { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; m.append(f); } if (q.code && !q.t) m.append(codeBlock(q.code)); }
 function vQuiz(m) {
+  const tt = quiz.items[quiz.i].q.t;
+  if (tt === 'fill') return vFill(m); if (tt === 'order') return vOrder(m); if (tt === 'type') return vType(m); if (tt === 'info') return vInfo(m);
   if (quiz.items[quiz.i].q.t === 'multi') return vMulti(m);
   if (quiz.items[quiz.i].q.t) return vCard(m);
   const it = quiz.items[quiz.i], q = it.q, answered = it.pick !== null, reveal = answered && !quiz.exam;
@@ -6436,9 +6962,9 @@ function vQuiz(m) {
 }
 function quizNav(m, nav, answered) {
   const last = quiz.i === quiz.items.length - 1;
-  const nx = el('button', 'btn', last ? 'Voir mon score' : 'Question suivante');
+  const nx = el('button', 'btn', last ? 'Voir mon score' : (quiz.items[quiz.i].q.t === 'info' ? 'Continuer' : 'Question suivante'));
   nx.disabled = !answered;
-  nx.onclick = () => { if (last) { history = history.filter(h => h.name !== 'quiz'); go({ name:'result' }, false); } else { quiz.i++; render(); window.scrollTo(0, 0); } };
+  nx.onclick = () => { if (last) { if (quiz.lesson) { device.lessons = Object.assign({}, device.lessons, { [quiz.lesson]: true }); saveDevice(); } quiz.items = quiz.items.filter(x => x.q.t !== 'info'); history = history.filter(h => h.name !== 'quiz'); go({ name:'result' }, false); } else { quiz.i++; render(); window.scrollTo(0, 0); } };
   nav.append(nx); m.append(nav);
 }
 // Cartes « Citez… » et questions ouvertes
@@ -6523,7 +7049,7 @@ function vResult(m) {
     const good = isGood(x);
     const d = el('div', 'card');
     d.append(el('span', 'pill', (good ? '✓ ' : '✗ ') + 'Question ' + (i + 1)));
-    d.append(el('p', null, x.q.q)); d.lastChild.style.fontWeight = '600';
+    d.append(el('p', null, x.q.q)); d.lastChild.style.fontWeight = '600'; if (x.q.code && !x.q.t) d.append(codeBlock(x.q.code));
     if (x.q.t) { d.append(answerBlock(x.q)); }
     else {
     if (x.pick === -1 || x.pick === null) { const p = el('p', null, 'Pas de réponse (0 point)'); p.style.color = 'var(--muted)'; d.append(p); }
@@ -6588,6 +7114,9 @@ function vMulti(m) {
   quizNav(m, nav, true);
 }
 function answerBlock(q) {
+  if (q.t === 'fill') { let k = 0; return codeBlock(q.code.replace(/⟨(\d+)⟩/g, (_, i) => q.blanks[+i - 1].a)); }
+  if (q.t === 'order') return codeBlock(q.lines.join('\n'));
+  if (q.t === 'type') { const w = el('div'); if (q.code) w.append(codeBlock(q.code.replace(/⟨1⟩/g, q.ans[0]))); else w.append(codeBlock(q.ans[0])); return w; }
   if (q.t === 'multi') { const ul = el('ul', 'anslist'); q.good.forEach(i => ul.append(el('li', null, q.o[i]))); const w = el('div'); w.append(el('span', 'sub', q.good.length === 1 ? 'Seule bonne réponse :' : 'Bonnes réponses :')); w.append(ul); return w; }
   if (q.t === 'open') { const p = el('p', null, '→ ' + q.o[0]); p.style.color = 'var(--ok)'; return p; }
   const ul = el('ul', 'anslist'); q.o.forEach(t => ul.append(el('li', null, t)));
@@ -6783,7 +7312,7 @@ function adminExams(m) {
 const GRANT_HINT = 'Si le message parle de « permission denied », exécute le fichier supabase/grants.sql dans Supabase.';
 // ----- Import de calendrier (.ics) -----
 const EXAM_RE = /(examen|exam\b|contr[oô]le|partiel|\bds\b|\bcc\b|[ée]valuation|\bqcm\b|\btest\b|soutenance|\boral\b|rattrapage|interro)/i;
-const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist','outils math','maths'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'], msi:['management du num','management des si','management si','numérique et si','systèmes d\'information','infogérance','msi'] };
+const SUBJ_HINTS = { proba:['proba','probabil','smuage02','statist','outils math','maths'], ng:['angular','mean','smuage07','web'], comm:['communication','comm ','business','comm4','prise de parole'], java:['programmation avanc','prog avanc','prog. avanc','java','introspection','réflexivité'], msi:['management du num','management des si','management si','numérique et si','systèmes d\'information','infogérance','msi'] };
 function parseICS(text) {
   const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
   const evs = []; let cur = null;
@@ -6949,6 +7478,151 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e) {}
 }
+// ---------- Exercices de code interactifs (style Duolingo) ----------
+const JKW = /\b(public|private|protected|static|final|void|class|interface|extends|implements|return|new|try|catch|throws|throw|for|while|if|else|import|package|int|boolean|char|double|float|long|short|byte|null|true|false|this|super|instanceof|abstract|native|transient)\b/g;
+function hlCode(src) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return src.split('\n').map(line => {
+    let code = line, com = '';
+    const ci = line.indexOf('//'); if (ci >= 0 && !/"[^"]*\/\/[^"]*"/.test(line)) { code = line.slice(0, ci); com = line.slice(ci); }
+    const parts = code.split(/("(?:[^"\\]|\\.)*")/);
+    const out = parts.map((p, k) => k % 2 ? '<span class="str">' + esc(p) + '</span>' : esc(p).replace(JKW, '<span class="kw">$1</span>').replace(/(@\w+)/g, '<span class="an">$1</span>')).join('');
+    return out + (com ? '<span class="cm">' + esc(com) + '</span>' : '');
+  }).join('\n');
+}
+function codeBlock(src) { const pre = el('pre', 'code'); pre.innerHTML = hlCode(src); return pre; }
+function qHeader(m, q, label) {
+  setTop(quiz.title, true);
+  const pr = el('div', 'prog'); const pi = el('i'); pi.style.width = (100 * quiz.i / quiz.items.length) + '%'; pr.append(pi); m.append(pr);
+  const head = el('div', 'qhead');
+  head.append(el('span', 'pill' + (label ? ' multi' : ''), label || chapterOf(q).title));
+  head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
+  m.append(head);
+}
+function shuffledOnce(it, key, arr) { if (!it[key]) it[key] = shuffle(arr.slice()); return it[key]; }
+function verdictBox(m, ok, title, q, extra) {
+  const v = el('div', 'verdict ' + (ok ? 'good' : 'bad'));
+  v.append(el('h4', null, title));
+  if (extra) v.append(extra);
+  if (q.e) v.append(el('p', null, q.e));
+  const l = el('button', 'link', 'Revoir dans le cours ›'); l.onclick = () => go({ name:'chapter', id:q.c, tab:'simple' }); v.append(l);
+  m.append(v);
+}
+function backBtn(nav) { if (quiz.i > 0) { const p = el('button', 'btn ghost', '‹'); p.style.flex = '0 0 64px'; p.onclick = () => { quiz.i--; render(); }; nav.append(p); } }
+
+// 1. Code à trous : on tape un mot de la banque pour remplir chaque trou
+function vFill(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  if (!it.fill) { it.fill = q.blanks.map(() => null); it.act = 0; }
+  qHeader(m, q, 'Complète le code');
+  m.append(el('div', 'qtext', q.q));
+  const pre = el('pre', 'code');
+  q.code.split(/⟨(\d+)⟩/).forEach((part, k) => {
+    if (k % 2 === 0) { const sp = el('span'); sp.innerHTML = hlCode(part); pre.append(sp); return; }
+    const i = +part - 1, v = it.fill[i];
+    const b = el('button', 'slot' + (!done && it.act === i ? ' act' : '') + (v ? ' full' : ''));
+    if (reveal) { const good = v === q.blanks[i].a; b.classList.add(good ? 'ok' : 'ko'); b.textContent = good ? v : (v || '?') + ' → ' + q.blanks[i].a; }
+    else b.textContent = v || ' '.repeat(6);
+    if (!done) b.onclick = () => { it.act = i; render(); };
+    pre.append(b);
+  });
+  m.append(pre);
+  if (!done) {
+    m.append(el('p', 'sub', 'Trou n° ' + (it.act + 1) + ' : touche le bon mot.'));
+    const bank = el('div', 'bank');
+    shuffledOnce(it, 'bank' + it.act, q.blanks[it.act].o).forEach(w => {
+      const c = el('button', 'tok' + (it.fill[it.act] === w ? ' on' : ''), w);
+      c.onclick = () => { it.fill[it.act] = w; const nx = it.fill.findIndex(x => !x); if (nx >= 0) it.act = nx; render(); };
+      bank.append(c);
+    });
+    m.append(bank);
+    const chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = it.fill.some(x => !x);
+    chk.onclick = () => { it.ok = it.fill.every((v, i) => v === q.blanks[i].a); record(q, it.ok); render(); };
+    m.append(chk);
+  } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
+  if (reveal) {
+    let extra = null;
+    if (q.why) { extra = el('ul', 'whys'); q.why.forEach((w, i) => { if (w) extra.append(el('li', null, 'Trou ' + (i + 1) + ' : ' + w)); }); }
+    verdictBox(m, it.ok, it.ok ? 'Parfait, le code compile !' : 'Pas tout à fait : regarde les corrections en rouge', q, extra);
+  }
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
+
+// 2. Remettre les lignes dans l'ordre
+function vOrder(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  const pool = shuffledOnce(it, 'pool', q.lines.map((t, i) => ({ t, i })).concat(q.extra.map(t => ({ t, i:-1 }))));
+  if (!it.seq) it.seq = [];
+  qHeader(m, q, 'Remets les lignes dans l\'ordre');
+  m.append(el('div', 'qtext', q.q));
+  const ans = el('div', 'orderans');
+  if (!it.seq.length) ans.append(el('p', 'sub', 'Touche les lignes ci-dessous dans le bon ordre.'));
+  it.seq.forEach((pi, k) => {
+    const row = el('button', 'oline'); row.innerHTML = '<span class="ln">' + (k + 1) + '</span>' + hlCode(pool[pi].t);
+    if (reveal) row.classList.add(pool[pi].t === q.lines[k] ? 'ok' : 'ko');
+    if (!done) row.onclick = () => { it.seq.splice(k, 1); render(); };
+    ans.append(row);
+  });
+  m.append(ans);
+  if (!done) {
+    const bank = el('div', 'bank col');
+    pool.forEach((p, pi) => { if (it.seq.includes(pi)) return; const c = el('button', 'tok code'); c.innerHTML = hlCode(p.t); c.onclick = () => { it.seq.push(pi); render(); }; bank.append(c); });
+    m.append(bank);
+    const chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = it.seq.length !== q.lines.length;
+    chk.onclick = () => { it.ok = it.seq.every((pi, k) => pool[pi].t === q.lines[k]); record(q, it.ok); render(); };
+    m.append(chk);
+  } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
+  if (reveal) { const w = el('div'); if (!it.ok) { w.append(el('p', 'sub', 'Le bon ordre :')); w.append(codeBlock(q.lines.join('\n'))); } verdictBox(m, it.ok, it.ok ? 'Bien joué, tout est dans l\'ordre !' : 'L\'ordre n\'est pas bon', q, w); }
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
+
+// 3. Écrire soi-même la ligne de code
+const normCode = s => String(s || '').replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, '').replace(/;+$/, '');
+function vType(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  qHeader(m, q, 'Écris le code');
+  m.append(el('div', 'qtext', q.q));
+  if (q.code) m.append(codeBlock(q.code.replace(/⟨1⟩/g, '▢▢▢')));
+  const inp = el('textarea', 'answer mono'); inp.rows = 2; inp.id = 'type-' + quiz.i;
+  inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false;
+  inp.placeholder = 'Écris ici ce qui remplace ▢▢▢'; inp.value = it.typed || ''; inp.oninput = () => { it.typed = inp.value; chk && (chk.disabled = !inp.value.trim()); };
+  if (done) inp.disabled = true;
+  m.append(inp);
+  let chk = null;
+  if (!done) {
+    if (q.hint) { const hb = el('button', 'link', it.showHint ? 'Indice : ' + q.hint : 'Voir un indice'); hb.onclick = () => { it.showHint = true; render(); }; m.append(hb); }
+    chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = !(it.typed || '').trim();
+    chk.onclick = () => { it.ok = q.ans.some(a => normCode(a) === normCode(it.typed)); record(q, it.ok); render(); };
+    m.append(chk);
+  } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
+  if (reveal) {
+    const w = el('div'); w.append(el('p', 'sub', it.ok ? 'Réponse attendue :' : 'Une réponse correcte :')); w.append(codeBlock(q.ans[0]));
+    if (!it.ok) { const eq = el('button', 'btn ghost small', 'Ma réponse était équivalente : la compter juste'); eq.onclick = () => { it.ok = true; record(q, true); render(); }; w.append(eq); }
+    verdictBox(m, it.ok, it.ok ? 'Exact !' : 'Pas exactement', q, w);
+  }
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
+
+// 4. Carte de leçon (explication avant les exercices)
+function vInfo(m) {
+  const it = quiz.items[quiz.i], q = it.q;
+  setTop(quiz.title, true);
+  const pr = el('div', 'prog'); const pi = el('i'); pi.style.width = (100 * quiz.i / quiz.items.length) + '%'; pr.append(pi); m.append(pr);
+  const head = el('div', 'qhead'); head.append(el('span', 'pill prof', '💡 À savoir')); head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length)); m.append(head);
+  m.append(el('h2', null, q.title));
+  const body = el('div', 'course lessoncard'); body.innerHTML = q.html.replace(/<code-block>([\s\S]*?)<\/code-block>/g, (_, c) => '<pre class="code">' + hlCode(c.replace(/^\n/, '')) + '</pre>'); m.append(body);
+  it.ok = it.ok || 'seen';
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, true);
+}
+
+function startLesson(cid) {
+  const L = LESSONS[cid]; if (!L) return;
+  quiz = { title:'Leçon · ' + L.title, exam:false, lesson:cid, items:L.steps.map(q => ({ q, order:(q.o || []).map((_, i) => i), pick:null })), i:0 };
+  quiz.items.forEach(x => { if (!x.q.t && !x.q.prof) x.order = shuffle(x.order); if (x.q.t === 'multi') x.order = shuffle(x.order); });
+  go({ name:'quiz' });
+}
+function lessonsOf(S) { return S.chapters.filter(c => LESSONS[c.id]); }
+
 })();
 </script>
 </body></html>

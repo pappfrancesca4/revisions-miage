@@ -210,3 +210,18 @@ details.prevch .course{margin-top:8px}
 .btn.skip{margin-top:10px;width:100%;font-size:14px}
 .bareme{margin-top:14px;padding:12px;border-radius:12px;background:var(--surface2, var(--bg));border:1px solid var(--line);text-align:left}
 .bareme .chips{margin-top:8px;align-items:center}
+pre.code{font-family:var(--f-mono);font-size:13px;line-height:1.55;background:var(--code-bg);color:var(--code-ink);padding:12px 14px;border-radius:12px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+pre.code .kw{color:#c678dd;font-weight:600} pre.code .str{color:#98c379} pre.code .cm{color:#7f8c98;font-style:italic} pre.code .an{color:#e5c07b}
+pre.code .slot{font:inherit;min-width:52px;padding:1px 6px;margin:0 2px;border-radius:6px;border:2px dashed #8aa4ff;background:rgba(120,140,255,.15);color:inherit;cursor:pointer;vertical-align:baseline}
+pre.code .slot.act{border-style:solid;border-color:#ffd166;background:rgba(255,209,102,.2)} pre.code .slot.full{border-style:solid}
+pre.code .slot.ok{border-color:#3ecf8e;background:rgba(62,207,142,.2)} pre.code .slot.ko{border-color:#ff6b6b;background:rgba(255,107,107,.2)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .bank.col{flex-direction:column;align-items:stretch}
+.tok{font-family:var(--f-mono);font-size:14px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.tok.on{border-color:var(--accent)} .tok.code{white-space:pre-wrap;font-size:13px}
+.orderans{min-height:60px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.oline{font-family:var(--f-mono);font-size:13px;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--code-bg);color:var(--code-ink);white-space:pre-wrap;cursor:pointer}
+.oline .ln{display:inline-block;width:22px;opacity:.5} .oline.ok{outline:2px solid #3ecf8e} .oline.ko{outline:2px solid #ff6b6b}
+.answer.mono{font-family:var(--f-mono);font-size:14px}
+.whys{margin:6px 0 8px;padding-left:18px} .whys li{margin:4px 0}
+.lessoncard{font-size:16px} .lessonrow.done .n{background:var(--ok-soft);color:var(--ok)}
+.btn.small{font-size:14px;padding:8px 12px;margin-top:8px}
