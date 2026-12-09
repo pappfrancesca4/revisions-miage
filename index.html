@@ -217,6 +217,9 @@ details.prevch .course{margin-top:8px}
 .ftab th{background:var(--accent-soft)} .ftab td.no{color:var(--muted)} .ftab td.hi{background:var(--warn-soft);font-weight:700}
 .ftab.views tr.sel td{background:var(--ok-soft)} .ftab.views td.pj,.ftab.views th.pj{box-shadow:inset 0 0 0 9999px rgba(120,120,255,.10)} .ftab.views tr.agg td{background:var(--warn-soft);font-weight:700}
 .figleg{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.7} .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;border:1px solid var(--line)} .lg.sel{background:var(--ok-soft)} .lg.pj{background:rgba(120,120,255,.25)} .lg.agg{background:var(--warn-soft)}
+.btn.skip{margin-top:10px;width:100%;font-size:14px}
+.bareme{margin-top:14px;padding:12px;border-radius:12px;background:var(--surface2, var(--bg));border:1px solid var(--line);text-align:left}
+.bareme .chips{margin-top:8px;align-items:center}
 </style>
 <header class="top">
   <button class="back" id="back" aria-label="Retour" hidden>‹</button>
@@ -2173,6 +2176,347 @@ M('proba','p9',"Quelle est la première étape d'une démarche de test ?",
  ["Calculer la valeur observée sur l'échantillon","Choisir les hypothèses H₀ et H₁","Calculer la zone de rejet","Conclure"],[1],
  "Une seule bonne réponse. Ordre : hypothèses → variable de décision → zone de rejet → valeur observée → conclusion.",
  ["Étape 4.","Étape 1.","Étape 3.","Étape 5."]);
+
+// 3ᵉ QCM — Analyse de données multivariées, régression, ML (L. Donati, Maths4BigData2) + TD4 en R
+(function(){
+const S = SUBJECTS.find(s => s.id === 'proba');
+S.parts.push({ id:'qcm3', label:'3ᵉ QCM · Données multivariées, ACP, régression', chapters:['p10','p11','p12','p13','p14','p15','p16'], blanc:'QCM blanc' });
+S.focus = S.parts[S.parts.length - 1];
+S.chapters.push(
+{ id:'p10', title:'Corrélation linéaire et matrices', sub:'Pearson, géométrie, centrage, V, R, corrélation multiple', html:`
+<p class="lead">On observe <b>n individus</b> et on veut savoir si deux (ou plusieurs) variables numériques sont <b>liées</b>.</p>
+<h3>1. Deux variables : le nuage de points</h3>
+<p>Chaque observation est un point (xᵢ, yᵢ) de ℝ². La forme du nuage donne une idée du type de liaison. Un couple qui apparaît plusieurs fois n'apparaît <b>qu'une fois</b> dans le nuage.</p>
+<h3>2. Coefficient de corrélation linéaire (Pearson)</h3>
+<div class="formula">r = Cov(X, Y) / (σₓ σᵧ) &nbsp;&nbsp; avec Cov(X, Y) = (1/n) Σ (xᵢ − x̄)(yᵢ − ȳ)</div>
+<ul><li>Il mesure <b>exclusivement le caractère linéaire</b> du nuage.</li><li><b>−1 ≤ r ≤ 1</b>.</li><li><b>|r| = 1</b> ⟺ relation affine exacte : a xᵢ + b yᵢ + c = 0 pour tout i.</li></ul>
+<div class="def"><b>Interprétation géométrique</b> : la covariance est le <b>produit scalaire</b> des vecteurs centrés x − x̄ et y − ȳ de ℝⁿ (avec le poids 1/n) ; leurs normes sont σₓ et σᵧ. Donc <b>r est le cosinus de l'angle</b> entre les deux vecteurs centrés.<br>r = ±1 ⟹ angle nul ou π &nbsp;·&nbsp; r = 0 ⟹ angle π/2 (vecteurs orthogonaux).</div>
+<h3>3. p variables : la matrice des données</h3>
+<p>X est une matrice <b>n × p</b> : chaque <b>colonne</b> est une <b>variable</b>, chaque <b>ligne</b> est un <b>individu</b>.</p>
+<div class="formula">Opérateur de recentrage : A = Iₙ − (1/n)·𝟙𝟙ᵀ &nbsp;&nbsp; Y = A·X (chaque colonne de Y est de moyenne nulle)</div>
+<p>𝟙 est le vecteur colonne de ℝⁿ rempli de 1, donc 𝟙𝟙ᵀ est une matrice n × n de 1. Le vecteur des moyennes est g = (1/n) 𝟙ᵀX, et Y = X − 𝟙g.</p>
+<div class="ex">Pour n = 3 : A = I₃ − (1/3)·(matrice de 1) : <b>2/3</b> sur la diagonale, <b>−1/3</b> ailleurs.</div>
+<div class="formula">Centrées-réduites : Z = Y·D₁/ₛ &nbsp;&nbsp;(D₁/ₛ = diagonale des <b>inverses</b> des écarts-types)</div>
+<h3>4. Matrices de variance-covariance et de corrélation</h3>
+<div class="formula">V = (1/n) Yᵀ·Y &nbsp;&nbsp;&nbsp; R = D₁/ₛ · V · D₁/ₛ = (1/n) ZᵀZ</div>
+<ul><li><b>V</b> (p × p) : la <b>diagonale</b> donne les <b>variances</b> ; en (i, j), la covariance des variables i et j. V est <b>symétrique et définie positive</b>.</li>
+<li><b>R</b> (p × p) : en (i, j), le coefficient rᵢⱼ ; <b>des 1 sur la diagonale</b>.</li>
+<li>Si toutes les variables sont centrées-réduites, <b>V = R</b>.</li></ul>
+<h3>5. Corrélation multiple</h3>
+<div class="def">Le coefficient de corrélation multiple <b>R</b> entre Y et X¹, …, Xᵖ est la <b>valeur maximale</b> du coefficient de corrélation linéaire entre Y et toutes les combinaisons linéaires Σ aⱼXʲ.</div>
+<ul><li><b>R ≤ 1</b> ; si R = 1, alors Y = a₀ + Σ aⱼ Xʲ exactement.</li><li>R mesure l'<b>opportunité de chercher un modèle de régression linéaire</b> entre Y et les Xⁱ.</li></ul>
+<p>En R : <code>pairs(~ disp + wt + mpg + hp, data = mtcars)</code> (package <b>car</b>) trace tous les nuages de points.</p>
+<div class="note-block">Coquilles du diaporama : D₁/ₛ contient les <b>inverses</b> des écarts-types (une diapo dit « les écarts-types ») ; la formule correcte est R = D₁/ₛ·<b>V</b>·D₁/ₛ (une diapo écrit Y à la place de V).</div>
+` },
+{ id:'p11', title:'Autres liaisons : rangs, η², χ²', sub:'Spearman, rapport de corrélation, tableau de contingence, Φ²', html:`
+<p class="lead">Pearson ne marche que pour deux variables <b>numériques</b>. Selon le type des variables, on utilise un autre outil.</p>
+<div class="tablewrap"><table class="laws"><tr><th>Variables</th><th>Outil</th></tr>
+<tr><td>2 numériques</td><td>r de Pearson</td></tr>
+<tr><td>2 ordinales (classements)</td><td>r<sub>s</sub> de <b>Spearman</b></td></tr>
+<tr><td>1 qualitative + 1 quantitative</td><td><b>rapport de corrélation η²</b></td></tr>
+<tr><td>2 qualitatives</td><td><b>χ²</b> et <b>Φ²</b> (tableau de contingence)</td></tr></table></div>
+<h3>1. Deux variables ordinales : Spearman</h3>
+<p>Variables ordinales = qualitatives dont l'ordre a un sens, ou classements (l'ordre importe plus que la valeur). On remplace chaque valeur par son <b>rang</b> (1 à n).</p>
+<div class="formula">r<sub>s</sub> = cov(r, s) / (σ<sub>r</sub> σ<sub>s</sub>) &nbsp;&nbsp;(r, s = les rangs)</div>
+<ul><li>r<sub>s</sub> = 1 : classements <b>identiques</b> ; r<sub>s</sub> = −1 : classements <b>inversés</b> ; r<sub>s</sub> = 0 : classements <b>indépendants</b>.</li></ul>
+<h3>2. Qualitative X / quantitative Y : rapport de corrélation</h3>
+<div class="formula">η²<sub>Y|X</sub> = Σ nᵢ (ȳᵢ − ȳ)² / (n σ²<sub>Y</sub>)</div>
+<p>ȳᵢ = moyenne conditionnelle de Y pour la modalité xᵢ. On décompose la variance :</p>
+<div class="formula">σ²<sub>Y</sub> = (1/n) Σ nᵢ (ȳᵢ − ȳ)² &nbsp;+&nbsp; (1/n) Σ nᵢ σᵢ² &nbsp;=&nbsp; variance <b>inter</b>-modalités + variance <b>intra</b>-modalités (résiduelle)</div>
+<ul><li><b>η² = 1</b> : variance intra nulle → dans chaque modalité, toutes les valeurs de Y sont <b>identiques</b>.</li><li><b>η² = 0</b> : toutes les <b>moyennes conditionnelles sont égales</b>.</li></ul>
+<h3>3. Deux variables qualitatives</h3>
+<p><b>Tableau de contingence</b> : r lignes, s colonnes, nᵢⱼ = effectif avec X = xᵢ et Y = yⱼ. Effectifs <b>marginaux</b> nᵢ• (somme d'une ligne) et n•ⱼ (somme d'une colonne).</p>
+<div class="formula">χ² = Σᵢ Σⱼ (nᵢⱼ − nᵢ•n•ⱼ/n)² / (nᵢ•n•ⱼ/n) &nbsp;&nbsp;&nbsp; Φ² = χ²/n</div>
+<ul><li>Si X et Y sont <b>indépendantes</b>, χ² = 0 : χ² mesure l'<b>écart à l'indépendance</b>.</li><li><b>Φ² ≤ min(s − 1 ; r − 1)</b>, avec égalité en cas de <b>dépendance fonctionnelle</b> (un seul effectif non nul par ligne ou par colonne).</li></ul>
+` },
+{ id:'p12', title:'ACP : la théorie', sub:'Réduction de dimension, espaces, inertie, axes, composantes', html:`
+<p class="lead">Quand il y a trop de variables (p grand), l'<b>ACP</b> (analyse en composantes principales) cherche quelques <b>axes</b> (combinaisons de variables) qui résument au mieux les données.</p>
+<div class="def">Géométriquement : trouver un <b>sous-espace de faible dimension</b> sur lequel les projections des individus sont à <b>distance maximale</b>, c'est-à-dire où l'<b>inertie du nuage projeté est maximale</b>.</div>
+<h3>1. Notations</h3>
+<ul><li>X : matrice n × p ; colonnes x¹…xᵖ = variables (dans ℝⁿ) ; lignes e₁…eₙ = individus (dans ℝᵖ).</li><li>g = vecteur des moyennes = <b>centre de gravité</b> du nuage.</li><li>D = (1/n) Iₙ : matrice des <b>poids</b> (cas uniforme).</li><li>V = YᵀDY ; R = ZᵀDZ.</li></ul>
+<h3>2. Deux espaces</h3>
+<div class="tablewrap"><table class="laws"><tr><th>Espace des individus ℝᵖ</th><th>Espace des variables ℝⁿ</th></tr>
+<tr><td>Chaque individu eᵢ est un point ; le nuage a pour centre g.<br>Distance pondérée par D₁/ₛ² (on divise par les variances).</td><td>Chaque variable xʲ est un vecteur ; produit scalaire ⟨xʲ, xᵏ⟩ = (1/n) Σ xᵢʲ xᵢᵏ.<br>Variables centrées : ⟨xʲ, xᵏ⟩ = covariance ; ‖xʲ‖ = écart-type ; <b>cos(angle) = corrélation</b>.</td></tr></table></div>
+<p>À chaque variable correspond un vecteur de l'espace des variables <b>et</b> un axe de l'espace des individus (et inversement pour chaque individu).</p>
+<div class="formula">Inertie totale : I<sub>g</sub> = (1/n) Σ ‖eᵢ − g‖² = trace(V·D₁/ₛ²)</div>
+<h3>3. Composante, axe, facteur</h3>
+<p>On projette les individus sur un axe dirigé par un vecteur unitaire a : la coordonnée de eᵢ est cᵢ = ⟨a, eᵢ⟩. Le vecteur c = (c₁…cₙ) est une nouvelle variable : la <b>composante</b> selon a. Avec u = D₁/ₛ² a :</p>
+<div class="formula">c = X·u = Σ uⱼ xʲ &nbsp;&nbsp;&nbsp; Var(c) = uᵀ V u</div>
+<p>Trois notions : un <b>axe</b> (espace des individus), un vecteur <b>composante</b> (espace des variables), une forme linéaire u appelée <b>facteur</b>.</p>
+<h3>4. Axes et composantes principales</h3>
+<ul><li>L'axe qui maximise l'inertie projetée est dirigé par un <b>vecteur propre</b> de V·D₁/ₛ² : ce sont les <b>axes principaux d'inertie</b> (de norme 1).</li>
+<li>Les <b>facteurs principaux</b> sont les vecteurs propres de D₁/ₛ²·V.</li>
+<li>Les <b>composantes principales</b> cⱼ = X uⱼ ; la <b>variance de cⱼ est la valeur propre λⱼ</b> ; les cⱼ sont <b>orthogonales</b> entre elles (non corrélées).</li></ul>
+<div class="def"><b>Fonctionnement de l'ACP</b> : 1. calculer les valeurs propres et vecteurs propres de D₁/ₛ²V ; 2. garder les <b>k plus grandes</b> valeurs propres ; 3. en déduire k facteurs principaux u₁…uₖ ; 4. calculer les composantes principales cᵢ = X uᵢ.</div>
+<div class="note-block">Coquille du diaporama : « a doit être une <i>valeur</i> propre de VD₁/ₛ² » : il faut lire <b>vecteur propre</b> (et a ∈ ℝᵖ, l'espace des individus).</div>
+` },
+{ id:'p13', title:'ACP : lire les résultats (+ R)', sub:'% d\'inertie, plan principal, cercle des corrélations, variables supplémentaires', html:`
+<h3>1. Combien d'axes garder ? Le pourcentage d'inertie</h3>
+<div class="formula">% d'inertie des k premiers axes = (λ₁ + λ₂ + … + λₖ) / I<sub>g</sub></div>
+<div class="ex">(λ₁ + λ₂)/I<sub>g</sub> = 0,9 : le nuage en p dimensions est <b>presque aplati sur un plan</b>, la projection sur les 2 premiers axes est <b>fidèle</b>.</div>
+<p><b>Critère de Kaiser</b> (vu au TD4) : avec des données centrées-réduites, on garde les axes de <b>valeur propre > 1</b> (plus d'information qu'une variable seule).</p>
+<h3>2. Le premier plan principal (individus)</h3>
+<p>Le plan défini par les <b>2 premiers axes principaux</b>. Projeter les individus dessus permet de <b>distinguer des tendances</b> et d'<b>opposer des groupes</b> d'individus. Attention aux individus mal représentés (<b>cos² faible</b>).</p>
+<h3>3. Le cercle des corrélations (variables)</h3>
+<p>Chaque variable xʲ est placée au point <b>(r(xʲ, c₁) ; r(xʲ, c₂))</b> : ses corrélations avec les deux premières composantes. Toutes sont dans le cercle de rayon 1.</p>
+<ul><li>Variable <b>proche du cercle</b> : bien représentée sur le plan.</li><li>Deux variables proches (angle aigu) : <b>corrélées positivement</b> ; opposées : corrélées négativement ; à angle droit : <b>non corrélées</b>.</li><li>Toutes les variables du même côté d'un axe : <b>effet taille</b> (l'axe mesure un niveau général).</li></ul>
+<h3>4. Variables passives (supplémentaires)</h3>
+<p>Des variables mises de côté, <b>ignorées pour construire les axes</b>, puis projetées pour voir si les tendances du plan sont liées à elles.</p>
+<h3>5. En R avec FactoMineR</h3>
+<div class="formula">res.pca &lt;- PCA(decath, quanti.sup = 11:12, quali.sup = 13)</div>
+<ul><li><code>quanti.sup</code> : variables <b>quantitatives</b> supplémentaires ; <code>quali.sup</code> : variables <b>qualitatives</b> supplémentaires.</li><li><code>res.pca$eig</code> : valeurs propres, % de variance, % cumulé. <code>barplot(res.pca$eig[, 2])</code> : diagramme des % d'inertie.</li><li><code>plot(res.pca, choix = "ind")</code> : individus ; <code>choix = "var"</code> : cercle des corrélations ; <code>axes = c(1, 3)</code> : plan 1-3.</li><li><code>summary(res.pca)</code> : coordonnées, <b>contributions (ctr)</b> et <b>cos²</b>.</li></ul>
+<p>Exemple du cours : décathlon (41 observations, 10 épreuves + classement + points + meeting JO/Décastar), d'après Husson et al.</p>
+` },
+{ id:'p14', title:'TP R : TD4 notes d\'étudiants', sub:'cor, corrplot, PCA, interprétation des axes', html:`
+<p class="lead">Données : jury d'un diplôme d'informatique, <b>74 étudiants</b>, <b>19 variables</b> : la moyenne, 3 UE, 15 matières.</p>
+<h3>1. Lecture et description</h3>
+<div class="formula">notes &lt;- read.table("Bilan_Notes.csv", sep = ";", dec = ",", header = TRUE, check.names = FALSE)<br>dim(notes) &nbsp;→ 74 19</div>
+<ul><li><code>hist(notes$Moyenne, breaks = 15)</code> ; <code>summary(...)</code> : min 4,44 ; Q1 10,78 ; <b>médiane 11,58</b> ; moyenne 11,42 ; Q3 12,20 ; max 14,70 ; <code>sd</code> ≈ 1,47.</li>
+<li><code>sum(notes$Moyenne &lt; 10)</code> = <b>10</b> étudiants sous la moyenne. Distribution étirée vers la gauche à cause de l'<b>individu 1</b> (4,44).</li>
+<li><code>plot(UE1, UE2)</code> + <code>abline(lm(UE2 ~ UE1), col = "red")</code> : droite de régression. <code>cor(UE1, UE2)</code> ≈ <b>0,40</b> (faible à modérée) ; <code>cor(UE1, Moyenne)</code> ≈ <b>0,84</b> (forte, logique : la moyenne est calculée à partir des UE).</li></ul>
+<h3>2. Tous les couples</h3>
+<p>19 variables → <b>171 couples</b> (19×18/2). <code>pairs(notes)</code> trace tous les nuages ; <code>scatterplotMatrix(notes)</code> (package <b>car</b>) ajoute la distribution de chaque variable sur la diagonale. Algo et Web : les moins bien notées ; Gestion et Modélisation : les mieux notées ; Droit : la plus dispersée (6 étudiants à 0).</p>
+<h3>3. Matrices cov et cor</h3>
+<ul><li><code>cov(notes)</code>, <code>cor(notes)</code> : matrices <b>19 × 19</b>, symétriques ; diagonale de cov = <b>variances</b>, diagonale de cor = <b>1</b>.</li>
+<li>La covariance dépend de la dispersion (difficile à comparer) ; la <b>corrélation = covariance / (produit des écarts-types)</b>, entre −1 et 1, comparable.</li>
+<li>Couples les plus corrélés : <b>Méthodologie–UE3 (0,93)</b>, UE1–Moyenne (0,84), UE3–Moyenne (0,83), Gestion–UE2 (0,80) : une matière avec son UE, ou une UE avec la moyenne.</li>
+<li>Entre matières seules : corrélations modérées (r ≤ 0,56), surtout entre matières techniques de l'UE1.</li>
+<li><b>26 couples négatifs</b>, tous très faibles (entre −0,22 et 0) ; le plus marqué : <b>Droit–Web (−0,22)</b> → matières presque <b>indépendantes</b>, pas opposées.</li>
+<li><code>which(lower.tri(notes.cor), arr.ind = TRUE)</code> : indices du triangle inférieur pour lister les couples sans doublon.</li></ul>
+<h3>4. Visualiser les corrélations</h3>
+<p><code>corrplot(notes.cor, method = "number", type = "lower")</code> : code couleur, fait apparaître des <b>blocs</b> correspondant aux UE. <code>ggpairs(notes)</code> (package <b>GGally</b>) : nuages + densités + coefficients.</p>
+<h3>5. L'ACP</h3>
+<div class="formula">notes.pca &lt;- PCA(notes, quanti.sup = c(1, 2, 9, 16))</div>
+<p>La moyenne et les 3 UE (colonnes 1, 2, 9, 16) sont <b>calculées à partir des matières</b> → déclarées en <b>variables supplémentaires</b> : elles ne construisent pas les axes, elles aident à les interpréter.</p>
+<div class="tablewrap"><table class="laws"><tr><th>Axe</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+<tr><th>Valeur propre</th><td>4,00</td><td>2,45</td><td>1,85</td><td>1,25</td><td>0,87</td></tr>
+<tr><th>% inertie</th><td>26,6</td><td>16,3</td><td>12,3</td><td>8,3</td><td>5,8</td></tr>
+<tr><th>% cumulé</th><td>26,6</td><td>42,9</td><td>55,3</td><td>63,6</td><td>69,4</td></tr></table></div>
+<ul><li>Les % décroissent lentement, aucun axe ne domine : matières globalement peu corrélées.</li>
+<li>Plan 1-2 = <b>43 %</b> de l'information : représentation correcte mais partielle. <b>Kaiser</b> (λ > 1) → garder <b>4 axes</b>. cos² moyen des individus sur le plan 1-2 ≈ 0,35 : prudence.</li>
+<li><b>Axe 1 = effet taille</b> (réussite globale) : toutes les variables du même côté ; porté par Méthodologie (0,78), Système, Réseaux, POO (0,75), Proba (0,62), Projet (0,61) ; <b>Moyenne corrélée à 0,94</b>. Faibles à gauche (individus 1, 31, 38), meilleurs à droite (46, 64, 74).</li>
+<li><b>Axe 2</b> : matières <b>non techniques</b> : Expression (0,79), Gestion (0,69), Anglais (0,65), PPP (0,59), Modélisation (0,56) ; seule UE2 y est liée (0,68). Contributions : Expression 26 %, Gestion 20 %, Anglais 17 %, PPP 14 %.</li>
+<li><b>Axe 3</b> : oppose Algo (0,76) et Web (0,75) à Droit (−0,58) : profil « développement ».</li>
+<li>Conclusion : compétences <b>techniques</b> et <b>transversales</b> largement <b>indépendantes</b> (axes orthogonaux).</li></ul>
+` },
+{ id:'p15', title:'Régression linéaire', sub:'Moindres carrés, modèle simple, IC et tests, régression multiple, gradient', html:`
+<h3>1. Ajustement linéaire et moindres carrés</h3>
+<p>On cherche une fonction affine <b>Y = b₀ + b₁X</b>. Il n'y a en général pas d'ajustement exact : on cherche la <b>meilleure approximation</b>.</p>
+<div class="formula">d(b₀, b₁) = Σ (yₖ − b₀ − b₁xₖ)² &nbsp;→ minimum en (β₀, β₁)</div>
+<div class="formula">β₁ = Cov(X, Y) / σ²(X) &nbsp;&nbsp;&nbsp; β₀ = μ(Y) − β₁ μ(X)</div>
+<ul><li>β₁ = <b>pente</b> ; β₀ = <b>ordonnée à l'origine</b> (<i>intercept</i> dans R).</li><li>La droite minimise le carré de la <b>distance verticale</b> entre les points et la droite.</li><li>Elle <b>passe par le centre de gravité</b> (x̄, ȳ) du nuage.</li></ul>
+<div class="def"><b>Vocabulaire ML</b> (apprentissage <b>supervisé</b>) : X = <b>features</b> (variables explicatives) ; Y = <b>variable cible</b> ; b₀, b₁ = <b>paramètres</b> à apprendre ; d = <b>fonction de perte (loss)</b> à minimiser ; (xᵢ, yᵢ) = <b>données d'entraînement</b>.</div>
+<h3>2. Modèle de régression linéaire simple</h3>
+<div class="formula">Yᵢ = β₀ + β₁Xᵢ + εᵢ &nbsp;&nbsp; εᵢ indépendantes, de loi N(0, σ²)</div>
+<ul><li>β̂₀, β̂₁ sont des estimateurs <b>sans biais</b> : E(B₀) = β₀, E(B₁) = β₁.</li><li>Variance résiduelle : <b>s²<sub>R</sub> = (1/(n−2)) Σ (yᵢ − β̂₀ − β̂₁xᵢ)²</b> (sans biais ; on divise par <b>n − 2</b>).</li>
+<li>S²<sub>B₁</sub> = S²<sub>R</sub> / (n V(X)) ; S²<sub>B₀</sub> = S²<sub>R</sub> (1/n + x̄²/(n V(X))).</li><li>T<sub>B₁</sub> = (B₁ − β₁)/S<sub>B₁</sub> et T<sub>B₀</sub> suivent une loi de <b>Student à n − 2 degrés de liberté</b>.</li></ul>
+<div class="formula">IC au risque α : [β̂₁ − t·S<sub>B₁</sub> ; β̂₁ + t·S<sub>B₁</sub>] &nbsp; avec P(|T| ≥ t) = α, T ~ St(n − 2)</div>
+<div class="def"><b>Test sur la pente</b> : H₀ : β₁ = 0 contre H₁ : β₁ ≠ 0. Sous H₀, T = B₁/S<sub>B₁</sub> ~ St(n−2). Zone de rejet W = ]−∞ ; −t[ ∪ ]t ; +∞[. Si β̂₁/s<sub>B₁</sub> ∈ W, le test est <b>significatif</b> : on rejette H₀ (la pente n'est pas nulle, X a un effet). Sinon on garde H₀ avec un risque de 2ᵉ espèce. Même test pour β₀.</div>
+<h3>3. Régression linéaire multiple</h3>
+<div class="formula">Yᵢ = θ₀ + θ₁Xᵢ,₁ + … + θₚXᵢ,ₚ + εᵢ &nbsp;&nbsp;⟺&nbsp;&nbsp; Y = XΘ + ε (X avec une colonne de 1)</div>
+<div class="formula">L(Θ) = ½ Σ (yᵢ − XᵢΘ)² = ½ (Y − XΘ)ᵀ(Y − XΘ) &nbsp;→&nbsp; <b>Θ̂ = (XᵀX)⁻¹ XᵀY</b></div>
+<ul><li>Θ̂ est <b>sans biais</b> ; Var(Θ̂) = σ²(XᵀX)⁻¹ ; IC et tests sur chaque θⱼ comme en simple.</li><li>X : n × p (données d'entraînement) ; Y : n × 1 (étiquettes) ; Θ : (p+1) × 1.</li></ul>
+<h3>4. Descente de gradient</h3>
+<div class="formula">∇L(Θ) = −Xᵀ(Y − XΘ) &nbsp;&nbsp;&nbsp; Θ⁽ᵏ⁺¹⁾ = Θ⁽ᵏ⁾ − α ∇L(Θ⁽ᵏ⁾)</div>
+<p>α = <b>taux d'apprentissage</b> (learning rate). Θ⁽⁰⁾ initial <b>aléatoire</b> ; on s'arrête quand ‖Θ⁽ᵏ⁺¹⁾ − Θ⁽ᵏ⁾‖ &lt; ε. On descend la pente de la fonction de coût.</p>
+<div class="note-block">Coquilles du diaporama : le quantile vérifie P(|T| ≥ t) = α (ou P(|T| &lt; t) = 1 − α) ; la zone de rejet est ]−∞ ; <b>−t</b>[ ∪ ]t ; +∞[.</div>
+` },
+{ id:'p16', title:'Vraisemblance, logistique et principes du ML', sub:'Log-vraisemblance, sigmoïde, log-loss, coûts, régularisation, clustering', html:`
+<h3>1. Maximum de vraisemblance</h3>
+<p>Si Y = XΘ + ε avec ε ~ N(0, σ²I), alors Yᵢ | Xᵢ ~ N(XᵢΘ, σ²). La vraisemblance est L(Θ) = Π P(Yᵢ | Xᵢ ; Θ). On maximise plutôt la <b>log-vraisemblance</b> ℓ(Θ) = ln L(Θ) :</p>
+<div class="formula">ℓ(Θ) = −(n/2) ln(2π) − n ln σ − (1/(2σ²)) Σ (yᵢ − XᵢΘ)²</div>
+<div class="key">Maximiser la vraisemblance revient à <b>minimiser la somme des carrés des erreurs</b> : on retrouve exactement les <b>moindres carrés</b>.</div>
+<h3>2. Régression logistique (classification binaire)</h3>
+<div class="formula">P(Y = 1 | X) = S(θ₀ + θ₁x₁ + … + θₚxₚ) &nbsp;&nbsp; S(t) = 1 / (1 + e⁻ᵗ) (sigmoïde)</div>
+<ul><li>Méthode de <b>classification supervisée</b> : prédit la <b>probabilité</b> d'appartenir à une classe ; Y vaut 0 ou 1.</li><li>La sigmoïde transforme la combinaison linéaire en une probabilité <b>entre 0 et 1</b>.</li><li>Y | X suit une loi de <b>Bernoulli</b> de paramètre p = S(ΘᵀX) : P(Y = y | X) = S(ΘᵀX)ʸ (1 − S(ΘᵀX))¹⁻ʸ.</li><li>Paramètres par maximum de vraisemblance ; coût = <b>log-loss (entropie croisée)</b> : L(Θ) = −Σ [yᵢ ln S + (1 − yᵢ) ln(1 − S)] ; optimisé par <b>descente de gradient</b>.</li></ul>
+<h3>3. Principes généraux</h3>
+<div class="tablewrap"><table class="laws"><tr><th>Régression</th><th>Classification</th></tr><tr><td>prédit une variable <b>continue</b></td><td>prédit une <b>classe</b> (catégorie discrète)</td></tr></table></div>
+<p>3 choix : le <b>modèle</b> (forme de f), la <b>fonction de coût</b>, la <b>méthode d'estimation</b>. On cherche Θ̂ = arg min L(y, f<sub>Θ</sub>(x)) sur les <b>données d'entraînement</b>, puis on évalue sur des <b>données de test</b> distinctes (généralisation).</p>
+<ul><li><b>MSE</b> (la plus utilisée) : (1/2n) Σ (yᵢ − f(Xᵢ))² ; <b>MAE</b> : erreur absolue moyenne ; <b>RMSE</b> : racine de l'erreur quadratique moyenne.</li>
+<li><b>Régularisation</b> contre le <b>sur-apprentissage (overfitting)</b> : <b>Ridge (L2)</b> ajoute λ Σ θⱼ² ; <b>Lasso (L1)</b> ajoute λ Σ |θⱼ|.</li>
+<li><b>Métriques</b> : <b>R²</b> (part de variance expliquée), RMSE, MAE.</li>
+<li><b>Optimisation</b> : descente de gradient, moindres carrés (solution analytique), Adam, RMSprop (taux d'apprentissage adaptatif).</li>
+<li><b>Modèles</b> : linéaire simple/multiple, <b>polynomiale</b> (y = θ₀ + θ₁x + … + θ_d x^d : relations non linéaires, mais toujours estimée par moindres carrés), logistique, Ridge/Lasso, forêts aléatoires, SVR, réseaux de neurones.</li></ul>
+<h3>4. Apprentissage non supervisé</h3>
+<p>Pas de variable cible (données non étiquetées).</p>
+<ul><li><b>Clustering</b> : regrouper des observations similaires : <b>K-means</b>, clustering <b>hiérarchique</b>, <b>DBSCAN</b>.</li><li><b>Réduction de dimension</b> : <b>ACP (PCA)</b>, <b>t-SNE</b>, <b>autoencodeurs</b>.</li></ul>
+` }
+);
+})();
+
+// Explications simples — 3ᵉ QCM
+SIMPLE.p10 = `
+<p class="lead">Question de départ : <b>quand l'une monte, est-ce que l'autre monte aussi ?</b> (ex. : la taille et le poids).</p>
+<p>Le <b>coefficient r</b> répond avec un nombre entre <b>−1 et 1</b> :</p>
+<ul><li>r proche de <b>1</b> : elles montent ensemble (les points forment une droite qui monte).</li><li>r proche de <b>−1</b> : quand l'une monte, l'autre descend.</li><li>r proche de <b>0</b> : pas de lien <b>linéaire</b> (mais il peut y avoir un lien en courbe !).</li></ul>
+<p><b>L'image à retenir</b> : chaque variable est une flèche. r est le <b>cosinus de l'angle</b> entre les deux flèches. Même direction → cos = 1 ; à angle droit → cos = 0.</p>
+<p><b>Avec beaucoup de variables</b>, on range les données dans un tableau : <b>lignes = individus</b> (les étudiants), <b>colonnes = variables</b> (les notes).</p>
+<ul><li><b>Centrer</b> = enlever la moyenne à chaque colonne (la nouvelle moyenne vaut 0). La matrice A fait ça d'un coup.</li><li><b>Réduire</b> = diviser par l'écart-type (on enlève l'unité, tout devient comparable).</li><li><b>V</b> = le tableau de toutes les covariances (les variances sur la diagonale). <b>R</b> = le tableau de toutes les corrélations (des 1 sur la diagonale).</li></ul>
+<p><b>Corrélation multiple R</b> : la meilleure corrélation qu'on peut obtenir entre Y et un mélange des X. Si elle est forte, ça vaut le coup de faire une régression.</p>`;
+SIMPLE.p11 = `
+<p class="lead">Pas toutes les variables sont des nombres. Selon le type, on prend un outil différent.</p>
+<ul><li><b>Deux classements</b> (ex. : classement au 100 m et au saut) → <b>Spearman</b>. On remplace les valeurs par les rangs (1er, 2e…) et on calcule r sur les rangs. 1 = même classement, −1 = classement inversé.</li>
+<li><b>Une catégorie et un nombre</b> (ex. : filière et note) → <b>η²</b>. On compare les moyennes par catégorie. η² = 0 : toutes les catégories ont la même moyenne (pas de lien). η² = 1 : dans chaque catégorie, tout le monde a la même note (lien total).</li>
+<li><b>Deux catégories</b> (ex. : sexe et filière) → tableau croisé + <b>χ²</b>. χ² = 0 : aucun lien (indépendance). Plus χ² est grand, plus on s'éloigne de l'indépendance. Φ² = χ²/n.</li></ul>
+<div class="key">Variance totale = variance <b>entre</b> les groupes (inter) + variance <b>dans</b> les groupes (intra).</div>`;
+SIMPLE.p12 = `
+<p class="lead">Imagine une photo d'un objet en 3D : tu veux choisir <b>l'angle de vue qui montre le plus de choses</b>. L'ACP fait pareil avec des données à 15 dimensions : elle trouve les angles (les <b>axes</b>) qui montrent le plus de différences entre les individus.</p>
+<ul><li><b>Inertie</b> = à quel point les points sont étalés autour du centre. L'ACP garde le maximum d'étalement.</li><li><b>Axe principal</b> = une direction, donnée par un <b>vecteur propre</b>. Sa <b>valeur propre λ</b> = la quantité d'information qu'il garde.</li><li><b>Composante principale</b> = une nouvelle variable, mélange des anciennes (ex. : 0,7 × Maths + 0,7 × Info). Les composantes ne sont pas corrélées entre elles.</li></ul>
+<p>Deux façons de voir le tableau : <b>les individus sont des points</b> (espace des individus) ; <b>les variables sont des flèches</b> (espace des variables, où l'angle donne la corrélation).</p>
+<div class="key">Recette : calculer valeurs et vecteurs propres → garder les k plus grandes valeurs propres → calculer les k composantes.</div>`;
+SIMPLE.p13 = `
+<p class="lead">Une fois l'ACP faite, on lit 3 choses.</p>
+<p><b>1. Combien d'axes ?</b> On regarde le <b>% d'inertie</b>. Si les 2 premiers axes gardent 90 %, une carte en 2D suffit. On peut aussi garder les axes de valeur propre > 1 (<b>Kaiser</b>).</p>
+<p><b>2. La carte des individus</b> : des points proches = des individus qui se ressemblent. On repère des groupes.</p>
+<p><b>3. Le cercle des corrélations</b> : chaque variable est une flèche.</p>
+<ul><li>Flèche <b>longue</b> (près du cercle) = bien représentée.</li><li>Deux flèches <b>dans le même sens</b> = corrélées ; <b>opposées</b> = corrélées négativement ; <b>à angle droit</b> = pas de lien.</li><li>Toutes les flèches du même côté = <b>effet taille</b> : l'axe mesure le niveau général.</li></ul>
+<p><b>Variables supplémentaires</b> : on les ajoute après coup sans qu'elles influencent les axes, juste pour aider à interpréter (en R : <code>quanti.sup</code>, <code>quali.sup</code>).</p>`;
+SIMPLE.p14 = `
+<p class="lead">Le TD4 raconte une histoire simple sur <b>74 étudiants</b> et leurs notes.</p>
+<ol><li>La moyenne générale tourne autour de <b>11,5</b> ; 10 étudiants sont sous 10 ; un étudiant est très en dessous (4,44).</li><li>Les variables les plus liées sont <b>une matière et son UE</b>, ou <b>une UE et la moyenne</b> (normal : l'une est calculée avec l'autre).</li><li>Entre matières, les liens sont <b>modérés</b> ; les corrélations négatives sont <b>presque nulles</b>.</li><li>L'ACP trouve 2 grands axes : <b>axe 1 = le niveau général</b> (bons à droite, faibles à gauche), <b>axe 2 = les matières non techniques</b> (expression, gestion, anglais).</li><li>Conclusion : être bon en technique et être bon en matières transversales sont <b>deux choses indépendantes</b>.</li></ol>
+<div class="key">Fonctions à reconnaître : <code>read.table</code>, <code>summary</code>, <code>sd</code>, <code>hist</code>, <code>plot</code>, <code>abline(lm(...))</code>, <code>cor</code>, <code>cov</code>, <code>pairs</code>, <code>scatterplotMatrix</code>, <code>corrplot</code>, <code>ggpairs</code>, <code>PCA</code>.</div>`;
+SIMPLE.p15 = `
+<p class="lead">On veut <b>tracer la droite qui passe le mieux</b> au milieu des points, pour prédire Y à partir de X (ex. : prédire le prix d'un appart avec sa surface).</p>
+<ul><li>Pour chaque point, on mesure l'<b>écart vertical</b> avec la droite, on le met au carré, on additionne. La meilleure droite = celle où cette somme est <b>la plus petite</b> (moindres carrés).</li><li><b>Pente</b> β₁ = Cov(X, Y) / Var(X) ; <b>ordonnée à l'origine</b> β₀ = ȳ − β₁ x̄. La droite passe toujours par le point moyen (x̄, ȳ).</li></ul>
+<p><b>Est-ce que X sert vraiment ?</b> On teste « la pente vaut 0 » (H₀). Si le test est significatif, on rejette H₀ : X a un effet. Loi utilisée : Student à <b>n − 2</b> degrés de liberté (on a estimé 2 paramètres).</p>
+<p><b>Avec plusieurs X</b> : même idée, en matrices : Θ̂ = (XᵀX)⁻¹XᵀY.</p>
+<p><b>Descente de gradient</b> : comme descendre une montagne dans le brouillard : à chaque pas, on va dans le sens de la pente la plus forte vers le bas ; α = la taille du pas.</p>`;
+SIMPLE.p16 = `
+<p class="lead">Trois idées à retenir.</p>
+<p><b>1. Vraisemblance</b> : choisir les paramètres qui rendent les données observées <b>les plus probables</b>. Pour la régression avec erreurs normales, ça donne <b>exactement les moindres carrés</b>.</p>
+<p><b>2. Régression logistique</b> : pour répondre <b>oui/non</b> (spam ou pas spam). On calcule une combinaison des X, puis la <b>sigmoïde</b> la transforme en probabilité entre 0 et 1. Coût : la <b>log-loss</b>.</p>
+<p><b>3. Le machine learning en général</b> : on choisit un modèle, une fonction de coût, une méthode d'optimisation. On apprend sur les données d'<b>entraînement</b>, on vérifie sur les données de <b>test</b>.</p>
+<ul><li><b>Overfitting</b> = apprendre par cœur au lieu de comprendre. Remède : <b>régularisation</b> (Ridge L2 = carrés, Lasso L1 = valeurs absolues).</li><li><b>Supervisé</b> = on a la bonne réponse (régression, classification). <b>Non supervisé</b> = pas de réponse : clustering (K-means), réduction de dimension (ACP).</li></ul>`;
+
+// Questions — 3ᵉ QCM (données multivariées, ACP, régression, ML) + TP R (TD4)
+// p10 Corrélation, matrices
+Q('proba','p10',"Le coefficient de corrélation linéaire de Pearson mesure…",["…exclusivement le caractère linéaire de la liaison","…tout type de liaison, même non linéaire","…la causalité entre X et Y","…la dispersion de X"],"r peut être proche de 0 alors qu'il existe une forte liaison non linéaire (en courbe).");
+Q('proba','p10',"Quelle est la formule du coefficient de Pearson ?",["r = Cov(X, Y) / (σx σy)","r = Cov(X, Y) / (σx² σy²)","r = σx σy / Cov(X, Y)","r = Cov(X, Y) × σx σy"],"Covariance divisée par le produit des écarts-types.");
+Q('proba','p10',"Que signifie |r| = 1 ?",["Il existe une relation affine exacte entre X et Y","X et Y sont indépendantes","Les variables sont qualitatives","La covariance est nulle"],"a xᵢ + b yᵢ + c = 0 pour tout i : tous les points sont alignés.");
+Q('proba','p10',"Géométriquement, le coefficient de Pearson est…",["…le cosinus de l'angle entre les deux vecteurs centrés","…la longueur du vecteur x","…le sinus de l'angle entre x et y","…l'aire du parallélogramme formé par x et y"],"La covariance est le produit scalaire des vecteurs centrés, leurs normes sont les écarts-types.");
+Q('proba','p10',"Si r = 0, quel est l'angle entre les deux vecteurs centrés ?",["π/2 (ils sont orthogonaux)","0","π","π/4"],"cos(π/2) = 0.");
+Q('proba','p10',"Dans la matrice des données X (n × p), que représente une ligne ?",["Un individu","Une variable","Une moyenne","Une covariance"],"Colonnes = variables, lignes = individus.");
+Q('proba','p10',"Que fait l'opérateur A = Iₙ − (1/n)𝟙𝟙ᵀ appliqué à X ?",["Il centre chaque colonne (moyenne nulle)","Il réduit chaque colonne (écart-type 1)","Il calcule la matrice de corrélation","Il transpose X"],"Y = A·X : on soustrait à chaque colonne sa moyenne.");
+Q('proba','p10',"Pour n = 3, quels sont les coefficients de l'opérateur de recentrage A ?",["2/3 sur la diagonale, −1/3 ailleurs","1 sur la diagonale, 0 ailleurs","1/3 partout","−2/3 sur la diagonale, 1/3 ailleurs"],"A = I₃ − (1/3)·(matrice de 1).");
+Q('proba','p10',"Comment obtient-on le tableau centré-réduit Z à partir du tableau centré Y ?",["Z = Y·D₁/ₛ, avec D₁/ₛ la diagonale des inverses des écarts-types","Z = Y·V","Z = A·Y","Z = Yᵀ·Y"],"On divise chaque colonne par son écart-type.");
+Q('proba','p10',"Quelle est la formule de la matrice des variances-covariances ?",["V = (1/n) Yᵀ·Y","V = (1/n) Y·Yᵀ","V = Xᵀ·X","V = A·X"],"Y = tableau centré, V est p × p.");
+Q('proba','p10',"Que trouve-t-on sur la diagonale de la matrice des variances-covariances V ?",["Les variances de chaque variable","Des 1","Les moyennes","Des 0"],"Hors diagonale : les covariances.");
+Q('proba','p10',"Que trouve-t-on sur la diagonale de la matrice de corrélation R ?",["Des 1","Les variances","Les écarts-types","Des 0"],"Chaque variable est parfaitement corrélée avec elle-même.");
+Q('proba','p10',"Dans quel cas les matrices V et R sont-elles identiques ?",["Quand toutes les variables sont centrées-réduites","Quand toutes les variables sont centrées","Jamais","Quand n = p"],"Sinon R = D₁/ₛ · V · D₁/ₛ.");
+Q('proba','p10',"Quelle relation lie R et V ?",["R = D₁/ₛ · V · D₁/ₛ","R = V²","R = V⁻¹","R = A · V"],"D₁/ₛ = diagonale des inverses des écarts-types.");
+Q('proba','p10',"Le coefficient de corrélation multiple R entre Y et X¹…Xᵖ est…",["…la valeur maximale de r entre Y et une combinaison linéaire des Xʲ","…la moyenne des r(Y, Xʲ)","…la somme des r(Y, Xʲ)","…le produit des r(Y, Xʲ)"],"R = sup r(Y ; Σ aⱼXʲ).");
+Q('proba','p10',"Que mesure le coefficient de corrélation multiple ?",["L'opportunité de rechercher un modèle de régression linéaire entre Y et les Xⁱ","La dispersion de Y","L'indépendance de deux variables qualitatives","Le nombre d'axes à garder en ACP"],"Si R = 1, Y est exactement une combinaison affine des X.");
+M('proba','p10',"Quelles propriétés de la matrice des variances-covariances V sont vraies ?",["Elle est symétrique","Elle est définie positive","Elle est de taille p × p","Elle est de taille n × n","Sa diagonale contient des 1"],[0,1,2],"V est p × p ; la diagonale contient les variances (des 1 pour R).");
+M('proba','p10',"Quelles affirmations sur r (Pearson) sont vraies ?",["−1 ≤ r ≤ 1","r = 0 signifie qu'il n'y a aucune liaison d'aucune sorte","r = −1 signifie que les points sont alignés sur une droite décroissante","r ne dépend pas de l'unité de mesure"],[0,2,3],"r = 0 : pas de liaison LINÉAIRE, mais il peut y avoir une liaison non linéaire. r est sans unité (covariance divisée par les écarts-types).");
+// p11 Spearman, η², χ²
+Q('proba','p11',"Quel coefficient utiliser pour comparer deux classements ?",["Le coefficient de Spearman","Le coefficient de Pearson sur les valeurs brutes","Le rapport de corrélation η²","Le Φ² de Pearson"],"Spearman = Pearson calculé sur les rangs.");
+Q('proba','p11',"Que signifie un coefficient de Spearman rs = −1 ?",["Les deux classements sont inversés","Les deux classements sont identiques","Les classements sont indépendants","Les données sont qualitatives non ordonnées"],"rs = 1 : identiques ; rs = 0 : indépendants.");
+Q('proba','p11',"Qu'est-ce qu'une variable ordinale ?",["Une variable qualitative dont l'ordre des modalités a un sens","Une variable numérique continue","Une variable qualitative sans ordre","Une variable toujours binaire"],"Ex. : un classement, une mention (passable < bien < très bien).");
+Q('proba','p11',"Quel outil mesure la liaison entre une variable qualitative X et une variable quantitative Y ?",["Le rapport de corrélation η²","Le coefficient de Spearman","Le χ²","La corrélation multiple"],"η² = variance inter-modalités / variance totale.");
+Q('proba','p11',"Dans le rapport de corrélation, la variance de Y se décompose en…",["…variance inter-modalités + variance intra-modalités","…variance de X + variance de Y","…covariance + corrélation","…moyenne + écart-type"],"Intra = variance résiduelle.");
+Q('proba','p11',"Que signifie η²(Y|X) = 0 ?",["Toutes les moyennes conditionnelles de Y sont égales","Dans chaque modalité, toutes les valeurs de Y sont identiques","X et Y sont parfaitement liées","Y est constante"],"Aucune différence de moyenne entre les modalités : pas de lien.");
+Q('proba','p11',"Que signifie η²(Y|X) = 1 ?",["La variance intra-modalités est nulle : dans chaque modalité, Y est constante","Toutes les moyennes conditionnelles sont égales","X et Y sont indépendantes","La variance de Y est nulle"],"Toute la variance est expliquée par X.");
+Q('proba','p11',"Pour deux variables qualitatives, on construit…",["…un tableau de contingence","…une matrice de corrélation","…une droite de régression","…un cercle des corrélations"],"nᵢⱼ = effectif des individus avec X = xᵢ et Y = yⱼ.");
+Q('proba','p11',"Dans un tableau de contingence, nᵢ• désigne…",["…l'effectif marginal de la ligne i (somme de la ligne)","…l'effectif de la case (i, i)","…la moyenne de la ligne i","…le nombre total d'individus"],"n•ⱼ = somme de la colonne j.");
+Q('proba','p11',"Que vaut le χ² si X et Y sont indépendantes ?",["0","1","n","min(r − 1 ; s − 1)"],"χ² mesure l'écart à l'indépendance.");
+Q('proba','p11',"Comment est défini le coefficient d'association de Pearson Φ² ?",["Φ² = χ² / n","Φ² = χ² × n","Φ² = √χ²","Φ² = χ² / (r × s)"],"Et Φ² ≤ min(s − 1 ; r − 1).");
+Q('proba','p11',"Quand Φ² atteint-il sa valeur maximale min(s − 1 ; r − 1) ?",["En cas de dépendance fonctionnelle : un seul effectif non nul par ligne ou par colonne","Quand X et Y sont indépendantes","Quand n est très grand","Jamais"],"Liaison totale entre les deux variables qualitatives.");
+M('proba','p11',"Associe correctement : lesquelles de ces associations « type de variables → outil » sont justes ?",["2 numériques → Pearson","2 classements → Spearman","1 qualitative + 1 quantitative → η²","2 qualitatives → Spearman"],[0,1,2],"2 qualitatives → χ² et Φ².");
+// p12 ACP théorie
+Q('proba','p12',"Quel est l'objectif de l'ACP ?",["Réduire la dimension en trouvant des axes qui résument au mieux les variables numériques","Prédire une variable qualitative","Tester l'indépendance de deux variables qualitatives","Calculer une droite de régression"],"On cherche un sous-espace de faible dimension où le nuage projeté a une inertie maximale.");
+Q('proba','p12',"En ACP, on choisit le sous-espace de projection de façon à ce que…",["…l'inertie du nuage projeté soit maximale","…l'inertie du nuage projeté soit minimale","…les individus projetés soient le plus proches possible","…les variables soient toutes corrélées"],"La moyenne des carrés des distances entre projetés doit être la plus grande possible.");
+Q('proba','p12',"Dans quel espace chaque individu est-il un point ?",["ℝᵖ, l'espace des individus","ℝⁿ, l'espace des variables","ℝ²","ℝⁿˣᵖ"],"p = nombre de variables.");
+Q('proba','p12',"Dans l'espace des variables, pour des variables centrées, le cosinus de l'angle entre deux variables est…",["…leur coefficient de corrélation linéaire","…leur covariance","…leur variance","…leur moyenne"],"⟨xʲ, xᵏ⟩ = covariance, ‖xʲ‖ = écart-type.");
+Q('proba','p12',"Qu'est-ce que l'inertie totale du nuage ?",["La moyenne des carrés des distances des points au centre de gravité","La somme des moyennes","Le nombre d'individus","Le produit des variances"],"I_g = (1/n) Σ ‖eᵢ − g‖².");
+Q('proba','p12',"Que représente g dans l'ACP ?",["Le centre de gravité du nuage (vecteur des moyennes)","La matrice des poids","Le premier axe principal","La première valeur propre"],"g = (1/n) 𝟙ᵀX.");
+Q('proba','p12',"Les axes principaux d'inertie sont…",["…les vecteurs propres de norme 1 de V·D₁/ₛ²","…les valeurs propres de V","…les colonnes de X","…les lignes de R"],"Le diaporama écrit « valeur propre » par erreur : c'est un vecteur propre.");
+Q('proba','p12',"Quelle est la variance d'une composante principale ?",["La valeur propre λ de l'axe principal associé","1","La trace de V","0"],"Et les composantes principales sont orthogonales entre elles.");
+Q('proba','p12',"Comment sont les composantes principales entre elles ?",["Orthogonales (non corrélées)","Parfaitement corrélées","Égales","Opposées"],"Proposition du cours.");
+Q('proba','p12',"Combien de composantes principales garde-t-on dans l'ACP ?",["Celles associées aux k plus grandes valeurs propres","Toutes, toujours","Celles associées aux plus petites valeurs propres","Une seule"],"Puis on calcule cᵢ = X uᵢ.");
+Q('proba','p12',"Comment calcule-t-on une composante principale à partir du facteur principal u ?",["c = X·u","c = u·X","c = V·u","c = Xᵀ·u"],"c = Σ uⱼ xʲ : une combinaison linéaire des variables.");
+Q('proba','p12',"Quelle est la variance d'une composante c = X·u ?",["uᵀ V u","uᵀ u","V u","λ²"],"Var(c) = uᵀVu.");
+L('proba','p12',"Citez les 4 étapes du fonctionnement de l'ACP.",["Calculer les valeurs propres et vecteurs propres de D₁/ₛ²V","Garder les k plus grandes valeurs propres","En déduire k facteurs principaux u₁…uₖ","Calculer les composantes principales cᵢ = X·uᵢ"],4,"Valeurs propres → les k plus grandes → facteurs → composantes.");
+M('proba','p12',"À une composante c sont associées trois notions. Lesquelles ?",["Un axe de l'espace des individus","Un vecteur de l'espace des variables (la composante)","Une forme linéaire u appelée facteur","Un tableau de contingence"],[0,1,2],"Axe, composante, facteur.");
+// p13 ACP lecture
+Q('proba','p13',"Que signifie (λ₁ + λ₂) / I_g = 0,9 ?",["Le nuage est presque aplati sur un plan : la projection sur les 2 premiers axes est fidèle","90 % des individus sont mal représentés","Il faut garder 9 axes","Les variables sont indépendantes"],"Exemple du cours.");
+Q('proba','p13',"Qu'appelle-t-on le premier plan principal ?",["Le plan défini par les deux premiers axes principaux","Le plan des deux premières variables","Le plan des deux premiers individus","Le cercle des corrélations"],"Il permet de distinguer des tendances et d'opposer des groupes d'individus.");
+Q('proba','p13',"Dans le cercle des corrélations, quelles sont les coordonnées d'une variable xʲ ?",["(r(xʲ, c₁) ; r(xʲ, c₂))","(moyenne ; écart-type)","(λ₁ ; λ₂)","(cos² ; contribution)"],"Ses corrélations avec les deux premières composantes.");
+Q('proba','p13',"Sur le cercle des corrélations, deux variables représentées par des flèches à angle droit sont…",["…non corrélées","…parfaitement corrélées","…corrélées négativement","…identiques"],"cos(90°) = 0.");
+Q('proba','p13',"Toutes les variables sont du même côté de l'axe 1. Comment interprète-t-on cet axe ?",["Un effet taille : il mesure un niveau général","Un axe d'opposition entre deux groupes de variables","Un axe sans information","Un axe d'erreur"],"Ex. TD4 : axe 1 = réussite globale.");
+Q('proba','p13',"Que sont les variables passives (supplémentaires) en ACP ?",["Des variables ignorées pour construire les axes, puis projetées pour aider à l'interprétation","Des variables supprimées définitivement","Les variables les plus corrélées","Les variables qualitatives obligatoirement"],"En R : quanti.sup et quali.sup.");
+Q('proba','p13',"Dans PCA(decath, quanti.sup = 11:12, quali.sup = 13), que désigne quali.sup = 13 ?",["La 13ᵉ colonne est une variable qualitative supplémentaire","On garde 13 axes","On supprime 13 individus","La 13ᵉ colonne est la variable cible"],"Ici le meeting (JO / Décastar).");
+Q('proba','p13',"Quelle commande trace le cercle des corrélations avec FactoMineR ?",["plot(res.pca, choix = \"var\")","plot(res.pca, choix = \"ind\")","barplot(res.pca$eig)","summary(res.pca)"],"choix = \"ind\" : graphe des individus.");
+Q('proba','p13',"Que contient res.pca$eig ?",["Les valeurs propres, le % de variance et le % cumulé de chaque axe","Les coordonnées des individus","Les corrélations entre variables","Les noms des variables"],"barplot(res.pca$eig[, 2]) trace les % d'inertie.");
+Q('proba','p13',"Selon le critère de Kaiser (ACP normée), quels axes garde-t-on ?",["Ceux dont la valeur propre est supérieure à 1","Ceux dont la valeur propre est inférieure à 1","Les 2 premiers, toujours","Ceux qui expliquent plus de 50 %"],"Un axe de λ > 1 résume plus qu'une seule variable.");
+M('proba','p13',"Sur un cercle des corrélations, quelles lectures sont correctes ?",["Une variable proche du cercle est bien représentée sur le plan","Deux flèches proches indiquent des variables corrélées positivement","Deux flèches opposées indiquent une corrélation négative","Une flèche courte est forcément la variable la plus importante"],[0,1,2],"Une flèche courte est mal représentée sur ce plan.");
+// p14 TP R TD4
+Q('proba','p14',"Dans le TD4, que renvoie dim(notes) ?",["74 19","19 74","74 15","15 3"],"74 étudiants, 19 variables (moyenne, 3 UE, 15 matières).");
+Q('proba','p14',"Pourquoi utiliser dec = \",\" dans read.table pour Bilan_Notes.csv ?",["Parce que les décimales du fichier sont écrites avec une virgule","Parce que les colonnes sont séparées par des virgules","Pour ignorer l'en-tête","Pour supprimer les valeurs manquantes"],"sep = \";\" : séparateur de colonnes.");
+Q('proba','p14',"Combien d'étudiants ont une moyenne inférieure à 10 dans le TD4 ?",["10","4","74","19"],"sum(notes$Moyenne < 10) = 10.");
+Q('proba','p14',"Quelle est la médiane des moyennes dans le TD4 ?",["11,58","11,42","10,78","12,20"],"Moyenne 11,42 ; Q1 10,78 ; Q3 12,20.");
+Q('proba','p14',"Pourquoi la distribution des moyennes est-elle étirée vers la gauche ?",["À cause d'une valeur extrême : l'individu 1, avec 4,44","Parce que beaucoup d'étudiants ont plus de 14","Parce que la médiane est supérieure à 14","À cause des 6 zéros en Droit"],"Un individu très en dessous des autres.");
+Q('proba','p14',"Que fait abline(lm(UE2 ~ UE1, data = notes), col = \"red\") ?",["Elle trace la droite de régression de UE2 en fonction de UE1","Elle trace l'histogramme de UE2","Elle calcule la corrélation","Elle trace le cercle des corrélations"],"lm = linear model.");
+Q('proba','p14',"Dans le TD4, cor(UE1, Moyenne) ≈ 0,84. Pourquoi est-ce logique ?",["Parce que la moyenne est calculée à partir des UE","Parce que UE1 est une variable qualitative","Parce que les deux variables sont indépendantes","Parce que la moyenne est constante"],"Corrélation forte attendue.");
+Q('proba','p14',"Combien y a-t-il de couples de variables possibles avec 19 variables ?",["171","361","19","342"],"19 × 18 / 2 = 171.");
+Q('proba','p14',"Quelle différence entre pairs() et scatterplotMatrix() ?",["scatterplotMatrix ajoute la distribution de chaque variable sur la diagonale","pairs calcule les corrélations","scatterplotMatrix ne trace que la diagonale","Aucune"],"scatterplotMatrix vient du package car.");
+Q('proba','p14',"Pourquoi préférer la corrélation à la covariance pour comparer les couples ?",["La covariance dépend de la dispersion des notes ; la corrélation est entre −1 et 1 et comparable","La covariance est toujours nulle","La corrélation dépend de l'unité","La covariance n'existe pas pour plus de 2 variables"],"Corrélation = covariance / produit des écarts-types.");
+Q('proba','p14',"Quel couple est le plus corrélé dans le TD4 ?",["Méthodologie et UE3 (r = 0,93)","UE1 et UE2 (r = 0,40)","Droit et Web (r = −0,22)","Algo et Web (r = 0,51)"],"Une matière avec son UE.");
+Q('proba','p14',"Comment interpréter les 26 corrélations négatives du TD4 (toutes entre −0,22 et 0) ?",["Les matières concernées sont presque indépendantes, pas réellement opposées","Les matières sont fortement opposées","Il y a une erreur de calcul","Les étudiants bons en Droit sont mauvais en Web, sans exception"],"La plus marquée : Droit et Web (−0,22).");
+Q('proba','p14',"Quelle fonction affiche la matrice de corrélation avec un code couleur ?",["corrplot","ggpairs","PCA","summary"],"Package corrplot ; ggpairs (GGally) réunit nuages, densités et coefficients.");
+Q('proba','p14',"Dans PCA(notes, quanti.sup = c(1, 2, 9, 16)), pourquoi la moyenne et les UE sont-elles supplémentaires ?",["Parce qu'elles sont calculées à partir des matières : elles ne doivent pas construire les axes","Parce qu'elles sont qualitatives","Pour les supprimer de l'analyse","Parce qu'elles ont trop de valeurs manquantes"],"Elles sont projetées pour aider à interpréter.");
+Q('proba','p14',"Quel % de l'information le plan 1-2 résume-t-il dans le TD4 ?",["Environ 43 %","Environ 90 %","Environ 26,6 %","Environ 69 %"],"26,6 % + 16,3 % = 42,9 %.");
+Q('proba','p14',"Combien d'axes garderait le critère de Kaiser dans le TD4 ?",["4","2","1","5"],"Valeurs propres 4,00 ; 2,45 ; 1,85 ; 1,25 > 1 ; la 5ᵉ (0,87) < 1.");
+Q('proba','p14',"Comment interpréter l'axe 1 de l'ACP du TD4 ?",["Un effet taille : le niveau général des étudiants (la moyenne lui est corrélée à 0,94)","Les matières non techniques","L'opposition Algo/Web contre Droit","Le nombre d'absences"],"Faibles à gauche, meilleurs à droite.");
+Q('proba','p14',"Quelles matières portent l'axe 2 du TD4 ?",["Expression, Gestion, Anglais, PPP, Modélisation (matières non techniques)","Système, Réseaux, POO","Algo et Web","Droit uniquement"],"Seule UE2 est vraiment liée à cet axe (0,68).");
+Q('proba','p14',"Que fait apparaître l'axe 3 du TD4 ?",["Un profil « développement » : Algo et Web opposés à Droit","Le niveau général","Les matières transversales","Rien d'interprétable"],"Algo 0,76 ; Web 0,75 ; Droit −0,58.");
+Q('proba','p14',"Quelle conclusion générale tire-t-on de l'ACP du TD4 ?",["Compétences techniques et transversales sont largement indépendantes","Les bons en informatique sont toujours bons en anglais","Toutes les matières sont fortement corrélées","La moyenne ne dépend que de l'UE2"],"Deux axes orthogonaux.");
+Q('proba','p14',"Le cos² moyen des individus sur le plan 1-2 n'est que d'environ 0,35. Qu'en déduire ?",["Il faut rester prudent : beaucoup d'individus sont mal représentés sur ce plan","Tous les individus sont parfaitement représentés","Il faut supprimer ces individus","Le plan explique 35 % des variables"],"cos² proche de 1 = bien représenté.");
+M('proba','p14',"Quels packages R sont chargés dans le TD4 ?",["car","corrplot","GGally","FactoMineR","ggplot3"],[0,1,2,3],"car (scatterplotMatrix), corrplot, GGally (ggpairs), FactoMineR (PCA).");
+M('proba','p14',"Quelles affirmations sur les matrices cov(notes) et cor(notes) du TD4 sont vraies ?",["Elles sont de taille 19 × 19","Elles sont symétriques","La diagonale de cor ne contient que des 1","La diagonale de cov contient les moyennes"],[0,1,2],"La diagonale de cov contient les variances.");
+// p15 Régression linéaire
+Q('proba','p15',"Quelle est la pente β₁ de la droite de régression de Y en X ?",["Cov(X, Y) / σ²(X)","Cov(X, Y) / σ²(Y)","σ(X) / σ(Y)","μ(Y) − μ(X)"],"Et β₀ = μ(Y) − β₁ μ(X).");
+Q('proba','p15',"Par quel point passe toujours la droite de régression linéaire ?",["Le centre de gravité du nuage (x̄, ȳ)","L'origine (0, 0)","Le point le plus haut","Le premier point"],"Car β₀ = ȳ − β₁ x̄.");
+Q('proba','p15',"La droite des moindres carrés minimise…",["…la somme des carrés des distances verticales entre les points et la droite","…la somme des distances horizontales","…la distance perpendiculaire à la droite","…le nombre de points hors de la droite"],"d(b₀, b₁) = Σ (yₖ − b₀ − b₁xₖ)².");
+Q('proba','p15',"Comment s'appelle β₀ dans les sorties de R ?",["intercept","slope","residual","estimate.sd"],"β₀ = ordonnée à l'origine.");
+Q('proba','p15',"Dans le vocabulaire du ML, que sont les variables X d'une régression ?",["Les features (variables explicatives)","La variable cible","La fonction de perte","Les paramètres"],"Y = variable cible ; b₀, b₁ = paramètres ; d = loss.");
+Q('proba','p15',"La méthode des moindres carrés est un exemple d'apprentissage…",["…supervisé","…non supervisé","…par renforcement","…par clustering"],"On connaît les valeurs cibles des données d'entraînement.");
+Q('proba','p15',"Dans le modèle Yᵢ = β₀ + β₁Xᵢ + εᵢ, quelle hypothèse fait-on sur les εᵢ ?",["Indépendantes, de loi normale centrée de même variance σ²","De loi uniforme","Toutes égales à 0","Corrélées avec Xᵢ"],"σ² = variance résiduelle.");
+Q('proba','p15',"Quel est l'estimateur sans biais de la variance résiduelle σ² ?",["s²R = (1/(n − 2)) Σ (yᵢ − β̂₀ − β̂₁xᵢ)²","(1/n) Σ (yᵢ − ȳ)²","(1/(n − 1)) Σ (yᵢ − ȳ)²","(1/(n − 2)) Σ (xᵢ − x̄)²"],"On divise par n − 2 car on a estimé 2 paramètres.");
+Q('proba','p15',"Quelle loi suit T = (B₁ − β₁)/S_B₁ ?",["Une loi de Student à n − 2 degrés de liberté","Une loi normale centrée réduite","Une loi du χ² à n − 1 degrés de liberté","Une loi de Student à n − 1 degrés de liberté"],"Idem pour B₀.");
+Q('proba','p15',"Pour le test bilatéral sur la pente, quelles sont les hypothèses ?",["H₀ : β₁ = 0 contre H₁ : β₁ ≠ 0","H₀ : β₁ ≠ 0 contre H₁ : β₁ = 0","H₀ : β₁ > 0 contre H₁ : β₁ < 0","H₀ : β₀ = β₁"],"Rejeter H₀ = X a un effet significatif sur Y.");
+Q('proba','p15',"Le test sur la pente est significatif. Que conclut-on ?",["On rejette H₀ : la pente n'est pas nulle, X a un effet sur Y","On garde H₀ : X n'a pas d'effet","Le modèle est parfait","Les résidus ne sont pas normaux"],"Sinon on garde H₀ en courant un risque de 2ᵉ espèce.");
+Q('proba','p15',"Quelle est la zone de rejet du test bilatéral sur la pente ?",["]−∞ ; −t[ ∪ ]t ; +∞[","]−∞ ; t[","]t ; +∞[","[−t ; t]"],"Le diaporama écrit « ]−∞, t[ » : il manque le signe moins.");
+Q('proba','p15',"En régression multiple, quel estimateur minimise la fonction de coût L(Θ) ?",["Θ̂ = (XᵀX)⁻¹ XᵀY","Θ̂ = XᵀY","Θ̂ = (XXᵀ)⁻¹ Y","Θ̂ = X⁻¹ Y"],"Solution analytique des moindres carrés.");
+Q('proba','p15',"Pourquoi ajoute-t-on une colonne de 1 à la matrice X en régression multiple ?",["Pour intégrer le paramètre θ₀ (ordonnée à l'origine) dans l'écriture Y = XΘ + ε","Pour centrer les données","Pour normaliser les variables","Pour éviter la division par 0"],"Xᵢ = (1, xᵢ,₁, …, xᵢ,ₚ).");
+Q('proba','p15',"Quelle est la variance de l'estimateur Θ̂ ?",["σ²(XᵀX)⁻¹","σ² XᵀX","(XᵀX)⁻¹","σ²/n"],"Θ̂ est sans biais.");
+Q('proba','p15',"Dans la descente de gradient, comment s'appelle α ?",["Le taux d'apprentissage (learning rate)","Le risque de 1ʳᵉ espèce","La valeur propre","Le coefficient de corrélation"],"Θ := Θ − α ∇L(Θ).");
+Q('proba','p15',"Quel est le gradient de L(Θ) = ½ (Y − XΘ)ᵀ(Y − XΘ) ?",["−Xᵀ(Y − XΘ)","Xᵀ(Y − XΘ)","(Y − XΘ)²","XᵀX"],"On se déplace dans le sens opposé au gradient.");
+Q('proba','p15',"Quand arrête-t-on l'algorithme de descente de gradient ?",["Quand la différence entre deux itérations successives est inférieure à ε","Après exactement 10 itérations","Quand Θ = 0","Quand le gradient devient positif"],"‖Θ⁽ᵏ⁺¹⁾ − Θ⁽ᵏ⁾‖ < ε.");
+M('proba','p15',"Quelles affirmations sur la régression linéaire simple sont vraies ?",["β̂₀ et β̂₁ sont des estimateurs sans biais","La droite passe par (x̄, ȳ)","On divise par n − 2 pour estimer σ²","T_B₁ suit une loi normale centrée réduite"],[0,1,2],"T_B₁ suit une Student à n − 2 degrés de liberté.");
+M('proba','p15',"Quelles sont deux méthodes pour estimer Θ en régression multiple ?",["Les moindres carrés (solution analytique)","La descente de gradient","Le test du χ²","Le coefficient de Spearman"],[0,1],"Les deux minimisent la même fonction de coût.");
+// p16 Vraisemblance, logistique, ML
+Q('proba','p16',"Pourquoi maximise-t-on la log-vraisemblance plutôt que la vraisemblance ?",["Le logarithme transforme le produit en somme et a le même maximum","Parce que la vraisemblance est toujours négative","Parce que le log donne un résultat différent","Pour obtenir un estimateur biaisé"],"ln est croissante : même argmax.");
+Q('proba','p16',"Avec des erreurs gaussiennes, maximiser la vraisemblance revient à…",["…minimiser la somme des carrés des erreurs (moindres carrés)","…maximiser la somme des carrés des erreurs","…minimiser la valeur absolue des erreurs","…maximiser la variance"],"Résultat clé du cours.");
+Q('proba','p16',"La régression logistique est une méthode de…",["…classification supervisée","…clustering","…réduction de dimension","…régression d'une variable continue"],"Elle prédit la probabilité d'appartenir à une classe.");
+Q('proba','p16',"Quelle est la fonction sigmoïde ?",["S(t) = 1 / (1 + e⁻ᵗ)","S(t) = eᵗ","S(t) = t²","S(t) = 1 − t"],"Elle transforme un réel en probabilité entre 0 et 1.");
+Q('proba','p16',"Entre quelles valeurs la sigmoïde est-elle comprise ?",["0 et 1","−1 et 1","0 et +∞","−∞ et +∞"],"D'où son usage pour une probabilité.");
+Q('proba','p16',"En régression logistique, quelle loi suit Y | X ?",["Une loi de Bernoulli de paramètre S(ΘᵀX)","Une loi normale","Une loi de Poisson","Une loi uniforme"],"Y vaut 0 ou 1.");
+Q('proba','p16',"Quelle fonction de coût utilise la régression logistique ?",["La log-loss (entropie croisée)","La MSE","La MAE","Le χ²"],"L(Θ) = −Σ [yᵢ ln S + (1 − yᵢ) ln(1 − S)].");
+Q('proba','p16',"Quelle est la différence entre régression et classification ?",["La régression prédit une valeur continue ; la classification prédit une classe","La régression est non supervisée","La classification n'utilise pas de données","Aucune"],"Certaines méthodes de régression servent à classer (logistique).");
+Q('proba','p16',"Pourquoi évalue-t-on un modèle sur des données de test distinctes ?",["Pour vérifier qu'il généralise bien à de nouvelles données","Pour apprendre les paramètres","Pour augmenter l'overfitting","Pour calculer la moyenne"],"Les paramètres sont appris sur les données d'entraînement.");
+Q('proba','p16',"Quelle est la fonction de coût la plus utilisée en régression ?",["La MSE (Mean Square Error)","La log-loss","Le χ²","Le Φ²"],"MAE et RMSE sont d'autres choix.");
+Q('proba','p16',"À quoi sert la régularisation ?",["À éviter le sur-apprentissage (overfitting)","À augmenter le nombre de paramètres","À centrer les données","À calculer les valeurs propres"],"On ajoute un terme de pénalité à la fonction de coût.");
+Q('proba','p16',"Quel terme ajoute la régularisation Ridge (L2) ?",["λ Σ θⱼ²","λ Σ |θⱼ|","λ Σ θⱼ","λ / Σ θⱼ"],"Lasso (L1) ajoute λ Σ |θⱼ|.");
+Q('proba','p16',"Quel terme ajoute la régularisation Lasso (L1) ?",["λ Σ |θⱼ|","λ Σ θⱼ²","λ Σ θⱼ³","λ Σ √θⱼ"],"L1 = valeurs absolues.");
+Q('proba','p16',"Que mesure le coefficient de détermination R² ?",["La proportion de la variance expliquée par le modèle","L'erreur absolue moyenne","Le nombre de paramètres","Le taux d'apprentissage"],"Métrique d'évaluation.");
+Q('proba','p16',"La régression polynomiale permet de…",["…modéliser des relations non linéaires, tout en estimant les paramètres par moindres carrés","…classer en deux catégories","…réduire la dimension","…regrouper des individus"],"y = θ₀ + θ₁x + θ₂x² + … + θ_d x^d.");
+Q('proba','p16',"Lequel est un algorithme de clustering ?",["K-means","Ridge","Régression logistique","Moindres carrés"],"Aussi : clustering hiérarchique, DBSCAN.");
+Q('proba','p16',"Lequel est une technique de réduction de dimension ?",["t-SNE","DBSCAN","Lasso","K-means"],"Aussi : ACP, autoencodeurs.");
+Q('proba','p16',"L'ACP est une technique d'apprentissage…",["…non supervisé","…supervisé","…par renforcement","…de classification"],"Il n'y a pas de variable cible.");
+Q('proba','p16',"Quels algorithmes adaptent le taux d'apprentissage pendant l'entraînement ?",["Adam et RMSprop","K-means et DBSCAN","Ridge et Lasso","MSE et MAE"],"Algorithmes d'optimisation avancés.");
+L('proba','p16',"Citez les 3 choix à faire pour construire un modèle de régression.",["Le modèle (forme fonctionnelle de f)","La fonction de coût","La méthode d'estimation des paramètres"],3,"Modèle, coût, estimation.");
+M('proba','p16',"Lesquelles sont des techniques d'apprentissage NON supervisé ?",["K-means","ACP","DBSCAN","Régression logistique","Régression linéaire multiple"],[0,1,2],"Les régressions sont supervisées.");
+M('proba','p16',"Lesquelles sont des métriques d'évaluation d'un modèle de régression ?",["R²","RMSE","MAE","Le nombre de clusters"],[0,1,2],"Fiche « Évaluation du modèle ».");
 
 // Résumés détaillés — Angular / MEAN (M. Buffa)
 SUBJECTS.push({
@@ -6002,6 +6346,9 @@ function vSetup(m) {
   m.append(card);
 }
 function defChap() { return subj().focus ? 'part:' + subj().focus.id : 'all'; }
+function penalty() { return device.penalty === undefined ? 0.5 : device.penalty; }
+function fmtPts(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+function ptsOf(it) { if (it.q.t) return it.ok === true ? 1 : 0; if (it.pick === it.q.a) return 1; if (it.pick === -1 || it.pick === null) return 0; return -penalty(); }
 const isGood = it => it.q.t ? it.ok === true : it.pick === it.q.a;
 const isDone = it => it.q.t ? it.ok !== undefined : it.pick !== null;
 const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ' ');
@@ -6070,10 +6417,12 @@ function vQuiz(m) {
     opts.append(b);
   });
   m.append(opts);
+  if (!answered) { const sk = el('button', 'btn ghost skip', 'Je ne sais pas (0 point, pas de points négatifs)'); sk.onclick = () => { it.pick = -1; record(q, false); render(); }; m.append(sk); }
+  else if (it.pick === -1) m.append(el('p', 'sub', quiz.exam ? 'Question passée : 0 point.' : ''));
   if (reveal) {
-    const good = it.pick === q.a;
+    const good = it.pick === q.a, skipped = it.pick === -1;
     const v = el('div', 'verdict ' + (good ? 'good' : 'bad'));
-    v.append(el('h4', null, good ? 'Bonne réponse' : 'Pas tout à fait'));
+    v.append(el('h4', null, good ? 'Bonne réponse · +1' : skipped ? 'Question passée · 0 point' : 'Pas tout à fait · −' + fmtPts(penalty())));
     if (!good) v.append(el('p', null, 'La bonne réponse est : « ' + q.o[q.a] + ' »'));
     v.append(el('p', null, q.e));
     const l = el('button', 'link', 'Revoir ce point dans le cours ›');
@@ -6153,6 +6502,16 @@ function vResult(m) {
   c.append(el('div', 'score', ok + ' / ' + tot));
   const pct = Math.round(100 * ok / tot);
   c.append(el('p', 'sub', pct >= 80 ? 'Très bien, tu maîtrises.' : pct >= 50 ? 'Pas mal. Revois les explications ci-dessous.' : 'Relis l\'explication simple des chapitres concernés, puis réessaie.'));
+  const hasSingle = quiz.items.some(x => !x.q.t);
+  if (hasSingle) {
+    const pts = quiz.items.reduce((a, x) => a + ptsOf(x), 0);
+    const nb = el('div', 'bareme');
+    nb.append(el('b', null, 'Note avec points négatifs : ' + fmtPts(pts) + ' / ' + tot + '  (' + fmtPts(Math.max(0, pts) * 20 / tot) + ' / 20)'));
+    nb.append(el('p', 'sub', '1 seule bonne réponse : +1 si juste, −' + fmtPts(penalty()) + ' si faux, 0 si « Je ne sais pas ». Réponses multiples : +1 si tout est juste, 0 sinon (jamais de points négatifs).'));
+    const row = el('div', 'chips'); row.append(el('span', 'sub', 'Points perdus par erreur : '));
+    [[0.25, '−0,25'], [1/3, '−0,33'], [0.5, '−0,5'], [1, '−1'], [0, 'aucun']].forEach(([v, t]) => { const b = el('button', 'chip' + (Math.abs(penalty() - v) < 1e-9 ? ' on' : ''), t); b.onclick = () => { device.penalty = v; saveDevice(); render(); }; row.append(b); });
+    nb.append(row); c.append(nb);
+  }
   const again = el('button', 'btn', 'Refaire seulement mes erreurs');
   const wrongIds = quiz.items.filter(x => !isGood(x)).map(x => x.q.id);
   again.disabled = !wrongIds.length;
@@ -6167,7 +6526,8 @@ function vResult(m) {
     d.append(el('p', null, x.q.q)); d.lastChild.style.fontWeight = '600';
     if (x.q.t) { d.append(answerBlock(x.q)); }
     else {
-    if (!good) { const p = el('p', null, 'Ta réponse : ' + x.q.o[x.pick]); p.style.color = 'var(--ko)'; d.append(p); }
+    if (x.pick === -1 || x.pick === null) { const p = el('p', null, 'Pas de réponse (0 point)'); p.style.color = 'var(--muted)'; d.append(p); }
+    else if (!good) { const p = el('p', null, 'Ta réponse : ' + x.q.o[x.pick] + ' (−' + fmtPts(penalty()) + ')'); p.style.color = 'var(--ko)'; d.append(p); }
     const r = el('p', null, 'Bonne réponse : ' + x.q.o[x.q.a]); r.style.color = 'var(--ok)'; r.style.fontWeight = '600'; d.append(r);
     }
     d.append(el('p', null, x.q.e));
@@ -6218,7 +6578,7 @@ function vMulti(m) {
   if (reveal) {
     const nGood = q.o.filter((_, i) => it.sel[i] === q.good.includes(i)).length;
     const vd = el('div', 'verdict ' + (it.ok ? 'good' : 'bad'));
-    vd.append(el('h4', null, it.ok ? 'Tout juste' : nGood + ' / ' + q.o.length + ' propositions bien traitées'));
+    vd.append(el('h4', null, it.ok ? 'Tout juste · +1' : nGood + ' / ' + q.o.length + ' propositions bien traitées · 0 point (pas de points négatifs)'));
     vd.append(el('p', null, q.good.length === 1 ? 'Il n\'y avait qu\'une seule bonne réponse.' : 'Il y avait ' + q.good.length + ' bonnes réponses.'));
     vd.append(el('p', null, q.e));
     const l = el('button', 'link', 'Revoir ce point dans le cours ›'); l.onclick = () => go({ name:'chapter', id:q.c, tab:'simple' }); vd.append(l);

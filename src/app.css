@@ -207,3 +207,6 @@ details.prevch .course{margin-top:8px}
 .ftab th{background:var(--accent-soft)} .ftab td.no{color:var(--muted)} .ftab td.hi{background:var(--warn-soft);font-weight:700}
 .ftab.views tr.sel td{background:var(--ok-soft)} .ftab.views td.pj,.ftab.views th.pj{box-shadow:inset 0 0 0 9999px rgba(120,120,255,.10)} .ftab.views tr.agg td{background:var(--warn-soft);font-weight:700}
 .figleg{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.7} .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;border:1px solid var(--line)} .lg.sel{background:var(--ok-soft)} .lg.pj{background:rgba(120,120,255,.25)} .lg.agg{background:var(--warn-soft)}
+.btn.skip{margin-top:10px;width:100%;font-size:14px}
+.bareme{margin-top:14px;padding:12px;border-radius:12px;background:var(--surface2, var(--bg));border:1px solid var(--line);text-align:left}
+.bareme .chips{margin-top:8px;align-items:center}

@@ -287,6 +287,9 @@ function vSetup(m) {
   m.append(card);
 }
 function defChap() { return subj().focus ? 'part:' + subj().focus.id : 'all'; }
+function penalty() { return device.penalty === undefined ? 0.5 : device.penalty; }
+function fmtPts(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+function ptsOf(it) { if (it.q.t) return it.ok === true ? 1 : 0; if (it.pick === it.q.a) return 1; if (it.pick === -1 || it.pick === null) return 0; return -penalty(); }
 const isGood = it => it.q.t ? it.ok === true : it.pick === it.q.a;
 const isDone = it => it.q.t ? it.ok !== undefined : it.pick !== null;
 const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ' ');
@@ -355,10 +358,12 @@ function vQuiz(m) {
     opts.append(b);
   });
   m.append(opts);
+  if (!answered) { const sk = el('button', 'btn ghost skip', 'Je ne sais pas (0 point, pas de points négatifs)'); sk.onclick = () => { it.pick = -1; record(q, false); render(); }; m.append(sk); }
+  else if (it.pick === -1) m.append(el('p', 'sub', quiz.exam ? 'Question passée : 0 point.' : ''));
   if (reveal) {
-    const good = it.pick === q.a;
+    const good = it.pick === q.a, skipped = it.pick === -1;
     const v = el('div', 'verdict ' + (good ? 'good' : 'bad'));
-    v.append(el('h4', null, good ? 'Bonne réponse' : 'Pas tout à fait'));
+    v.append(el('h4', null, good ? 'Bonne réponse · +1' : skipped ? 'Question passée · 0 point' : 'Pas tout à fait · −' + fmtPts(penalty())));
     if (!good) v.append(el('p', null, 'La bonne réponse est : « ' + q.o[q.a] + ' »'));
     v.append(el('p', null, q.e));
     const l = el('button', 'link', 'Revoir ce point dans le cours ›');
@@ -438,6 +443,16 @@ function vResult(m) {
   c.append(el('div', 'score', ok + ' / ' + tot));
   const pct = Math.round(100 * ok / tot);
   c.append(el('p', 'sub', pct >= 80 ? 'Très bien, tu maîtrises.' : pct >= 50 ? 'Pas mal. Revois les explications ci-dessous.' : 'Relis l\'explication simple des chapitres concernés, puis réessaie.'));
+  const hasSingle = quiz.items.some(x => !x.q.t);
+  if (hasSingle) {
+    const pts = quiz.items.reduce((a, x) => a + ptsOf(x), 0);
+    const nb = el('div', 'bareme');
+    nb.append(el('b', null, 'Note avec points négatifs : ' + fmtPts(pts) + ' / ' + tot + '  (' + fmtPts(Math.max(0, pts) * 20 / tot) + ' / 20)'));
+    nb.append(el('p', 'sub', '1 seule bonne réponse : +1 si juste, −' + fmtPts(penalty()) + ' si faux, 0 si « Je ne sais pas ». Réponses multiples : +1 si tout est juste, 0 sinon (jamais de points négatifs).'));
+    const row = el('div', 'chips'); row.append(el('span', 'sub', 'Points perdus par erreur : '));
+    [[0.25, '−0,25'], [1/3, '−0,33'], [0.5, '−0,5'], [1, '−1'], [0, 'aucun']].forEach(([v, t]) => { const b = el('button', 'chip' + (Math.abs(penalty() - v) < 1e-9 ? ' on' : ''), t); b.onclick = () => { device.penalty = v; saveDevice(); render(); }; row.append(b); });
+    nb.append(row); c.append(nb);
+  }
   const again = el('button', 'btn', 'Refaire seulement mes erreurs');
   const wrongIds = quiz.items.filter(x => !isGood(x)).map(x => x.q.id);
   again.disabled = !wrongIds.length;
@@ -452,7 +467,8 @@ function vResult(m) {
     d.append(el('p', null, x.q.q)); d.lastChild.style.fontWeight = '600';
     if (x.q.t) { d.append(answerBlock(x.q)); }
     else {
-    if (!good) { const p = el('p', null, 'Ta réponse : ' + x.q.o[x.pick]); p.style.color = 'var(--ko)'; d.append(p); }
+    if (x.pick === -1 || x.pick === null) { const p = el('p', null, 'Pas de réponse (0 point)'); p.style.color = 'var(--muted)'; d.append(p); }
+    else if (!good) { const p = el('p', null, 'Ta réponse : ' + x.q.o[x.pick] + ' (−' + fmtPts(penalty()) + ')'); p.style.color = 'var(--ko)'; d.append(p); }
     const r = el('p', null, 'Bonne réponse : ' + x.q.o[x.q.a]); r.style.color = 'var(--ok)'; r.style.fontWeight = '600'; d.append(r);
     }
     d.append(el('p', null, x.q.e));
@@ -503,7 +519,7 @@ function vMulti(m) {
   if (reveal) {
     const nGood = q.o.filter((_, i) => it.sel[i] === q.good.includes(i)).length;
     const vd = el('div', 'verdict ' + (it.ok ? 'good' : 'bad'));
-    vd.append(el('h4', null, it.ok ? 'Tout juste' : nGood + ' / ' + q.o.length + ' propositions bien traitées'));
+    vd.append(el('h4', null, it.ok ? 'Tout juste · +1' : nGood + ' / ' + q.o.length + ' propositions bien traitées · 0 point (pas de points négatifs)'));
     vd.append(el('p', null, q.good.length === 1 ? 'Il n\'y avait qu\'une seule bonne réponse.' : 'Il y avait ' + q.good.length + ' bonnes réponses.'));
     vd.append(el('p', null, q.e));
     const l = el('button', 'link', 'Revoir ce point dans le cours ›'); l.onclick = () => go({ name:'chapter', id:q.c, tab:'simple' }); vd.append(l);
