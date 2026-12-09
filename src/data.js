@@ -1,4 +1,5 @@
-var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {};
+var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {}, FIGS = {};
+(function(){ var push = QUESTIONS.push; QUESTIONS.push = function(q){ if (window._nf) { q.fig = window._nf; window._nf = null; } return push.apply(this, arguments); }; window.F = function(k){ window._nf = k; }; })();
 (function(){
   var n = 0;
   function h(s){ var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }

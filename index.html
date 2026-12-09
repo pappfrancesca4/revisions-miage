@@ -206,6 +206,17 @@ details.prevch .course{margin-top:8px}
 .opt .note b{color:var(--ink)}
 
 .model{margin-top:6px;padding:12px 14px;border-radius:12px;background:var(--ok-soft);border-left:4px solid var(--ok)} .model h4{margin:0 0 6px;color:var(--ok)} .model p{white-space:pre-line;margin:0;line-height:1.5}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0;overflow-x:auto}
+.fig svg{width:100%;height:auto;display:block;max-width:620px;margin:0 auto;min-width:300px}
+.fig svg text{fill:var(--ink);font-family:var(--f-body)} .fig svg text.mu{fill:var(--muted)}
+.fig .bx{fill:var(--surface);stroke:var(--ink);stroke-width:1.3}
+.fig .ln{stroke:var(--ink);fill:none;stroke-width:1.3} .fig .dash{stroke-dasharray:5 4} .fig .dotted{stroke-dasharray:2 3}
+.fig .dot{fill:var(--ink)} .fig .sh{fill:var(--accent-soft);stroke:none} .fig .sh2{fill:var(--ok-soft);stroke:none} .fig .sh3{fill:var(--warn-soft);stroke:none}
+.figcap{font-size:13px;color:var(--muted);text-align:center;margin:8px 4px 0;line-height:1.4}
+.ftab{border-collapse:collapse;width:100%;font-size:13px} .ftab th,.ftab td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+.ftab th{background:var(--accent-soft)} .ftab td.no{color:var(--muted)} .ftab td.hi{background:var(--warn-soft);font-weight:700}
+.ftab.views tr.sel td{background:var(--ok-soft)} .ftab.views td.pj,.ftab.views th.pj{box-shadow:inset 0 0 0 9999px rgba(120,120,255,.10)} .ftab.views tr.agg td{background:var(--warn-soft);font-weight:700}
+.figleg{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.7} .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;border:1px solid var(--line)} .lg.sel{background:var(--ok-soft)} .lg.pj{background:rgba(120,120,255,.25)} .lg.agg{background:var(--warn-soft)}
 </style>
 <header class="top">
   <button class="back" id="back" aria-label="Retour" hidden>‹</button>
@@ -374,7 +385,8 @@ window.Packs = (function(){
   return { validate, apply, clean };
 })();
 
-var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {};
+var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {}, FIGS = {};
+(function(){ var push = QUESTIONS.push; QUESTIONS.push = function(q){ if (window._nf) { q.fig = window._nf; window._nf = null; } return push.apply(this, arguments); }; window.F = function(k){ window._nf = k; }; })();
 (function(){
   var n = 0;
   function h(s){ var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
@@ -3694,10 +3706,11 @@ SUBJECTS.push({
   const i = C.chapters.findIndex(c => c.id === 'c8'); C.chapters.unshift(C.chapters.splice(i, 1)[0]);
   C.chapters[0].title = '1er contrôle : tout le programme'; 
   C.parts = [
+    { id:'tout', label:'Tout depuis le début (1er + 2ᵉ contrôle)', chapters:['c8','c1','c2','c3','c4','c5','c6','c7'], blanc:'Examen blanc', nolist:true },
     { id:'ctrl1', label:'1er contrôle', chapters:['c8'], blanc:'Contrôle blanc' },
     { id:'ctrl2', label:'2ᵉ contrôle', chapters:['c1','c2','c3','c4','c5','c6','c7'], blanc:'Contrôle blanc' },
   ];
-  C.focus = C.parts[1];
+  C.focus = C.parts[0];
 })();
 
 // Explications simples + astuces pour retenir les listes — Communication for Business
@@ -4452,6 +4465,920 @@ E('msi','m5',"Expliquez le lien entre l'approche processus et la qualité dans l
  "La norme ISO 9001 a fortement influencé la prise en compte de la qualité dans la gestion des entreprises, notamment à travers l'approche processus.\n\nCelle-ci consiste à passer d'une vision par fonctions, où chaque service travaille de son côté, à une vision transverse orientée métiers : on suit l'ensemble des activités qui produisent un résultat pour le client, par exemple de la commande à la livraison. En matière de SI, cette approche constitue la première couche de l'urbanisation des systèmes d'information.\n\nElle sert la qualité car elle permet d'évaluer et d'améliorer tout le processus jusqu'à la satisfaction du client, et non chaque service isolément. C'est d'ailleurs l'un des sept principes du management de la qualité.\n\nL'approche processus est donc un outil central pour construire un SI au service de la qualité.",
  "Mots-clés à placer : ISO 9001, transverse, métiers, urbanisation.");
 
+// Diagrammes redessinés (SVG / HTML) pour Outils d'ingénierie des besoins (CPRE Foundation Level)
+var FIGS = window.FIGS || (window.FIGS = {});
+(function () {
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function W(w, h, body) {
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" role="img">' +
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="dot"/></marker>' +
+      '<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10" class="ln"/></marker></defs>' + body + '</svg>';
+  }
+  // texte multi-lignes centré ; o = {a:'start'|'middle'|'end', s:taille, b:gras, i:italique, c:classe}
+  function T(x, y, s, o) {
+    o = o || {}; var lines = String(s).split('\n'), sz = o.s || 12, lh = sz * 1.2, y0 = y - (lines.length - 1) * lh / 2;
+    return '<text x="' + x + '" y="' + y0 + '" text-anchor="' + (o.a || 'middle') + '" dominant-baseline="middle" font-size="' + sz + '"' + (o.b ? ' font-weight="700"' : '') + (o.i ? ' font-style="italic"' : '') + (o.c ? ' class="' + o.c + '"' : '') + '>' +
+      lines.map(function (l, k) { return '<tspan x="' + x + '" dy="' + (k ? lh : 0) + '">' + esc(l) + '</tspan>'; }).join('') + '</text>';
+  }
+  function B(x, y, w, h, s, o) { o = o || {}; return '<rect class="' + (o.c || 'bx') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (o.r === undefined ? 8 : o.r) + '"/>' + (s ? T(x + w / 2, y + h / 2, s, o) : ''); }
+  function A(pts, o) { o = o || {}; return '<polyline class="ln' + (o.d ? ' dash' : '') + (o.dot ? ' dotted' : '') + '" points="' + pts + '"' + (o.both ? ' marker-start="url(#ah)"' : '') + (o.none ? '' : ' marker-end="url(#' + (o.open ? 'ao' : 'ah') + ')"') + '/>'; }
+  function D(cx, cy, rx, ry, s, o) { return '<polygon class="bx" points="' + (cx - rx) + ',' + cy + ' ' + cx + ',' + (cy - ry) + ' ' + (cx + rx) + ',' + cy + ' ' + cx + ',' + (cy + ry) + '"/>' + (s ? T(cx, cy, s, o || { s: 10 }) : ''); }
+  function start(x, y) { return '<circle class="dot" cx="' + x + '" cy="' + y + '" r="7"/>'; }
+  function end(x, y) { return '<circle class="bx" cx="' + x + '" cy="' + y + '" r="9"/><circle class="dot" cx="' + x + '" cy="' + y + '" r="5"/>'; }
+  function actor(x, y, s) { return '<circle class="bx" cx="' + x + '" cy="' + (y - 22) + '" r="7"/>' + A(x + ',' + (y - 15) + ' ' + x + ',' + (y + 4), { none: 1 }) + A((x - 12) + ',' + (y - 8) + ' ' + (x + 12) + ',' + (y - 8), { none: 1 }) + A((x - 10) + ',' + (y + 18) + ' ' + x + ',' + (y + 4) + ' ' + (x + 10) + ',' + (y + 18), { none: 1 }) + T(x, y + 32, s, { s: 11 }); }
+  function cap(s) { return '<p class="figcap">' + esc(s) + '</p>'; }
+
+  // ---------- Chapitre 5 ----------
+  FIGS.f51 = W(560, 380,
+    A('70,190 490,190', { d: 1, both: 1 }) + A('280,350 280,34', { both: 1 }) + A('150,320 412,58', { dot: 1, both: 1 }) +
+    T(62, 190, 'Linéaire', { a: 'end', b: 1 }) + T(498, 190, 'Itérative', { a: 'start', b: 1 }) + T(440, 178, 'Durée', { i: 1 }) +
+    T(280, 22, 'Orientée marché', { b: 1 }) + T(280, 364, 'Spécifique au client', { b: 1 }) + T(268, 110, 'Cible', { a: 'end', i: 1 }) +
+    T(140, 334, 'Prescriptif', { b: 1 }) + T(440, 48, 'Exploratoire', { b: 1 }) + T(350, 136, 'Objectif', { a: 'start', i: 1 }) +
+    T(120, 212, 'Planification, IE en amont,\nprocessus lourd', { s: 10, c: 'mu' }) + T(430, 212, 'Agile, IE itérative,\nprocessus léger', { s: 10, c: 'mu' }) +
+    T(200, 66, 'Vendu comme produit\nou service sur un marché', { s: 10, c: 'mu' }) + T(380, 330, 'Développé pour un client\n(externe ou interne)', { s: 10, c: 'mu' }) +
+    T(480, 92, 'Exigences pas connues\nd\'emblée : à explorer', { s: 10, c: 'mu' }) + T(80, 290, 'Les exigences\nservent de contrat', { s: 10, c: 'mu' })
+  ) + cap('Figure 5.1 · Les 3 facettes du processus d\'IE (2 instances chacune)');
+
+  FIGS.f52 = W(560, 380,
+    '<ellipse class="sh" cx="150" cy="275" rx="125" ry="70"/><ellipse class="sh2" cx="410" cy="275" rx="135" ry="70"/><ellipse class="sh3" cx="415" cy="95" rx="135" ry="70"/>' +
+    A('70,190 490,190', { d: 1, both: 1 }) + A('280,350 280,34', { both: 1 }) + A('150,320 412,58', { dot: 1, both: 1 }) +
+    T(62, 190, 'Linéaire', { a: 'end' }) + T(498, 190, 'Itérative', { a: 'start' }) + T(280, 22, 'Orientée marché') + T(280, 364, 'Spécifique au client') + T(140, 334, 'Prescriptif') + T(440, 48, 'Exploratoire') +
+    T(130, 262, 'Processus\nCONTRACTUEL', { b: 1, s: 13 }) + T(130, 296, 'linéaire · prescriptif\nspécifique client', { s: 10 }) +
+    T(430, 262, 'Processus\nPARTICIPATIF', { b: 1, s: 13 }) + T(430, 296, 'itératif · exploratoire\nspécifique client', { s: 10 }) +
+    T(445, 92, 'Processus\nAXÉ PRODUIT', { b: 1, s: 13 }) + T(445, 126, 'itératif · exploratoire\norienté marché', { s: 10 })
+  ) + cap('Figure 5.2 · Les 3 configurations typiques dans l\'espace des 3 facettes');
+
+  // ---------- Chapitre 6 ----------
+  FIGS.f61 = W(600, 290,
+    B(14, 8, 572, 128, '', { c: 'sh', r: 6 }) + T(576, 22, 'En cours de développement', { a: 'end', s: 11, i: 1 }) +
+    B(14, 158, 286, 120, '', { c: 'sh', r: 6 }) + T(24, 266, 'En production', { a: 'start', s: 11, i: 1 }) +
+    start(95, 22) + A('95,29 95,44') +
+    B(40, 45, 110, 44, 'Élucidé') + B(175, 45, 110, 44, 'Documenté') + B(310, 45, 110, 44, 'Validé') + B(445, 45, 125, 44, 'En cours de\nconstruction', { s: 11 }) +
+    A('150,67 174,67') + A('285,67 309,67') + A('420,67 444,67') +
+    A('230,89 230,101 102,101 102,90') + A('365,89 365,110 92,110 92,90') + A('480,89 480,120 82,120 82,90') +
+    A('530,89 530,145 225,145 225,187') +
+    B(40, 190, 110, 44, 'Sous\nchangement', { s: 11 }) + B(170, 190, 110, 44, 'Implémenté') + B(320, 190, 100, 44, 'Archivé') + B(450, 190, 100, 44, 'Supprimé') + end(574, 212) +
+    A('170,212 151,212') + A('40,212 28,212 28,67 39,67') + A('280,212 319,212') + A('370,234 370,252 95,252 95,235') + A('420,212 449,212') + A('550,212 563,212')
+  ) + cap('Figure 6.1 · Cycle de vie simplifié d\'une exigence (diagramme d\'état)');
+
+  FIGS.f62 = '<div class="tablewrap"><table class="ftab"><thead><tr><th>Exigence</th><th>Configuration 1 :<br>Production</th><th>Configuration 2 :<br>Test système</th></tr></thead><tbody>' +
+    [['R1', 'v2.0', 'v2.0'], ['R2', 'v1.0', 'v1.0'], ['R3', 'v1.2', '—'], ['R4', '—', 'v0.2'], ['R5', 'v2.0', '—'], ['R6', '—', 'v0.1'], ['R7', 'v1.0', 'v1.1'], ['R8', '—', 'v0.2'], ['R9', 'v1.0', 'v1.2']]
+      .map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td' + (r[1] === '—' ? ' class="no"' : '') + '>' + r[1] + '</td><td' + (r[2] === '—' ? ' class="no"' : (r[1] !== r[2] ? ' class="hi"' : '')) + '>' + r[2] + '</td></tr>'; }).join('') +
+    '</tbody></table></div>' + cap('Figure 6.2 · Deux configurations du même système : chaque exigence y figure dans UNE seule version (ou pas du tout). En surligné : ce qui diffère en test.');
+
+  FIGS.f63 = '<div class="tablewrap"><table class="ftab views"><thead><tr><th class="pj">ID</th><th class="pj">Version</th><th class="pj">Nom</th><th class="pj">Type</th><th>Source</th><th>Difficulté</th></tr></thead><tbody>' +
+    [[1, '2.0', 'Calculer', 'Fonctionnel', 'Vente', 3], [2, '1.0', 'Réponse', 'Qualité', 'Vente', 2], [3, '1.2', 'TVA', 'Contrainte', 'Vente', 1], [4, '0.2', 'TVA étrangère', 'Contrainte', 'Vente', 4],
+     [5, '2.0', 'Date de livraison', 'Fonctionnel', 'Logistique', 2], [6, '0.1', 'Suivi et traçabilité', 'Fonctionnel', 'Logistique', 5], [7, '1.1', 'Courrier', 'Fonctionnel', 'Logistique', 1], [8, '0.2', 'Routage', 'Fonctionnel', 'Logistique', 4], [9, '1.2', 'Accessibilité', 'Qualité', 'Logistique', 3]]
+      .map(function (r) { return '<tr' + (r[4] === 'Vente' ? ' class="sel"' : '') + '>' + r.map(function (c, k) { return '<td' + (k < 4 ? ' class="pj"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '<tr class="agg"><td colspan="6">Vue agrégée : Fonctionnel 5 · Qualité 2 · Contrainte 2</td></tr></tbody></table></div>' +
+    '<p class="figleg"><span class="lg sel"></span> Vue <b>sélective</b> : seulement les lignes « Vente » &nbsp; <span class="lg pj"></span> Vue <b>projective</b> : seulement 4 colonnes &nbsp; <span class="lg agg"></span> Vue <b>agrégée</b> : des totaux</p>' +
+    cap('Figure 6.3 · Les 3 types de vues sur les mêmes exigences');
+
+  FIGS.f64 = W(600, 270,
+    B(6, 6, 186, 258, '', { c: 'sh', r: 6 }) + B(200, 6, 200, 258, '', { c: 'sh2', r: 6 }) + B(408, 6, 186, 258, '', { c: 'sh', r: 6 }) +
+    T(99, 24, 'Traçabilité AMONT', { b: 1 }) + T(300, 24, 'Entre les exigences', { b: 1 }) + T(501, 24, 'Traçabilité AVAL', { b: 1 }) +
+    T(99, 250, 'Où l\'a-t-on trouvée ?', { i: 1, s: 11 }) + T(300, 250, 'Quel est le lien ?', { i: 1, s: 11 }) + T(501, 250, 'Où est-elle utilisée ?', { i: 1, s: 11 }) +
+    B(24, 52, 150, 36, 'Parties prenantes', { s: 11 }) + B(24, 112, 150, 36, 'Documents', { s: 11 }) + B(24, 172, 150, 36, 'Autres systèmes', { s: 11 }) +
+    B(250, 52, 100, 34, 'Exigence E1', { s: 11, b: 1 }) + B(212, 130, 82, 34, 'E1.1', { s: 11 }) + B(306, 130, 82, 34, 'E1.2', { s: 11 }) + B(250, 190, 100, 34, 'Exig. qualité', { s: 11 }) +
+    A('272,86 253,129') + A('328,86 347,129') + A('300,190 300,87', { d: 1 }) +
+    A('250,69 175,70') + A('250,76 175,128') + A('250,82 175,186') +
+    B(426, 52, 150, 36, 'Code', { s: 11 }) + B(426, 112, 150, 36, 'Cas de test', { s: 11 }) + B(426, 172, 150, 36, 'Manuels, procédures', { s: 11 }) +
+    A('388,147 425,72') + A('388,147 425,130') + A('350,207 425,190')
+  ) + cap('Figure 6.4 · Les 3 types de traçabilité');
+
+  FIGS.f65 = W(600, 200,
+    start(18, 70) + A('25,70 39,70') + B(40, 50, 100, 40, 'Analyser\nl\'impact', { s: 11 }) + A('140,70 164,70') + B(165, 50, 100, 40, 'Planifier la\nmise en œuvre', { s: 11 }) + A('265,70 279,70') +
+    D(330, 70, 50, 26, 'Autorisé ?', { s: 11 }) + A('380,70 429,70') + T(404, 60, 'non', { s: 10 }) + D(480, 70, 50, 26, 'Adapter\nle plan ?', { s: 10 }) + A('530,70 563,70') + T(546, 60, 'non', { s: 10 }) + end(574, 70) +
+    A('480,44 480,22 215,22 215,49') + T(350, 14, 'oui', { s: 10 }) + A('330,96 330,139') + T(342, 118, 'oui', { s: 10, a: 'start' }) +
+    B(280, 140, 100, 40, 'Mettre en\nœuvre', { s: 11 }) + A('380,160 429,160') + B(430, 140, 100, 40, 'Revue', { s: 11 }) + A('480,140 480,97')
+  ) + cap('Figure 6.5 · Processus d\'accompagnement au changement');
+
+  // ---------- Chapitre 3.4 : diagrammes UML ----------
+  FIGS.f35 = W(600, 300,
+    '<circle class="bx" cx="300" cy="150" r="62"/>' + T(300, 150, 'Système de\ncommande\nde livres', { s: 12, b: 1 }) +
+    B(30, 40, 120, 44, 'Client\n(utilisateur)', { r: 0, s: 11 }) + B(450, 40, 120, 44, 'Imprimeur', { r: 0, s: 11 }) + B(30, 220, 120, 44, 'Administration\nfinancière', { r: 0, s: 11 }) +
+    A('150,70 244,122') + T(150, 112, 'Commande,\ndonnées client', { s: 10, a: 'start' }) +
+    A('255,108 150,54') + T(160, 30, 'Statut de la commande', { s: 10, a: 'start' }) +
+    A('355,122 450,72') + T(420, 118, 'Travail d\'impression', { s: 10 }) +
+    A('450,54 345,105') + T(375, 50, 'Statut de livraison\ndu livre', { s: 10 }) +
+    A('250,188 150,236') + T(218, 236, 'Commande', { s: 10, a: 'start' })
+  ) + cap('Figure 3.5 · Diagramme de contexte en DFD : le système au centre (rond), les terminateurs autour (rectangles), des flux nommés (flèches)');
+
+  FIGS.f36 = W(600, 280,
+    B(220, 14, 240, 252, '', { r: 0 }) + T(340, 32, 'Système de commande de livres', { s: 11, b: 1 }) +
+    '<ellipse class="bx" cx="340" cy="85" rx="92" ry="26"/>' + T(340, 85, 'Passer commande', { s: 11 }) +
+    '<ellipse class="bx" cx="340" cy="155" rx="92" ry="26"/>' + T(340, 155, 'Vérifier l\'état\nde la commande', { s: 11 }) +
+    '<ellipse class="bx" cx="340" cy="225" rx="92" ry="26"/>' + T(340, 225, 'Mettre à jour l\'état\nde la livraison', { s: 11 }) +
+    actor(90, 110, 'Client (utilisateur)') + actor(90, 220, 'Imprimeur') +
+    A('104,98 249,86', { none: 1 }) + A('104,104 249,152', { none: 1 }) + A('104,214 249,224', { none: 1 })
+  ) + cap('Figure 3.6 · Diagramme de cas d\'utilisation : acteurs (bonshommes), cas d\'utilisation (ovales), frontière du système (rectangle), associations (traits SANS flèche)');
+
+  FIGS.f38 = W(600, 300,
+    B(14, 30, 240, 26, 'Client (utilisateur)', { r: 0, b: 1, s: 11 }) + B(14, 56, 240, 66, '', { r: 0 }) + T(22, 89, 'nom : Nom\nadresseLivraison : AdresseDeLivraison\nadresseFacturation : AdresseDeFacturation', { a: 'start', s: 10 }) +
+    B(370, 30, 220, 26, 'Commande', { r: 0, b: 1, s: 11 }) + B(370, 56, 220, 66, '', { r: 0 }) + T(378, 89, 'numéro : NuméroDeCommande\nstatut : ÉtatDeLaCommande\npaiement : ÉtatDuPaiement', { a: 'start', s: 10 }) +
+    A('254,76 369,76', { none: 1 }) + T(312, 66, 'soumet', { s: 11, i: 1 }) + T(262, 90, '1', { s: 11, a: 'start' }) + T(362, 90, '1..*', { s: 11, a: 'end' }) +
+    B(370, 180, 220, 26, 'Livre', { r: 0, b: 1, s: 11 }) + B(370, 206, 220, 84, '', { r: 0 }) + T(378, 248, 'auteur : texte[1..*]\ntitre : texte\nsous-titre : texte[0..1]\nprix : nombre\nenStock : entier', { a: 'start', s: 10 }) +
+    A('480,122 480,179', { none: 1 }) + T(490, 150, 'contient', { s: 11, i: 1, a: 'start' }) + T(470, 132, '1', { s: 11, a: 'end' }) + T(470, 170, '1', { s: 11, a: 'end' })
+  ) + cap('Figure 3.8 · Diagramme de classes : 1 client soumet 1 ou plusieurs (1..*) commandes ; une commande contient exactement 1 livre');
+
+  FIGS.f311 = W(600, 470,
+    start(300, 16) + A('300,23 300,35') + B(225, 36, 150, 34, 'Valider la commande', { s: 11 }) + A('300,70 300,83') +
+    D(300, 100, 17, 17) + T(318, 128, '[commande valide]', { s: 9, a: 'start' }) + T(270, 90, '[commande invalide]', { s: 9, a: 'end' }) +
+    A('283,100 90,100 90,183') + A('300,117 300,134') + B(225, 135, 150, 34, 'Valider les infos client', { s: 11 }) + A('300,169 300,182') +
+    D(300, 200, 17, 17) + T(270, 190, '[client invalide]', { s: 9, a: 'end' }) + A('283,200 107,200') + D(90, 200, 17, 17) + T(112, 222, 'fusion', { s: 9, a: 'start', c: 'mu' }) +
+    A('90,217 90,299') + B(20, 300, 140, 46, 'Notifier le client :\ncommande annulée', { s: 10 }) + T(318, 226, '[client valide]', { s: 9, a: 'start' }) +
+    A('300,217 300,243') + D(300, 260, 17, 17) + T(318, 286, '[en stock]', { s: 9, a: 'start' }) + T(400, 250, '[rupture de stock]', { s: 9 }) +
+    A('317,260 495,260 495,285') + '<rect class="dot" x="395" y="286" width="200" height="5"/>' + T(590, 300, 'bifurcation', { s: 9, a: 'end', c: 'mu' }) +
+    A('445,291 445,314') + A('545,291 545,314') + B(395, 315, 100, 46, 'Envoyer travail\nd\'impression', { s: 10 }) + B(497, 315, 98, 46, 'Notifier une\nre-livraison', { s: 10 }) +
+    A('445,361 445,383') + A('545,361 545,383') + '<rect class="dot" x="395" y="384" width="200" height="5"/>' + T(590, 398, 'jonction', { s: 9, a: 'end', c: 'mu' }) +
+    A('300,277 300,299') + B(225, 300, 150, 34, 'Préparer la commande', { s: 11 }) + A('300,334 300,349') + B(225, 350, 150, 34, 'Envoyer la commande', { s: 11 }) +
+    A('300,384 300,408') + D(300, 425, 17, 17) + A('90,346 90,425 282,425') + A('495,389 495,425 318,425') + A('300,442 300,450') + end(300, 459)
+  ) + cap('Figure 3.11 · Diagramme d\'activité (simplifié) : départ ●, actions (rectangles arrondis), décisions ◇ avec gardes [ ], bifurcation/jonction (barres), fin ◉');
+
+  FIGS.f313 = W(600, 340,
+    start(26, 40) + A('33,40 69,40') + B(70, 25, 100, 30, 'Nouveau', { s: 11, b: 1 }) +
+    A('170,40 310,40 310,84') + T(178, 30, 'Commande reçue / valider la commande', { s: 9, a: 'start' }) + B(260, 85, 100, 30, 'Validé', { s: 11, b: 1 }) +
+    A('260,100 110,100 110,149') + T(185, 88, '[commande ou client\nnon valide]', { s: 9 }) + B(60, 150, 100, 30, 'Annulé', { s: 11, b: 1 }) +
+    A('300,115 300,189') + T(306, 150, '[rupture de stock]\n/ envoyer travail d\'impression', { s: 9, a: 'start' }) + B(240, 190, 120, 30, 'Pas en stock', { s: 11, b: 1 }) +
+    A('360,100 480,100 480,149') + T(486, 120, '[en stock]', { s: 9, a: 'start' }) + B(430, 150, 100, 30, 'Choisi', { s: 11, b: 1 }) +
+    A('360,205 470,205 470,181') + T(410, 216, 'Livre livré en stock', { s: 9 }) +
+    '<path class="ln" d="M530,158 C575,130 585,185 531,172" marker-end="url(#ah)"/>' + T(590, 196, 'Commande prélevée\n[sélection incomplète]', { s: 9, a: 'end' }) +
+    A('505,180 505,269') + T(500, 245, 'Commande prélevée [complètement prélevée]\n/ emballer, envoyer, facturer', { s: 9, a: 'end' }) + B(430, 270, 100, 30, 'Envoyé', { s: 11, b: 1 }) +
+    A('430,285 361,285') + T(395, 312, 'Paiement reçu\n/ traiter le paiement', { s: 9 }) + B(260, 270, 100, 30, 'Payé', { s: 11, b: 1 }) +
+    A('260,285 171,285') + B(70, 270, 100, 30, 'Traité', { s: 11, b: 1 }) +
+    A('120,270 120,238') + T(126, 254, '/ demande d\'évaluation', { s: 9, a: 'start' }) + end(120, 228) + A('110,180 116,217') + T(40, 205, '/ envoyer\nl\'annulation', { s: 9 })
+  ) + cap('Figure 3.13 · Diagramme d\'états de la commande : état initial ●, états (rectangles), transitions « événement [condition] / activité », état final ◉');
+
+  FIGS.f317 = W(600, 330,
+    actor(70, 40, ':Client') + B(235, 12, 130, 36, ':Système de\ncommande', { r: 0, s: 11 }) + B(450, 12, 110, 36, ':Imprimeur', { r: 0, s: 11 }) +
+    A('70,82 70,320', { d: 1, none: 1 }) + A('300,48 300,320', { d: 1, none: 1 }) + A('505,48 505,320', { d: 1, none: 1 }) +
+    B(64, 86, 12, 210, '', { r: 0 }) + B(294, 86, 12, 210, '', { r: 0 }) + B(499, 140, 12, 70, '', { r: 0 }) +
+    A('76,95 293,95') + T(185, 86, 'orderBook(commande, client)', { s: 10 }) +
+    A('293,120 77,120', { open: 1 }) + T(185, 111, 'sendOrderStatus(annulé)', { s: 10 }) +
+    A('306,145 498,145') + T(402, 136, 'printJob(livre)', { s: 10 }) +
+    A('293,172 77,172', { open: 1 }) + T(185, 163, 'sendOrderStatus(pas en stock)', { s: 10 }) +
+    A('498,205 307,205', { d: 1, open: 1 }) + T(402, 196, 'printJobResult(livre)', { s: 10 }) +
+    A('293,240 77,240', { open: 1 }) + T(185, 231, 'sendOrder(commande)', { s: 10 }) +
+    A('293,275 77,275', { open: 1 }) + T(185, 266, 'sendOrderStatus(traité)', { s: 10 })
+  ) + cap('Figure 3.17 · Diagramme de séquence : lignes de vie (pointillés), barres d\'activation, message synchrone (flèche pleine), asynchrone (flèche ouverte), réponse (pointillés)');
+})();
+
+// Outils d'ingénierie des besoins — manuel IREB CPRE Foundation Level (v1.3.2, FR)
+// Chapitres 5 et 6 (avec leurs diagrammes) = 80 % du test : ils sont en premier.
+SUBJECTS.push({
+  id: 'oib',
+  name: 'Outils d\'ingénierie des besoins',
+  short: 'IE',
+  code: 'CPRE Foundation',
+  chapters: [
+// ================= CHAPITRE 5 =================
+{ id:'i5a', title:'Ch. 5 · Processus d\'IE et facteurs d\'influence', sub:'Définition d\'un processus, les 9 facteurs à analyser', html:`
+<p class="lead">Il n'existe <b>pas de processus d'IE unique et universel</b>. On construit un processus <b>sur mesure</b> pour chaque projet, après avoir analysé des <b>facteurs d'influence</b>.</p>
+<div class="def"><b>Processus</b> : ensemble d'activités liées entre elles, réalisées dans un ordre donné pour traiter des informations ou des matériaux.</div>
+<p>Un <b>processus d'IE</b> organise la façon dont les tâches d'IE sont exécutées (pratiques utilisées, produits d'activités produits). Il façonne le <b>flux d'informations</b> et la <b>communication</b> entre les participants (clients, utilisateurs, ingénieurs des exigences, développeurs, testeurs) et fournit le cadre pour <b>élucider, documenter, valider et gérer</b> les exigences.</p>
+<h3>Les facteurs d'influence (à analyser AVANT de configurer)</h3>
+<p>Ils jouent deux rôles : ils <b>informent</b> la configuration (ex. parties prenantes floues → processus qui explore) et ils <b>limitent</b> les configurations possibles (ex. parties prenantes dispo seulement au début → pas de processus à retour continu).</p>
+<div class="tablewrap"><table class="ftab"><tr><th>Facteur</th><th>Ce qu'il faut retenir</th></tr>
+<tr><td><b>Adéquation au processus global</b></td><td>Le processus d'IE doit s'intégrer au processus de développement global (mêmes produits d'activités, même terminologie). Ex. : processus linéaire qui attend une spécification complète + glossaire à la fin de la phase exigences.</td></tr>
+<tr><td><b>Contexte du développement</b></td><td>4 questions : <b>relation client-fournisseur-utilisateur</b>, <b>type de développement</b>, <b>contrat</b>, <b>confiance</b>. Sans confiance → exigences plus détaillées.</td></tr>
+<tr><td><b>Disponibilité et capacité des parties prenantes</b></td><td>Peu disponibles → pas de processus à interaction continue. Moins elles savent exprimer leurs besoins → plus il faut <b>explorer</b>.</td></tr>
+<tr><td><b>Compréhension commune</b></td><td>Meilleure elle est → <b>plus le processus peut être léger</b>.</td></tr>
+<tr><td><b>Complexité et criticité</b></td><td>Système complexe / critique (sûreté, sécurité) → spécification détaillée, modèles formels ou semi-formels, validation solide (prototypes…).</td></tr>
+<tr><td><b>Contraintes</b></td><td>Imposées explicitement par le client ou un régulateur : produits d'activités obligatoires, norme à respecter.</td></tr>
+<tr><td><b>Temps et budget disponibles</b></td><td>Serrés → processus <b>léger</b> ; un processus <b>itératif</b> permet de prioriser et faire le plus important.</td></tr>
+<tr><td><b>Volatilité des exigences</b></td><td>Beaucoup de changements prévus → processus <b>itératif</b> et adapté au changement.</td></tr>
+<tr><td><b>Expérience des ingénieurs des exigences</b></td><td>Choisir un processus qu'ils maîtrisent : mieux vaut <b>simple et bien fait</b> que sophistiqué et mal fait.</td></tr></table></div>
+<h3>Les 4 types de développement (contexte)</h3>
+<ol><li>Un fournisseur spécifie et développe un système pour <b>un client spécifique</b> qui l'utilisera.</li>
+<li>Une organisation développe un système pour le <b>vendre comme produit/service</b> à de nombreux clients d'un segment de marché.</li>
+<li>Un fournisseur <b>configure</b> un système pour un client à partir de <b>composants prêts à l'emploi</b>.</li>
+<li>Un fournisseur <b>améliore et fait évoluer</b> un produit existant.</li></ol>
+<div class="key">Contrat : soit <b>prix fixe</b> (fonctionnalités, délais et coûts fixes), soit simple <b>cadre financier</b> avec des fonctionnalités définies de manière itérative.</div>
+` },
+{ id:'i5b', title:'Ch. 5 · Les 3 facettes du processus', sub:'Linéaire/itératif, prescriptif/exploratoire, client/marché', html:`
+<p class="lead">On ne crée pas un processus à partir de zéro : on le <b>configure</b> en choisissant une instance pour chacune des <b>3 facettes</b>. Chaque facette a <b>2 instances</b> et des <b>critères de choix</b>.</p>
+<div class="fig">${FIGS.f51}</div>
+<p>Les 3 facettes forment un <b>espace à 3 dimensions</b>. Les critères sont <b>heuristiques</b> : il n'est pas nécessaire que tous soient remplis pour choisir une instance.</p>
+<h3>1. Facette temporelle (Durée) : linéaire ou itérative</h3>
+<div class="def"><b>Linéaire</b> : exigences spécifiées <b>à l'avance, dans une seule phase</b> → spécification complète, peu de changements ensuite. Souvent un processus <b>lourd</b>.<br>
+<b>Itérative</b> : exigences spécifiées <b>de façon incrémentale</b> (objectifs généraux + exigences initiales, puis ajouts/modifs à chaque itération), mêlées à la conception et l'implémentation. Boucles de rétroaction courtes → processus <b>léger</b>.</div>
+<div class="tablewrap"><table class="ftab"><tr><th>Choisir LINÉAIRE si…</th><th>Choisir ITÉRATIF si…</th></tr>
+<tr><td>Développement planifié et essentiellement linéaire</td><td>Développement itératif et agile</td></tr>
+<tr><td>Parties prenantes disponibles, qui connaissent leurs exigences et peuvent les spécifier dès le départ</td><td>Beaucoup d'exigences inconnues au départ, elles émergeront</td></tr>
+<tr><td>Spécification complète nécessaire comme base contractuelle (externalisation, appel d'offres)</td><td>Parties prenantes disponibles pour des boucles de rétroaction courtes</td></tr>
+<tr><td>Le régulateur exige une spécification complète et formellement publiée tôt</td><td>Durée du projet > 1 ou 2 itérations ; besoin de modifier facilement les exigences</td></tr></table></div>
+<h3>2. Facette de l'objectif : prescriptif ou exploratoire</h3>
+<div class="def"><b>Prescriptif</b> : la spécification est un <b>contrat</b> : toutes les exigences sont obligatoires. On peut l'implémenter avec peu d'interaction parties prenantes / développeurs.<br>
+<b>Exploratoire</b> : seuls les <b>objectifs</b> sont connus a priori ; les exigences concrètes sont à <b>explorer</b>.</div>
+<div class="tablewrap"><table class="ftab"><tr><th>Choisir PRESCRIPTIF si…</th><th>Choisir EXPLORATOIRE si…</th></tr>
+<tr><td>Le client exige un <b>contrat fixe</b> (fonctionnalités, périmètre, prix, délai fixes)</td><td>Les parties prenantes n'ont qu'une <b>vague idée</b> de leurs exigences</td></tr>
+<tr><td><b>Fonctionnalité et périmètre</b> priment sur coût et délais</td><td><b>Délais et coût</b> priment sur fonctionnalité et périmètre</td></tr>
+<tr><td>Le développement peut être mis en appel d'offres ou sous-traité</td><td>Parties prenantes très impliquées, retour continu ; contrat-cadre (objectifs, ressources, prix par période ou itérations)</td></tr>
+<tr><td></td><td>On ne sait pas à l'avance quelles exigences seront implémentées ni dans quel ordre</td></tr></table></div>
+<h3>3. Facette cible : spécifique au client ou orientée marché</h3>
+<div class="def"><b>Spécifique au client</b> : système commandé par un client et développé par un fournisseur <b>pour ce client</b> (ils peuvent être dans la même organisation). Le processus reflète la relation client-fournisseur.<br>
+<b>Orienté marché</b> : système développé comme <b>produit ou service pour un marché</b> (segments d'utilisateurs). L'organisation qui développe <b>dirige aussi le processus d'IE</b>.</div>
+<div class="tablewrap"><table class="ftab"><tr><th>Choisir SPÉCIFIQUE AU CLIENT si…</th><th>Choisir ORIENTÉ MARCHÉ si…</th></tr>
+<tr><td>Système utilisé surtout par l'organisation qui le commande et le paie</td><td>On veut le vendre comme produit/service sur un segment de marché</td></tr>
+<tr><td>Parties prenantes importantes surtout chez le client</td><td>Utilisateurs potentiels <b>pas identifiables individuellement</b></td></tr>
+<tr><td>On peut identifier des <b>personnes</b> pour chaque rôle</td><td>Les ingénieurs conçoivent les exigences pour les besoins <b>supposés</b> des utilisateurs ciblés</td></tr>
+<tr><td>Le client veut une spécification qui serve de <b>contrat</b></td><td>Parties prenantes principales : <b>Product Owners, marketing, designers numériques, architectes</b></td></tr></table></div>
+<h3>Conseils et mises en garde</h3>
+<ul><li>Linéaire = ne fonctionne que si un <b>processus sophistiqué de changement</b> des exigences est en place.</li>
+<li>Linéaire = <b>longues boucles de rétroaction</b> (des mois, voire des années) → il faut <b>valider intensivement</b> les exigences.</li>
+<li>Orienté marché : le <b>retour des utilisateurs</b> est le seul moyen de valider que le produit répond au segment ciblé.</li>
+<li>Agile : processus <b>itératif et exploratoire</b> ; itérations de durée fixe (<b>2 à 6 semaines</b>) ; le <b>Product Owner</b> est central.</li></ul>
+<div class="key"><b>Les facettes ne sont pas indépendantes</b> :<br>• <b>linéaire + prescriptif</b> vont souvent ensemble ;<br>• <b>exploratoire ⇄ itératif</b> (l'un va généralement avec l'autre) ;<br>• <b>orienté marché</b> ne se combine <b>pas bien</b> avec linéaire et prescriptif.</div>
+<h3>Autres considérations</h3>
+<ul><li>Meilleure compréhension commune + faible criticité → processus <b>plus simple et léger</b>.</li>
+<li>Temps/budget limités → <b>itératif et exploratoire</b>, centré sur les exigences essentielles au succès.</li>
+<li>Moins d'expérience des ingénieurs → processus <b>plus simple</b>.</li></ul>
+` },
+{ id:'i5c', title:'Ch. 5 · Configurer un processus d\'IE', sub:'Participatif, contractuel, axé produit, les 5 étapes', html:`
+<p class="lead">3 combinaisons de facettes reviennent très souvent en pratique. Il faut savoir les <b>reconnaître dans un cas</b> (c'est le cœur des questions d'examen).</p>
+<div class="fig">${FIGS.f52}</div>
+<div class="tablewrap"><table class="ftab"><tr><th></th><th>Participatif</th><th>Contractuel</th><th>Axé produit</th></tr>
+<tr><td><b>Facettes</b></td><td>Itératif, exploratoire, spécifique au client</td><td>Généralement linéaire, prescriptif, spécifique au client</td><td>Itératif, exploratoire, orienté marché</td></tr>
+<tr><td><b>Cas d'application</b></td><td>Fournisseur et client collaborent étroitement ; parties prenantes très impliquées (contexte agile)</td><td>La spécification est la <b>base contractuelle</b> pour des développeurs non impliqués, peu d'interaction après la phase exigences (appel d'offres, externalisation, cascade)</td><td>Une organisation développe un logiciel pour le <b>vendre ou le distribuer</b> comme produit/service</td></tr>
+<tr><td><b>Produits d'activités</b></td><td>Product backlog (user stories, descriptions de tâches), vision, prototypes</td><td>Spécification classique des exigences système : exigences textuelles + modèles</td><td>Product backlog, vision, prototypes, <b>retour d'information utilisateur</b></td></tr>
+<tr><td><b>Flux d'information</b></td><td>Interaction <b>continue</b> parties prenantes / PO / ingénieurs / développeurs</td><td>Surtout <b>des parties prenantes vers les ingénieurs</b> des exigences</td><td>PO, marketing, ingénieurs, designers, développeurs + retour clients/utilisateurs</td></tr>
+<tr><td><b>Exemple du cours</b></td><td>Assurance : l'unité commerciale veut un produit « attaque de pirates » ; idée floue ; IT agile ; prototype MMP</td><td>Constructeur auto : un seul ordinateur central remplace les ECU ; spécification puis appel d'offres</td><td>Entreprise de médias : refonte de l'appli d'actualités pour abonnés ; retours utilisateurs ; versions toutes les 3 semaines</td></tr></table></div>
+<div class="trap">Dans l'exemple automobile, l'implémentation est <b>itérative</b> mais le processus d'IE reste <b>contractuel</b> : le caractère itératif de l'implémentation <b>n'a pas d'incidence</b> sur le processus d'IE.</div>
+<div class="trap">Dans l'exemple des médias, il existe une relation client-fournisseur (direction / service IT interne), mais l'accent est mis sur un <b>produit pour un marché</b> → <b>axé produit</b>.</div>
+<h3>Autres processus</h3>
+<p>Parfois aucune des 3 configurations ne convient (ex. contraintes réglementaires imposant la norme <b>ISO/IEC/IEEE 29148</b>) : le processus est créé de toutes pièces par des experts, ou une configuration existante est adaptée.</p>
+<h3>Configurer un processus d'IE en 5 étapes</h3>
+<ol><li><b>Analyser les facteurs d'influence</b> (section 5.1).</li>
+<li><b>Évaluer les critères des facettes</b>, par exemple sur une échelle à 5 points : <b>--, -, 0, +, ++</b>.</li>
+<li><b>Configurer</b> : si le résultat correspond clairement à une configuration typique, la choisir ; sinon adapter, avec l'objectif de <b>réduire le risque de développer le mauvais système</b>. Ex. : cadre <b>contractuel</b> + un <b>sous-projet participatif</b> avec prototypes pour un sous-système flou.</li>
+<li><b>Déterminer les produits d'activités</b>, alignés sur ceux du processus global.</li>
+<li><b>Sélectionner les pratiques appropriées</b> (chapitres 2, 4 et 6).</li></ol>
+<div class="key">Astuce : <b>A</b>nalyser, <b>É</b>valuer, <b>C</b>onfigurer, <b>P</b>roduits, <b>P</b>ratiques.</div>
+` },
+// ================= CHAPITRE 6 =================
+{ id:'i6a', title:'Ch. 6 · Gestion des exigences et cycle de vie', sub:'Définition, pourquoi gérer, diagramme du cycle de vie', html:`
+<p class="lead">Les exigences sont <b>vivantes</b> : créées, utilisées, modifiées, supprimées. La <b>gestion des exigences</b> s'en occupe tout au long de leur vie.</p>
+<div class="def"><b>ISO/IEC/IEEE 29148</b> : activités qui <b>identifient, documentent, maintiennent, communiquent, tracent et suivent</b> les exigences tout au long du cycle de vie d'un système, produit ou service.<br>
+<b>Glossaire CPRE</b> : processus de gestion des exigences existantes et des produits d'activités liés, y compris le <b>stockage, la modification et la traçabilité</b>. Elle fait partie intégrante de l'IE.</div>
+<h3>3 niveaux de gestion</h3>
+<ul><li>Les <b>exigences individuelles</b></li><li>Les <b>produits d'activités</b> qui les contiennent (niveau le plus courant en pratique)</li><li>Le <b>système</b> lié à ces produits d'activités</li></ul>
+<p>Bases pour gérer : <b>identification unique</b>, normalisation appropriée, <b>éviter la redondance</b>, <b>dépôt central</b>, <b>accès géré</b>.</p>
+<h3>Pourquoi gérer ?</h3>
+<p>Pour que toutes les parties aient accès aux <b>bonnes versions</b>. Sinon : exigences oubliées, dépassées, mauvaises versions, relations négligées. La valeur de la gestion = <b>efficacité et efficience</b> du développement et de l'utilisation du système.</p>
+<p>Gestion <b>plus approfondie</b> quand : plus d'exigences, de parties prenantes, de développeurs ; durée de vie plus longue ; plus de modifications ; exigences de qualité plus élevées ; processus plus complexe ; normes plus strictes ; besoin d'une <b>piste d'audit</b>.</p>
+<div class="trap">Erreur fréquente : négliger la gestion au début (petite équipe, peu d'exigences), puis perdre la vue d'ensemble. Mieux vaut <b>investir dès le début</b>.</div>
+<h3>Gestion du cycle de vie (6.2)</h3>
+<p>Une exigence passe par un nombre limité d'<b>états</b>, avec des <b>transitions</b> prédéfinies :</p>
+<div class="fig">${FIGS.f61}</div>
+<ul><li>Flux normal : <b>Élucidé → Documenté → Validé → En cours de construction → Implémenté</b> (en production).</li>
+<li>Retours possibles vers <b>Élucidé</b> pendant le développement.</li>
+<li>En production : <b>Implémenté → Sous changement → Élucidé</b> (le changement repart au début), ou <b>Implémenté → Archivé → Supprimé</b> → fin.</li>
+<li>Ex. de déclencheur : passer de « En cours de construction » à « Implémenté » peut être déclenché par une <b>décision de mise en production du Product Owner</b>.</li></ul>
+<p>Complications : les produits d'activités et les exigences ont des cycles de vie <b>différents</b> (« implémenté » n'a pas de sens pour une étude de définition) ; chaque <b>rôle</b> s'intéresse à des états différents (l'ingénieur des exigences jusqu'à « validé », le chef de projet à partir de « documenté »).</p>
+<h3>La gestion du cycle de vie implique</h3>
+<ol><li>Définir des <b>modèles de cycle de vie</b> : <b>états</b>, <b>transitions autorisées</b>, <b>événements déclencheurs</b>.</li>
+<li>Veiller à ce que <b>seules les transitions autorisées</b> se produisent.</li>
+<li><b>Enregistrer</b> les états réels et les transitions effectives.</li>
+<li><b>Rendre compte</b> de ces états et transitions (tableaux de bord, rapports).</li></ol>
+<p>L'état est souvent stocké dans un <b>attribut</b> (avec dates de début/fin). En agile, il se déduit de la position dans le <b>backlog</b> ou sur le <b>tableau des tâches</b>, et de la <b>Definition of Ready / Definition of Done</b>.</p>
+<div class="key">Niveau de détail adapté : « en développement », « en production », « archivé » peuvent suffire ; projets critiques → modèle détaillé + piste d'audit.</div>
+` },
+{ id:'i6b', title:'Ch. 6 · Versions, configurations et baselines', sub:'Numéro version.incrément, 2 dimensions, 5 propriétés', html:`
+<p class="lead">Chaque modification crée une <b>nouvelle version</b>. Un ensemble cohérent de versions choisies forme une <b>configuration</b>. Une configuration stable et validée qui marque une étape = une <b>baseline</b>.</p>
+<h3>Contrôle des versions (6.3) : 2 raisons</h3>
+<ol><li>Les changements peuvent mal tourner → pouvoir <b>revenir à une version antérieure</b>.</li><li>Connaître <b>l'histoire</b> du produit d'activités (comprendre son évolution).</li></ol>
+<h3>3 mesures à mettre en place</h3>
+<ol><li>Une <b>identification de chaque version</b> (numéro de version, souvent + date).</li><li>Une <b>description claire de chaque changement</b>, liée au numéro de version.</li><li>Une <b>politique stricte de stockage</b> des versions (garder les anciennes, politique d'archivage et de nettoyage).</li></ol>
+<h3>Numéro de version = Version.Incrément</h3>
+<ul><li><b>Version</b> : commence à <b>0</b> tant que le produit est en développement ; passe à <b>1</b> à l'approbation / publication ; augmente seulement pour les <b>mises à jour majeures</b>.</li>
+<li><b>Incrément</b> : commence généralement à <b>1</b>, +1 à chaque changement visible (contenu ou texte). Un sous-incrément peut servir pour les fautes de frappe. L'incrément <b>9</b> désigne parfois la version finale juste avant approbation.</li></ul>
+<div class="trap">Un simple <b>changement d'état</b> (ex. « validé » → « en cours de construction » → « implémenté ») <b>ne change pas</b> le numéro de version s'il n'y a pas de changement de contenu ou de texte.</div>
+<p>Astuce pratique : numéroter au niveau du <b>produit d'activités</b> et laisser les exigences hériter de son numéro.</p>
+<h3>Configuration (6.4)</h3>
+<div class="def"><b>Configuration</b> : ensemble cohérent de produits d'activités logiquement liés contenant des exigences, sélectionné dans un but précis (savoir quelles exigences sont/étaient valables dans une situation).</div>
+<h3>5 propriétés d'une configuration correcte</h3>
+<ul><li><b>Connexion logique</b> : regroupées pour un objectif.</li><li><b>Cohérence</b> : pas de conflit interne, intégrable dans un système.</li><li><b>Caractère unique</b> : configuration et exigences identifiées de façon unique.</li><li><b>Inchangeabilité</b> : chaque exigence y a une version qui ne changera jamais dans cette configuration (donc une configuration n'a qu'<b>une seule version</b>, ex. 1.0).</li><li><b>Base de réinitialisation</b> : permet de revenir à une configuration précédente.</li></ul>
+<div class="key">Astuce : « <b>L</b>es <b>C</b>onfigs <b>U</b>niques <b>I</b>nchangées <b>R</b>assurent » (Logique, Cohérence, Unique, Inchangeable, Réinitialisation).</div>
+<h3>2 dimensions d'une configuration</h3>
+<ul><li><b>Dimension du produit</b> : <b>quelles exigences</b> sont incluses (ex. version française vs britannique).</li><li><b>Dimension de la version</b> : chaque exigence y est présente dans <b>exactement une version</b>. Changer une seule version = <b>nouvelle configuration</b>.</li></ul>
+<div class="fig">${FIGS.f62}</div>
+<h3>Baseline</h3>
+<div class="def"><b>Baseline</b> : configuration <b>stable, validée et contrôlée</b> qui marque une <b>étape</b> ou un point d'arrêt du projet (ex. fin de la conception avant le codage, mise en service d'une version). En agile, le <b>backlog du sprint</b> sert de référence au début de l'itération suivante.</div>
+<p>Utilité : point de départ stable pour la phase suivante, souvent <b>gelée</b> ; on peut y revenir si quelque chose tourne mal.</p>
+<div class="ex">Exemple du cours : « Le bureau de <b>Barcelone</b> a un problème de calcul : quelle version des exigences de calcul utilisent-ils ? » → sans gestion des configurations, impossible de répondre.</div>
+` },
+{ id:'i6c', title:'Ch. 6 · Attributs et vues', sub:'Les 8 attributs ISO 29148, vues sélectives, projectives, agrégées', html:`
+<p class="lead">Pour gérer les exigences, on stocke des <b>métadonnées</b> (données sur les données) appelées <b>attributs</b>. Pour présenter ces données utilement, on crée des <b>vues</b>.</p>
+<p>Questions typiques : « Quelles exigences pour la prochaine version ? », « Combien d'exigences ont une priorité élevée ? ». Un <b>schéma d'attributs</b> est défini au <b>début du projet</b>, selon les besoins d'information des parties prenantes.</p>
+<h3>Attributs suggérés par ISO/IEC/IEEE 29148</h3>
+<div class="tablewrap"><table class="ftab"><tr><th>Attribut</th><th>Signification</th></tr>
+<tr><td><b>Identification</b></td><td>Identifiant <b>unique et immuable</b> (numéro, nom, mnémonique)</td></tr>
+<tr><td><b>Priorité pour les parties prenantes</b></td><td>Importance convenue du point de vue des parties prenantes</td></tr>
+<tr><td><b>Dépendance</b></td><td>Lien avec d'autres exigences (une exigence peu prioritaire peut devoir passer avant si une prioritaire en dépend)</td></tr>
+<tr><td><b>Risque</b></td><td>Possibilité que l'implémentation cause des problèmes (dommages, coûts, retards, procès) : estimation consensuelle</td></tr>
+<tr><td><b>Source</b></td><td>D'où vient l'exigence (utile pour validation, conflits, modification, suppression)</td></tr>
+<tr><td><b>Justification</b></td><td>Pourquoi elle est nécessaire, quels objectifs elle sert</td></tr>
+<tr><td><b>Difficulté</b></td><td>Estimation de l'effort d'implémentation (planification)</td></tr>
+<tr><td><b>Type</b></td><td>Fonctionnelle, qualité ou contrainte</td></tr></table></div>
+<div class="key">Astuce : « <b>I</b>l <b>P</b>leut <b>D</b>es <b>R</b>isques, <b>S</b>ans <b>J</b>amais <b>D</b>e <b>T</b>répit » = Identification, Priorité, Dépendance, Risque, Source, Justification, Difficulté, Type.</div>
+<p>Stockage : documents, <b>tableur ou base de données</b> (lignes = exigences, colonnes = attributs), ou <b>story cards</b> en agile (rubriques = attributs).</p>
+<h3>Les vues</h3>
+<div class="def"><b>Vue</b> : moyen (souvent prédéfini) de <b>filtrer et trier</b> les données pour un <b>groupe cible</b> : ni plus, ni moins que ce dont il a besoin.</div>
+<div class="fig">${FIGS.f63}</div>
+<ul><li><b>Vue sélective</b> : une <b>sélection d'exigences</b> (des lignes) : ex. dernières versions, état validé, priorité élevée, un sous-système.</li>
+<li><b>Vue projective</b> : une <b>sélection d'attributs</b> (des colonnes) : ex. seulement ID, version, nom.</li>
+<li><b>Vue agrégée</b> : des <b>résumés, totaux, moyennes</b> : ex. 4 exigences pour les ventes, 5 pour la logistique.</li></ul>
+<div class="trap">Sélective = on filtre les <b>LIGNES</b> (quelles exigences). Projective = on filtre les <b>COLONNES</b> (quels attributs). On combine souvent les deux.</div>
+` },
+{ id:'i6d', title:'Ch. 6 · Traçabilité', sub:'Amont, aval, entre exigences, implicite vs explicite, matrice', html:`
+<p class="lead">La <b>traçabilité</b>, c'est pouvoir suivre le lien d'une exigence <b>vers son origine</b>, <b>vers ce qui l'utilise</b> et <b>vers les autres exigences</b>.</p>
+<h3>Sans traçabilité, impossible de…</h3>
+<ul><li>Prouver qu'une exigence est <b>satisfaite</b></li><li>Prouver qu'elle a été <b>implémentée</b> et par quels moyens</li><li>Démontrer la <b>conformité</b> aux lois et normes</li><li>Trouver les <b>produits d'activités manquants</b> (ex. exigences sans cas de test)</li><li>Analyser l'<b>impact d'un changement</b></li></ul>
+<p>Pour les systèmes critiques, les normes de processus <b>exigent</b> souvent la traçabilité.</p>
+<div class="fig">${FIGS.f64}</div>
+<h3>Les 3 types</h3>
+<ul><li><b>Traçabilité amont</b> (pre-RS) : <b>d'où vient</b> l'exigence ? Quelles sources (parties prenantes, documents, autres systèmes) ?</li>
+<li><b>Traçabilité aval</b> (post-RS) : <b>où est-elle utilisée</b> ? Quels livrables en dépendent (code, cas de test, procédures, manuels) ?</li>
+<li><b>Traçabilité entre les exigences</b> : dépendances (ex. exigence de qualité liée à une fonctionnelle), <b>raffinement</b> (epic → user stories → critères d'acceptation).</li></ul>
+<h3>Implicite ou explicite</h3>
+<p><b>Implicite</b> : par la structure des documents, des modèles standard ou des <b>conventions de nommage</b> (ex. <b>Req-sal-012</b> = exigence du département des ventes → traçabilité amont ; un document listant les exigences de la version du 1er juillet).</p>
+<p><b>Explicite</b> (projets complexes), à partir des identifiants uniques :</p>
+<ul><li>Attributs spécifiques comme <b>Source</b> (ISO 29148)</li><li>Références dans les documents</li><li><b>Matrice de traçabilité</b> (tableur ou base de données)</li><li><b>Hyperliens</b> de type wiki</li><li><b>Graphe de traçabilité</b></li></ul>
+<div class="tablewrap"><table class="ftab"><tr><th>Source</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th></tr><tr><td>Entretien avec Mme Smith</td><td>X</td><td></td><td>X</td><td></td></tr><tr><td>Questionnaire de synthèse</td><td></td><td>X</td><td>X</td><td>X</td></tr><tr><td>Règlement d'entreprise v17</td><td>X</td><td></td><td></td><td>X</td></tr></table></div>
+<p class="figcap">Extrait de matrice de traçabilité (type amont : sources × exigences)</p>
+<p>Gros projets avec versionnage : un <b>outil</b> de gestion des exigences est indispensable.</p>
+` },
+{ id:'i6e', title:'Ch. 6 · Gestion du changement', sub:'Accompagnement au changement, autorité, types de changements', html:`
+<p class="lead">Les changements arriveront toujours (principe agile : « bienvenue aux exigences changeantes »). Un changement est une <b>chance</b> d'avoir un meilleur système mais aussi un <b>risque</b> : il faut le <b>gérer</b>.</p>
+<p>Déclencheurs : changement de contexte, nouvelles idées, concurrents, <b>nouvelle loi</b>, hausse de la demande…</p>
+<h3>Accompagnement au changement (ITSM, Axelos) : 3 aspects</h3>
+<ol><li>S'assurer que tous les <b>risques</b> ont été correctement évalués</li><li><b>Autoriser</b> les modifications</li><li><b>Gérer la mise en œuvre</b> du changement</li></ol>
+<p>L'organisation désigne une <b>autorité</b> qui décide des changements et définit un <b>processus</b> :</p>
+<div class="fig">${FIGS.f65}</div>
+<ul><li>On commence par <b>analyser l'impact</b> (efforts, risques) : c'est là que la <b>traçabilité</b> est indispensable.</li><li>Puis <b>planifier la mise en œuvre</b>, puis décision : <b>autorisé ?</b></li><li>Oui → mettre en œuvre → revue → faut-il adapter le plan ?</li><li>Non → faut-il adapter le plan ? Si oui, on replanifie ; sinon fin.</li></ul>
+<h3>Qui décide ? Ça dépend du moment et de l'approche</h3>
+<div class="tablewrap"><table class="ftab"><tr><th>Moment</th><th>Règle</th></tr>
+<tr><td>Exigence à l'état de <b>projet</b> (brouillon)</td><td>L'<b>auteur</b> la modifie librement, pas de processus strict</td></tr>
+<tr><td>Exigence <b>publiée</b>, approche <b>linéaire</b></td><td>Analyse d'impact ; décision par la direction de projet, un comité de pilotage ou un <b>comité de contrôle des changements</b> (CCB)</td></tr>
+<tr><td>Exigence publiée, approche <b>itérative</b></td><td>Le <b>Product Owner</b> décide et ajoute le changement au <b>product backlog</b> comme nouvel élément</td></tr>
+<tr><td>Exigence <b>implémentée en production</b></td><td>Processus <b>encore plus strict</b> (impact sur utilisateurs et processus opérationnels) ; souvent un <b>comité consultatif des changements</b> (CAB) ; en DevOps, un responsable de mise en production</td></tr></table></div>
+<h3>3 types de changements (en production)</h3>
+<ul><li><b>Standard</b> : faible risque, bien compris, <b>pré-autorisé</b> (ex. changement du taux de TVA).</li><li><b>Normal</b> : sur <b>demande de changement formelle</b>, programmé, évalué, autorisé (ex. nouvel algorithme de calcul des prix).</li><li><b>Urgence</b> : dès que possible (ex. résoudre un incident) ; implique rarement une modification des exigences.</li></ul>
+` },
+{ id:'i6f', title:'Ch. 6 · Priorisation', sub:'Les 6 étapes, techniques ad hoc et analytiques, MoSCoW, Kano', html:`
+<p class="lead">Les ressources sont limitées : toutes les exigences ne peuvent pas être implémentées (en même temps). La <b>priorité</b> = niveau d'importance attribué <b>selon certains critères</b>.</p>
+<h3>Les 6 étapes</h3>
+<ol><li><b>Définir les objectifs et contraintes</b> de la priorisation (ex. valeur métier pour la prochaine version ; story points et dépendances pour la prochaine itération).</li>
+<li><b>Définir les critères d'évaluation</b> : valeur métier, urgence, effort, risques, dépendances, caractère juridiquement contraignant, préférence des parties prenantes… (un ou plusieurs).</li>
+<li><b>Définir les parties prenantes à impliquer</b> (ex. représentants métier + futurs clients ; l'équipe Scrum pour le backlog).</li>
+<li><b>Définir les exigences à prioriser</b> : seulement celles pour lesquelles on <b>a le choix</b>, à un <b>niveau d'abstraction comparable</b>.</li>
+<li><b>Choisir la technique</b> : le plus important est que les parties prenantes soient <b>d'accord sur la technique</b>, sinon elles n'accepteront pas le résultat.</li>
+<li><b>Établir les priorités</b> : appliquer les critères puis la technique ; priorités divergentes = <b>conflit</b> à résoudre (section 4.3).</li></ol>
+<h3>2 catégories de techniques</h3>
+<div class="tablewrap"><table class="ftab"><tr><th>Ad hoc</th><th>Analytiques</th></tr>
+<tr><td>Des <b>experts</b> attribuent les priorités selon leur expérience (en principe <b>un seul critère</b> : leur perception subjective)</td><td>Processus <b>systématique</b> : pondération de <b>plusieurs critères</b> (avantages, coûts, risques, temps…) → priorités calculées</td></tr>
+<tr><td>Rapide, peu coûteux, facile</td><td>Plus d'efforts et de temps, mais <b>transparent</b> → meilleure acceptation</td></tr>
+<tr><td>Ex. : classement <b>Top-10</b>, <b>MoSCoW</b>, analyse de <b>Kano</b></td><td>Attention : se mettre d'accord sur les <b>pondérations avant</b> (sinon manipulation) ; les critères sont des <b>estimations</b> (échelle ordinale faible/moyen/élevé)</td></tr></table></div>
+<div class="def"><b>MoSCoW</b> : <b>M</b>ust have (indispensable), <b>S</b>hould have (devrait), <b>C</b>ould have (pourrait), <b>W</b>on't have this time (pas cette fois).<br><b>Kano</b> : facteurs d'<b>insatisfaction</b> (de base) = indispensables ; facteurs de <b>performance</b> = souhaitables ; facteurs d'<b>enthousiasme</b> = souhaitables ou non.</div>
+<div class="trap"><b>Pseudo-précision</b> : des priorités calculées de 22,76 / 23,12 / 20,29 ne veulent pas dire grand-chose ; mieux vaut conclure qu'elles sont d'importance égale. L'effort de priorisation doit être justifié par sa valeur (<b>principe 1 : orientation vers la valeur</b>).</div>
+` },
+// ================= RESTE DU COURS =================
+{ id:'i1', title:'Ch. 1 · Introduction à l\'IE', sub:'Exigence, types, IE, partie prenante, système, tâches', html:`
+<div class="def"><b>Exigence</b> (3 sens) : 1. un <b>besoin</b> perçu par une partie prenante ; 2. une <b>capacité ou propriété</b> qu'un système doit avoir ; 3. une <b>représentation documentée</b> d'un besoin, d'une capacité ou d'une propriété.</div>
+<p>Un ensemble d'exigences représentées de façon systématique = <b>spécification des exigences</b>.</p>
+<h3>3 types d'exigences</h3>
+<ul><li><b>Fonctionnelles</b> : un résultat ou un comportement fourni par une fonction (y compris données et interactions).</li><li><b>De qualité</b> : préoccupations de qualité non couvertes par les fonctionnelles (performance, disponibilité, sécurité, fiabilité).</li><li><b>Contraintes</b> : limitent l'espace de solution au-delà du nécessaire.</li></ul>
+<div class="trap">La règle « QUOI = fonctionnelle / COMMENT = qualité » <b>induit souvent en erreur</b>. Ex. : un formulaire très détaillé (32 caractères, police 12 pts…) reste <b>fonctionnel</b> ; le <b>volume de données</b> ou la <b>vitesse de traitement</b> sont des exigences de <b>qualité</b>.</div>
+<div class="def"><b>Ingénierie des exigences (IE)</b> : approche <b>systématique et disciplinée</b> de la spécification et de la gestion des exigences, pour comprendre les désirs et besoins des parties prenantes et <b>minimiser le risque</b> de livrer un système qui n'y répond pas.<br><b>Partie prenante</b> : personne ou organisation qui <b>influence</b> les exigences d'un système ou qui est <b>impactée</b> par ce système.</div>
+<h3>Pourquoi l'IE ? Elle…</h3>
+<ul><li>réduit le risque d'échec et de modifications coûteuses (corriger tôt coûte beaucoup moins cher) ;</li><li>aide à maîtriser la complexité ;</li><li>fournit une base pour estimer effort et coût ;</li><li>est un prérequis pour bien tester.</li></ul>
+<p>Symptômes d'une IE inadéquate : précipitation (pression du calendrier), problèmes de communication, croire que les exigences sont évidentes, personnes non formées.</p>
+<h3>Où et comment ?</h3>
+<p>Systèmes <b>cyber-physiques</b> (logiciel + physique) ; <b>socio-techniques</b> (logiciel, matériel, personnes, organisation). Formes d'exigences : <b>système</b>, <b>parties prenantes</b>, <b>utilisateurs</b> (sous-ensemble), <b>domaine</b>, <b>métier</b>.</p>
+<p>Les 4 tâches principales : <b>élucidation</b> (ch. 4), <b>documentation</b> (ch. 3), <b>validation</b> (4.4), <b>gestion</b> (ch. 6), aidées par les <b>outils</b> (ch. 7).</p>
+<p>Un <b>ingénieur des exigences</b> élucide, documente, valide et/ou gère les exigences, connaît bien l'IE, et fait le pont entre problème et solutions (analyste métier, Product Owner…). Soft skills : écouter, modérer, négocier, empathie.</p>
+` },
+{ id:'i2', title:'Ch. 2 · Les 9 principes de l\'IE', sub:'Valeur, parties prenantes, compréhension, contexte…', html:`
+<ol><li><b>Orientation vers la valeur</b> : les exigences sont un moyen, pas une fin. Valeur = <b>bénéfice − coût</b>. Effort d'IE <b>inversement proportionnel au risque</b> qu'on est prêt à prendre.</li>
+<li><b>Parties prenantes</b> : satisfaire leurs désirs et besoins. Classées <b>critiques / importantes / mineures</b>. <b>Personas</b> si trop nombreuses ou inconnues.</li>
+<li><b>Compréhension partagée</b> : <b>explicite</b> (exigences documentées et acceptées) ou <b>implicite</b> (connaissances partagées, typique de l'agile). Facilitateurs : connaissance du domaine, collaboration passée, confiance… Obstacles : distance, méfiance, externalisation, grandes équipes, rotation…</li>
+<li><b>Contexte</b> : un système ne se comprend pas isolément. <b>Limite du système</b> (système / contexte), <b>limite du contexte</b> (pertinent / non pertinent), <b>périmètre</b> (ce qu'on peut façonner). Exigences et <b>hypothèses de domaine</b>.</li>
+<li><b>Problème – exigence – solution</b> : un triple entrelacement inévitable (d'où l'échec de la cascade), mais on essaie de séparer les préoccupations.</li>
+<li><b>Validation</b> : les exigences non validées sont inutiles. Valider = confirmer que ça correspond aux besoins des parties prenantes.</li>
+<li><b>Évolution</b> : modifier les exigences est le cas <b>normal</b>, pas un accident.</li>
+<li><b>Innovation</b> : il ne suffit pas d'en faire plus ; viser aussi les facteurs d'enthousiasme.</li>
+<li><b>Travail systématique et discipliné</b> : on ne peut pas s'en passer en IE.</li></ol>
+<div class="key">Astuce : « <b>V</b>ive <b>P</b>apa, <b>C</b>'est <b>C</b>ool, <b>P</b>apa <b>V</b>a <b>É</b>coute <b>I</b>nnover <b>S</b>érieusement » (Valeur, Parties prenantes, Compréhension, Contexte, Problème, Validation, Évolution, Innovation, Systématique).</div>
+<div class="trap">Erreur de traduction du manuel : il écrit « l'IE n'est donc qu'un coût ». Le sens est l'inverse : les effets économiques de l'IE sont surtout <b>indirects</b>, donc l'IE <b>n'est pas seulement un coût</b>.</div>
+` },
+{ id:'i3a', title:'Ch. 3 · Produits d\'activités, texte et gabarits', sub:'Durée de vie, niveaux, pièges, EARS, user story', html:`
+<div class="def"><b>Produit d'activités</b> (synonyme : artefact) : résultat intermédiaire ou final <b>enregistré</b>, généré dans un processus de travail.</div>
+<p>Caractéristiques : objectif, taille, représentation, <b>durée de vie</b>, stockage.</p>
+<ul><li><b>Temporaires</b> : jetés après usage (esquisse en atelier), aucune métadonnée.</li><li><b>Évolutifs</b> : se construisent en itérations ; métadonnées minimum : <b>propriétaire, statut, historique</b>.</li><li><b>Durables</b> : publiés ou en baseline ; métadonnées complètes et processus de modification élaboré.</li></ul>
+<p>Niveaux d'<b>abstraction</b> (métier → système → composants) : ne pas les <b>mélanger</b>. Niveau de <b>détail</b> selon : difficulté du problème, compréhension commune, liberté laissée aux développeurs, retours rapides, coût/valeur, normes.</p>
+<p>Aspects : <b>fonctionnels</b> (structure et données, fonction et flux, état et comportement), <b>qualité</b>, <b>contraintes</b> (techniques, juridiques, organisationnelles, culturelles, environnementales, physiques), <b>interfaces</b>.</p>
+<h3>Langage naturel : pièges</h3>
+<p>Phrases courtes, terminologie cohérente, éviter le vague. Pièges : descriptions incomplètes, <b>noms non spécifiques</b> (« les données »), conditions/comparaisons incomplètes, <b>voix passive</b>, <b>quantificateurs universels</b> (tous, jamais), <b>nominalisations</b>.</p>
+<h3>Gabarits de phrases</h3>
+<div class="def"><b>ISO 29148</b> : [&lt;Condition&gt;] &lt;Sujet&gt; &lt;Action&gt; &lt;Objets&gt; [&lt;Restriction&gt;].<br>Verbes : <b>doit</b> = obligatoire ; <b>devrait</b> = fortement souhaité ; <b>peut</b> = suggestion ; « devra » ou présent simple = déclaration factuelle, pas une exigence.</div>
+<p><b>EARS</b> : omniprésente (« Le système doit… »), <b>QUAND</b> (événement), <b>SI… ALORS</b> (comportement indésirable), <b>PENDANT QUE</b> (état), <b>LORSQUE</b> (caractéristique optionnelle).</p>
+<p><b>User story</b> (Cohn) : « En tant que &lt;rôle&gt;, je veux &lt;exigence&gt; afin de &lt;bénéfice&gt; », avec des <b>critères d'acceptation</b>.</p>
+<p>Gabarits de <b>formulaires</b> (cas d'utilisation, exigences de qualité mesurables) et de <b>documents</b> (spécification structurée).</p>
+` },
+{ id:'i3b', title:'Ch. 3 · Modèles et diagrammes UML', sub:'Contexte (DFD, cas d\'utilisation), classes, activité, états, séquence', html:`
+<p class="lead">Un <b>modèle</b> = représentation abstraite d'une partie de la réalité (existante ou à créer). Sa représentation graphique = un <b>diagramme</b>.</p>
+<p><b>Syntaxe</b> = les symboles et leurs règles de combinaison ; <b>sémantique</b> = leur signification. Modèle <b>descriptif</b> (réalité actuelle) vs <b>prescriptif</b> (réalité future souhaitée). 3 propriétés : un <b>but</b>, une <b>représentation</b> de la réalité, une <b>réduction</b> (par agrégation ou sélection).</p>
+<div class="tablewrap"><table class="ftab"><tr><th>Avantages des modèles</th><th>Limites</th></tr>
+<tr><td>Plus faciles à comprendre et retenir</td><td>Cohérence difficile entre plusieurs modèles</td></tr>
+<tr><td>Un seul aspect → moins de charge cognitive</td><td>Il faut intégrer les infos de plusieurs modèles</td></tr>
+<tr><td>Syntaxe restreinte → moins d'ambiguïtés</td><td>Surtout pour les exigences <b>fonctionnelles</b> (pas qualité/contraintes)</td></tr>
+<tr><td>Analyse automatisée possible</td><td>Tout ne peut pas être exprimé → <b>toujours accompagner de langage naturel</b></td></tr></table></div>
+<p>3 perspectives : <b>structure et données</b>, <b>fonction et flux</b>, <b>état et comportement</b>.</p>
+<h3>Modèle de contexte (DFD)</h3>
+<div class="fig">${FIGS.f35}</div>
+<p>Terminateur qui fournit des infos = <b>source</b> ; qui reçoit = <b>puits</b> (un même terminateur peut être les deux). Pas de détail sur le « comment » (mail, formulaire).</p>
+<h3>Diagramme de cas d'utilisation</h3>
+<div class="fig">${FIGS.f36}</div>
+<p>Nom = <b>verbe + nom</b>. L'association indique seulement que l'acteur reçoit le bénéfice : <b>pas de direction ni de flux</b> (contrairement au DFD). Chaque cas a aussi une <b>spécification textuelle</b> (préconditions, déclencheur, postconditions…).</p>
+<h3>Diagramme de classes</h3>
+<div class="fig">${FIGS.f38}</div>
+<p>Classe, attribut (avec type), association, <b>multiplicités</b> : 0..1, 0..*, 1..*, 7, 1. Rôle. Ce qui décrit un <b>comportement</b> (« si le stock est insuffisant, envoyer un travail d'impression ») <b>ne peut pas</b> être modélisé dans un diagramme de classes.</p>
+<h3>Diagramme d'activité</h3>
+<div class="fig">${FIGS.f311}</div>
+<p>Nœud de départ, actions, flux de contrôle, nœud final ; <b>décision</b> (avec gardes) et <b>fusion</b> ; <b>bifurcation</b> (1 flux → plusieurs flux simultanés) et <b>jonction</b> (plusieurs flux simultanés → 1). Flux de base, alternatif, <b>exceptionnel</b>.</p>
+<h3>Diagramme d'états</h3>
+<div class="fig">${FIGS.f313}</div>
+<p>Transition = <b>événement [condition] / activité</b>. Une transition peut ramener au <b>même état</b> (Choisi, sélection incomplète). Le diagramme de classes donne les valeurs possibles du statut, mais <b>pas l'ordre</b> des changements : c'est le rôle du diagramme d'états.</p>
+<h3>Diagramme de séquence</h3>
+<div class="fig">${FIGS.f317}</div>
+<p>Hors examen CPRE Fondation (avec SysML, stories de domaine et modèles d'objectifs ET/OU), mais utile à connaître.</p>
+` },
+{ id:'i3c', title:'Ch. 3 · Glossaire, documents, prototypes, qualité', sub:'Règles du glossaire, prototypes, critères de qualité', html:`
+<h3>Glossaire</h3>
+<p>Définit tous les termes pertinents, abréviations, acronymes ; indique les <b>synonymes</b> ; évite ou marque les <b>homonymes</b>. Géré <b>de façon centralisée</b> (une personne ou petit groupe), parties prenantes impliquées, utilisation <b>obligatoire</b>, accès en lecture pour tous.</p>
+<h3>Documents</h3>
+<p>Spécification des exigences des parties prenantes, des utilisateurs, du système, métier ; document de vision ; product backlog ; sprint backlog ; story map. Structure selon : processus, type de projet, contrat, taille.</p>
+<h3>Prototypes</h3>
+<ul><li><b>Exploratoires</b> : compréhension commune, clarifier/valider ; utilisés en IE.</li><li><b>Expérimentaux</b> (breadboards) : faisabilité technique ; <b>pas utilisés en IE</b>.</li><li><b>Évolutifs</b> : systèmes pilotes qui deviennent le système (agile).</li></ul>
+<p>Fidélité : <b>wireframes</b> (basse, papier), <b>maquettes</b> (moyenne, écrans et clics sans fonctionnalité), <b>prototypes natifs</b> (haute).</p>
+<h3>Critères de qualité</h3>
+<p><b>Exigence individuelle</b> : adéquate, nécessaire, sans ambiguïté, complète, compréhensible, <b>vérifiable</b>. <b>Produit d'activités</b> : cohérent, non redondant, complet, modifiable, <b>traçable</b>, conforme.</p>
+` },
+{ id:'i4a', title:'Ch. 4 · Sources et élucidation', sub:'Parties prenantes, documents, systèmes ; Kano ; techniques', html:`
+<p>3 sources : <b>parties prenantes</b>, <b>documents</b>, <b>autres systèmes</b>.</p>
+<h3>Modèle de Kano</h3>
+<ul><li><b>Basiques</b> (insatisfaction, implicites) : absents → très mécontent ; présents → normal.</li><li><b>Performance</b> (conscientes) : plus il y en a, plus on est satisfait.</li><li><b>Enthousiasme</b> (inconscientes) : surprise positive ; avec le temps, ils deviennent performance puis basiques.</li></ul>
+<h3>Techniques de collecte</h3>
+<ul><li><b>Interview</b> : interviews, questionnaires.</li><li><b>Collaboration</b> : ateliers, IE basée sur le crowd.</li><li><b>Observation</b> : observation sur le terrain, apprentissage.</li><li><b>Basées sur les artefacts</b> : archéologie du système, analyse de documents, analyse du retour d'information, réutilisation des exigences.</li></ul>
+<h3>Conception et génération d'idées</h3>
+<p>Créativité (brainstorming, analogie) et conception (prototypage, scénarios et storyboards, empathie).</p>
+` },
+{ id:'i4b', title:'Ch. 4 · Conflits et validation', sub:'Types de conflits, techniques de résolution, validation', html:`
+<h3>Résoudre un conflit</h3>
+<p>Étapes : <b>identifier</b>, <b>analyser</b>, <b>résoudre</b>, <b>documenter</b> la résolution.</p>
+<p>Types : conflit de <b>sujet</b>, de <b>données</b>, d'<b>intérêts</b>, de <b>valeurs</b>, <b>relationnel</b>, <b>structurel</b>.</p>
+<p>Techniques : <b>accord</b>, <b>compromis</b>, <b>vote</b>, <b>le chef a toujours raison</b> (passer outre), <b>définition de variantes</b> ; techniques auxiliaires : considérer tous les faits (CAF), points forts/points faibles (PMI), variantes de la <b>matrice de décision</b>.</p>
+<h3>Validation</h3>
+<p>Aspects : impliquer les bonnes parties prenantes, <b>séparer</b> l'identification et la correction des défauts, <b>répéter</b> la validation.</p>
+<p>Techniques : <b>revues</b> (informelles ; formelles : relectures techniques, inspections), <b>exploratoires</b> (prototypage, tests alpha et bêta), <b>développement d'échantillons</b>.</p>
+` },
+{ id:'i7', title:'Ch. 7 · Les outils', sub:'Ce que font les outils, comment les introduire', html:`
+<p>Les outils aident à : <b>gérer</b> les exigences (attributs, priorisation, cycle de vie, versions, configurations, changements, traçabilité), gérer le <b>processus</b> d'IE, <b>documenter</b> les connaissances, <b>modéliser</b>, <b>collaborer</b>.</p>
+<h3>Introduire un outil</h3>
+<ul><li>Prendre en compte <b>tous les coûts du cycle de vie</b>, pas seulement la licence.</li><li>Considérer les <b>ressources</b> nécessaires.</li><li>Réduire les risques par des <b>projets pilotes</b> (projet non critique, en parallèle d'un projet existant, projet fictif, import d'un projet terminé).</li><li>Évaluer selon des <b>critères définis</b> (perspectives projet, processus, utilisateur, produit, fournisseur, économique, architecture).</li><li><b>Former</b> les employés.</li></ul>
+` }
+  ],
+});
+(function(){
+  var S = SUBJECTS[SUBJECTS.length - 1];
+  S.parts = [
+    { id:'c56', label:'Chapitres 5 et 6 · 80 % du test', chapters:['i5a','i5b','i5c','i6a','i6b','i6c','i6d','i6e','i6f'], blanc:'Examen blanc' },
+    { id:'reste', label:'Le reste du cours', chapters:['i1','i2','i3a','i3b','i3c','i4a','i4b','i7'], blanc:'Examen blanc' },
+  ];
+  S.focus = S.parts[0];
+})();
+
+// Explications très simples — Outils d'ingénierie des besoins
+SIMPLE.i5a = `
+<p class="lead">Avant de construire une maison, tu ne fais pas pareil pour une cabane de jardin et pour un hôpital. En IE c'est pareil : <b>on adapte la façon de travailler</b> (le processus) au projet.</p>
+<p><b>IE</b> = ingénierie des exigences = l'art de comprendre <b>ce que les gens veulent</b> du futur logiciel, de l'écrire et de le suivre.</p>
+<p>Avant de choisir comment travailler, on regarde la <b>situation</b>. Ce sont les <b>facteurs d'influence</b>. Pose-toi ces questions :</p>
+<ul><li><b>Comment travaille le reste du projet ?</b> En cascade ou en agile ? L'IE doit suivre le même rythme. (adéquation au processus global)</li>
+<li><b>Qui commande, qui paie, qui utilise ? Y a-t-il un contrat ? Se fait-on confiance ?</b> (contexte du développement). Pas confiance → on écrit tout en détail.</li>
+<li><b>Les clients sont-ils disponibles et savent-ils ce qu'ils veulent ?</b> S'ils ne savent pas → il faudra <b>explorer</b> avec eux.</li>
+<li><b>Se comprend-on déjà bien ?</b> Oui → processus <b>léger</b>.</li>
+<li><b>Est-ce compliqué ou dangereux ?</b> (avion, hôpital) → spécification <b>détaillée</b> et beaucoup de vérifications.</li>
+<li><b>Y a-t-il des obligations imposées ?</b> (une norme, un régulateur) = contraintes.</li>
+<li><b>A-t-on peu de temps ou d'argent ?</b> → processus <b>léger et itératif</b> : on fait d'abord le plus important.</li>
+<li><b>Les besoins vont-ils beaucoup changer ?</b> → <b>itératif</b>.</li>
+<li><b>L'équipe est-elle expérimentée ?</b> Sinon, rester <b>simple</b>.</li></ul>
+<div class="key">À retenir : il n'y a <b>pas de processus parfait universel</b>. On <b>analyse d'abord</b> la situation, puis on <b>configure</b>.</div>`;
+
+SIMPLE.i5b = `
+<p class="lead">Imagine une table de mixage avec <b>3 boutons</b>. Chaque bouton a <b>2 positions</b>. Régler les 3 boutons = choisir ton processus.</p>
+<div class="fig">${FIGS.f51}</div>
+<p><b>Bouton 1 · le temps (Durée)</b></p>
+<ul><li><b>Linéaire</b> : on écrit <b>toutes</b> les exigences <b>au début</b>, une fois pour toutes. Comme une liste de courses complète avant d'aller au magasin. Lourd.</li>
+<li><b>Itératif</b> : on écrit un peu, on construit un peu, on recommence. Comme cuisiner en goûtant au fur et à mesure. Léger.</li></ul>
+<p><b>Bouton 2 · l'objectif</b></p>
+<ul><li><b>Prescriptif</b> : le document d'exigences est un <b>contrat</b>. Tout ce qui est écrit doit être fait. « Je veux exactement ça ».</li>
+<li><b>Exploratoire</b> : on connaît seulement le <b>but</b>, on <b>découvre</b> les exigences en chemin. « Je veux un truc pour gagner du temps, on verra quoi ».</li></ul>
+<p><b>Bouton 3 · la cible</b></p>
+<ul><li><b>Spécifique au client</b> : on fait le logiciel <b>pour un client précis</b> qu'on connaît (sur mesure, comme un costume chez le tailleur).</li>
+<li><b>Orienté marché</b> : on fait un <b>produit à vendre à plein de gens</b> qu'on ne connaît pas personnellement (comme un vêtement en magasin, une appli sur l'App Store).</li></ul>
+<div class="key"><b>Les boutons s'influencent</b> : linéaire va avec prescriptif ; exploratoire va avec itératif ; un produit pour le marché ne va pas bien avec linéaire + prescriptif.</div>
+<div class="trap">Piège classique : « Les délais et le coût sont plus importants que les fonctionnalités » → <b>exploratoire</b>. « Les fonctionnalités sont plus importantes que coût et délais » → <b>prescriptif</b>.</div>
+<p>Agile = itératif + exploratoire, avec des itérations de <b>2 à 6 semaines</b> et un <b>Product Owner</b> au centre.</p>`;
+
+SIMPLE.i5c = `
+<p class="lead">Il existe 3 réglages « tout faits » qu'on rencontre tout le temps. À l'examen, on te décrit une situation et tu dois dire lequel choisir.</p>
+<div class="fig">${FIGS.f52}</div>
+<p><b>1. Participatif</b> = itératif + exploratoire + pour un client.<br>Le client et l'équipe travaillent <b>main dans la main</b>, en agile. Le client a une idée floue.<br><i>Exemple : une assurance veut un nouveau produit contre les cyberattaques, sans savoir exactement comment.</i></p>
+<p><b>2. Contractuel</b> = linéaire + prescriptif + pour un client.<br>On écrit un <b>gros cahier des charges</b>, puis on le donne à <b>quelqu'un d'autre</b> (appel d'offres, sous-traitance) qui le réalise.<br><i>Exemple : un constructeur auto fait écrire la spécification d'un ordinateur central pour ses voitures, puis lance un appel d'offres.</i></p>
+<p><b>3. Axé produit</b> = itératif + exploratoire + pour le marché.<br>On fait un <b>produit à vendre</b>, on écoute les <b>retours des utilisateurs</b>, le Product Owner et le marketing décident.<br><i>Exemple : un journal refait son appli d'actualités pour ses abonnés.</i></p>
+<div class="key">Truc : « Il y a un <b>contrat / appel d'offres</b> » → contractuel. « Client précis + <b>agile</b> + idée floue » → participatif. « On <b>vend</b> à des utilisateurs qu'on ne connaît pas » → axé produit.</div>
+<p><b>Les 5 étapes pour configurer</b> : 1. Analyser les facteurs, 2. Évaluer les critères (--, -, 0, +, ++), 3. Configurer, 4. Choisir les produits d'activités, 5. Choisir les pratiques.</p>`;
+
+SIMPLE.i6a = `
+<p class="lead">Une exigence, c'est comme un <b>colis</b> : on veut savoir à tout moment <b>où il en est</b>. La gestion des exigences, c'est le suivi de colis des exigences.</p>
+<p><b>Gérer les exigences</b> = les ranger, les identifier, les retrouver, les modifier proprement, savoir d'où elles viennent, pendant <b>toute leur vie</b>.</p>
+<p>Si on ne gère pas : quelqu'un travaille sur une <b>vieille version</b>, une exigence est <b>oubliée</b>… Plus le projet est gros, long, réglementé, plus il faut gérer sérieusement.</p>
+<p><b>Le cycle de vie</b> : une exigence passe par des <b>états</b> (comme un colis : préparé, expédié, livré).</p>
+<div class="fig">${FIGS.f61}</div>
+<ul><li>Elle naît : on la trouve (<b>élucidée</b>), on l'écrit (<b>documentée</b>), on vérifie qu'elle est bonne (<b>validée</b>), on la code (<b>en cours de construction</b>).</li>
+<li>Elle travaille : elle est dans le logiciel (<b>implémentée</b>).</li>
+<li>Si on veut la changer : <b>sous changement</b>, puis elle repart au début (<b>élucidée</b>).</li>
+<li>Elle prend sa retraite : <b>archivée</b>, puis <b>supprimée</b>.</li></ul>
+<div class="key">Gérer le cycle de vie = 1. définir les états et les passages autorisés, 2. empêcher les passages interdits, 3. noter les états réels, 4. en rendre compte.</div>`;
+
+SIMPLE.i6b = `
+<p class="lead">Comme un document Word : <b>v0.1, v0.2… v1.0</b>. Chaque modification = <b>nouvelle version</b>.</p>
+<p><b>Pourquoi garder les versions ?</b> 1. Pour <b>revenir en arrière</b> si un changement était une erreur. 2. Pour connaître <b>l'histoire</b>.</p>
+<p><b>Pour bien faire</b> : un numéro pour chaque version, une description de ce qui a changé, et on stocke les anciennes versions.</p>
+<p><b>Le numéro</b> : premier chiffre = <b>version</b> (0 tant que c'est un brouillon, 1 quand c'est approuvé, puis +1 pour un gros changement) ; deuxième chiffre = <b>incrément</b> (+1 à chaque petit changement).</p>
+<div class="trap">Si seul l'<b>état</b> change (validé → implémenté) sans toucher au texte, le numéro <b>ne change pas</b>.</div>
+<p><b>Configuration</b> = une <b>photo</b> d'un ensemble d'exigences, chacune dans <b>une version précise</b>. Exemple : « ce qui tourne en production à Barcelone ». Si on change ne serait-ce qu'une version, c'est une <b>autre</b> photo.</p>
+<div class="fig">${FIGS.f62}</div>
+<p>2 dimensions : <b>quelles</b> exigences (produit) et <b>quelle version</b> de chacune (version).</p>
+<p><b>Baseline</b> = une photo <b>officielle</b>, validée et gelée, qui marque une <b>étape</b> (ex. avant de commencer à coder). Si tout part en vrille, on repart de là. En agile : le sprint backlog.</p>`;
+
+SIMPLE.i6c = `
+<p class="lead">Imagine un <b>tableau Excel</b> : chaque <b>ligne</b> est une exigence, chaque <b>colonne</b> est une info sur elle. Ces colonnes, ce sont les <b>attributs</b>.</p>
+<p>Les 8 attributs conseillés par la norme ISO 29148 : <b>identifiant</b> unique, <b>priorité</b>, <b>dépendance</b>, <b>risque</b>, <b>source</b> (d'où elle vient), <b>justification</b> (pourquoi), <b>difficulté</b> (effort), <b>type</b> (fonctionnelle / qualité / contrainte).</p>
+<p>Personne ne veut lire le tableau en entier. On fait des <b>vues</b> = le tableau filtré pour un public précis.</p>
+<div class="fig">${FIGS.f63}</div>
+<ul><li><b>Sélective</b> : je garde <b>certaines lignes</b> (ex. seulement les exigences du service Vente).</li>
+<li><b>Projective</b> : je garde <b>certaines colonnes</b> (ex. seulement ID, version, nom, type). Comme un projecteur qui n'éclaire qu'une partie.</li>
+<li><b>Agrégée</b> : je fais des <b>totaux</b> (ex. 5 fonctionnelles, 2 qualité, 2 contraintes).</li></ul>`;
+
+SIMPLE.i6d = `
+<p class="lead">La traçabilité, c'est comme la <b>traçabilité de la viande</b> au supermarché : on sait de quelle ferme elle vient et dans quel magasin elle est vendue.</p>
+<div class="fig">${FIGS.f64}</div>
+<ul><li><b>Amont</b> = <b>d'où vient</b> l'exigence ? (qui l'a demandée, quel document, quel système)</li>
+<li><b>Aval</b> = <b>où va</b> l'exigence ? (quel code, quels tests, quels manuels)</li>
+<li><b>Entre exigences</b> = quels <b>liens</b> entre elles ? (une grosse exigence découpée en petites, une exigence qui dépend d'une autre)</li></ul>
+<p><b>À quoi ça sert ?</b> Prouver qu'une exigence est bien faite, prouver qu'on respecte la loi, trouver ce qui manque (des exigences sans test), et surtout <b>mesurer l'impact d'un changement</b>.</p>
+<p><b>Implicite</b> = on le devine grâce aux noms ou à la structure (Req-<b>sal</b>-012 → vient des ventes). <b>Explicite</b> = on l'écrit vraiment : attribut Source, références, <b>matrice de traçabilité</b>, liens, graphe.</p>`;
+
+SIMPLE.i6e = `
+<p class="lead">Changer une exigence, c'est comme <b>changer le plan d'une maison en construction</b> : possible, mais il faut vérifier ce que ça casse et qui a le droit de décider.</p>
+<div class="fig">${FIGS.f65}</div>
+<p>Le chemin : <b>1. analyser l'impact</b> (grâce à la traçabilité), <b>2. planifier</b>, <b>3. décider</b> (autorisé ?), <b>4. mettre en œuvre</b>, <b>5. faire une revue</b>, et ajuster le plan si besoin.</p>
+<p><b>Qui décide ?</b></p>
+<ul><li>Brouillon : <b>l'auteur</b>, librement.</li><li>Publiée, projet en cascade : un <b>comité</b> (comité de contrôle des changements).</li><li>Publiée, projet agile : le <b>Product Owner</b>, qui l'ajoute au backlog.</li><li>Déjà en production : processus <b>encore plus strict</b>.</li></ul>
+<p><b>3 types de changements en production</b> : <b>standard</b> (petit, connu, déjà autorisé, ex. taux de TVA), <b>normal</b> (demande formelle, évalué, ex. nouveau calcul de prix), <b>urgence</b> (tout de suite, ex. panne).</p>`;
+
+SIMPLE.i6f = `
+<p class="lead">Tu ne peux pas tout faire : comme avec un petit budget de courses, il faut <b>choisir ce qui passe en premier</b>.</p>
+<p><b>Les 6 étapes</b> : 1. pourquoi on priorise (objectifs, contraintes), 2. selon quels critères, 3. avec qui, 4. quelles exigences (seulement celles où on a le choix), 5. quelle technique (tout le monde doit être d'accord dessus), 6. on priorise.</p>
+<p><b>Ad hoc</b> = un expert décide « au feeling » (rapide). Ex. : Top-10, <b>MoSCoW</b> (Must, Should, Could, Won't).<br><b>Analytique</b> = on calcule avec plusieurs critères pondérés (plus long, mais plus clair et mieux accepté).</p>
+<div class="trap">Ne pas tomber dans la <b>fausse précision</b> : 22,76 contre 23,12, c'est pareil !</div>`;
+
+SIMPLE.i1 = `
+<p class="lead">Une <b>exigence</b>, c'est ce que le futur système doit faire ou être. L'<b>ingénierie des exigences</b>, c'est le travail pour les trouver, les écrire, les vérifier et les gérer.</p>
+<p>3 sortes : <b>fonctionnelle</b> (ce que fait le système : « calculer la facture »), <b>qualité</b> (à quel point il le fait bien : rapide, sûr, disponible), <b>contrainte</b> (une limite imposée : « doit tourner sur Linux », « respecter le RGPD »).</p>
+<p><b>Partie prenante</b> = toute personne ou organisation qui influence le système ou qui est touchée par lui.</p>
+<p>Pourquoi c'est utile : corriger une erreur au début coûte beaucoup moins cher qu'à la fin.</p>`;
+
+SIMPLE.i2 = `
+<p class="lead">9 règles de bon sens pour bien faire l'IE.</p>
+<ol><li><b>Valeur</b> : on écrit des exigences seulement si ça rapporte plus que ça ne coûte.</li><li><b>Parties prenantes</b> : on travaille pour satisfaire les gens concernés.</li><li><b>Compréhension partagée</b> : tout le monde doit comprendre la même chose.</li><li><b>Contexte</b> : un système vit dans un environnement, il faut le regarder.</li><li><b>Problème, exigence, solution</b> sont mélangés, mais on essaie de les séparer dans sa tête.</li><li><b>Validation</b> : une exigence non vérifiée ne sert à rien.</li><li><b>Évolution</b> : les exigences changent, c'est normal.</li><li><b>Innovation</b> : ne pas juste noter ce qu'on dit, proposer mieux.</li><li><b>Travail systématique</b> : être rigoureux.</li></ol>`;
+
+SIMPLE.i3a = `
+<p class="lead">Un <b>produit d'activités</b>, c'est tout ce qu'on produit en travaillant : une user story, un schéma, un document.</p>
+<p>Durée de vie : <b>temporaire</b> (un brouillon jeté), <b>évolutif</b> (qui grandit), <b>durable</b> (officiel, publié).</p>
+<p>Pour bien écrire : phrases courtes, mots précis, pas de « tous / jamais », pas de voix passive.</p>
+<p><b>User story</b> : « En tant que <i>client</i>, je veux <i>suivre ma commande</i> afin de <i>savoir quand elle arrive</i> ».</p>
+<p><b>doit</b> = obligatoire · <b>devrait</b> = très souhaité · <b>peut</b> = suggestion.</p>`;
+
+SIMPLE.i3b = `
+<p class="lead">Un dessin vaut mieux qu'un long texte. Les <b>diagrammes</b> montrent les exigences en image.</p>
+<ul><li><b>Contexte (DFD)</b> : le système au milieu, ceux qui lui parlent autour, des flèches pour ce qui circule.</li><li><b>Cas d'utilisation</b> : des bonshommes (acteurs) reliés à des ovales (ce que le système leur permet de faire).</li><li><b>Classes</b> : les « choses » à mémoriser (Client, Commande, Livre) et leurs liens, avec des nombres (1, 1..*).</li><li><b>Activité</b> : un organigramme des étapes, avec des losanges pour les choix.</li><li><b>États</b> : les étapes de vie d'un objet (Nouveau, Validé, Envoyé, Payé…).</li></ul>
+<div class="fig">${FIGS.f313}</div>
+<p>Un diagramme ne dit pas tout : on l'accompagne toujours de <b>texte</b>.</p>`;
+
+SIMPLE.i3c = `
+<p><b>Glossaire</b> = le dictionnaire du projet, pour que tout le monde utilise les mêmes mots.</p>
+<p><b>Prototype</b> = une version d'essai pour montrer et vérifier : <b>wireframe</b> (dessin), <b>maquette</b> (écrans cliquables sans vraie fonction), <b>prototype natif</b> (qui marche vraiment en partie).</p>
+<p>Une bonne exigence est : <b>adéquate</b>, <b>nécessaire</b>, <b>sans ambiguïté</b>, <b>complète</b>, <b>compréhensible</b>, <b>vérifiable</b>.</p>`;
+
+SIMPLE.i4a = `
+<p>Où trouver les exigences ? Auprès des <b>gens</b>, dans les <b>documents</b>, dans les <b>autres systèmes</b>.</p>
+<p><b>Kano</b> : les <b>basiques</b> (s'ils manquent on est furieux, ex. les freins d'une voiture), la <b>performance</b> (plus il y en a, mieux c'est, ex. l'autonomie), l'<b>enthousiasme</b> (la bonne surprise qu'on n'attendait pas).</p>
+<p>Comment les trouver : <b>interviews</b>, <b>ateliers</b>, <b>observation</b>, <b>analyse de documents</b>, <b>brainstorming</b>, <b>prototypes</b>…</p>`;
+
+SIMPLE.i4b = `
+<p><b>Conflit</b> : deux personnes veulent des choses incompatibles. Solutions : se mettre <b>d'accord</b>, faire un <b>compromis</b>, <b>voter</b>, laisser <b>le chef</b> décider, ou faire <b>deux variantes</b>.</p>
+<p><b>Valider</b> = vérifier que les exigences correspondent vraiment aux besoins : relectures, inspections, prototypes, tests alpha/bêta.</p>`;
+
+SIMPLE.i7 = `
+<p>Les <b>outils</b> d'IE aident à stocker, suivre, tracer, modéliser et partager les exigences.</p>
+<p>Avant d'en acheter un : penser à <b>tous les coûts</b> (pas seulement la licence), tester sur un <b>projet pilote</b>, l'évaluer avec des <b>critères</b>, et <b>former</b> les gens.</p>`;
+
+// Questions — Outils d'ingénierie des besoins (CPRE FL). F('fxx') attache un diagramme à la question SUIVANTE.
+// ===== 5.1 Facteurs d'influence =====
+Q('oib','i5a',"Selon le manuel, existe-t-il un processus d'IE unique et éprouvé applicable à tous les projets ?",["Non : il faut configurer un processus sur mesure selon la situation","Oui : le processus contractuel","Oui : le processus agile Scrum","Oui : celui de la norme ISO/IEC/IEEE 29148"],"Il n'existe pas de processus d'IE unique : on le configure après analyse des facteurs d'influence.");
+Q('oib','i5a',"Que doit-on faire AVANT de configurer un processus d'IE ?",["Analyser les facteurs d'influence","Choisir l'outil de gestion des exigences","Rédiger la spécification complète","Établir la baseline"],"Étape 1 : analyser les facteurs d'influence (section 5.1).");
+Q('oib','i5a',"Les facteurs d'influence jouent deux rôles. Lesquels ?",["Ils informent la configuration du processus et limitent l'espace des configurations possibles","Ils fixent le prix et les délais du projet","Ils remplacent les facettes du processus","Ils définissent les attributs des exigences"],"Ex. : parties prenantes floues → choisir l'exploration (informe) ; parties prenantes dispo seulement au début → pas de retour continu (limite).");
+Q('oib','i5a',"Les parties prenantes principales ne sont disponibles qu'au tout début du projet. Quelle conséquence ?",["Un processus qui repose sur un retour d'information continu de leur part n'est pas adapté","Il faut obligatoirement un processus participatif","Le processus d'IE doit être orienté marché","Il faut abandonner la validation"],"La disponibilité des parties prenantes limite les configurations possibles.");
+Q('oib','i5a',"Moins les parties prenantes savent exprimer clairement leurs besoins…",["…plus le processus d'IE doit tenir compte de l'exploration des besoins","…plus le processus doit être prescriptif","…plus la spécification doit être faite d'avance","…moins il faut de validation"],"Capacité des parties prenantes : besoins flous → exploration.");
+Q('oib','i5a',"Plus la compréhension commune entre parties prenantes, ingénieurs et développeurs est bonne…",["…plus le processus d'IE peut être léger","…plus le processus doit être lourd","…plus il faut de comités de changement","…plus il faut une spécification contractuelle"],"Bonne compréhension commune → IE peu nécessaire → processus léger.");
+Q('oib','i5a',"Le client et le fournisseur ne se font pas confiance. Que dit le manuel ?",["Les exigences doivent être spécifiées de manière plus détaillée","Il faut choisir un processus exploratoire","Il faut supprimer le contrat","Il faut réduire la validation"],"Facteur « confiance » du contexte de développement.");
+Q('oib','i5a',"Le système à développer est critique en termes de sûreté. Que doit permettre le processus d'IE ?",["Une spécification détaillée des exigences critiques, avec modèles formels ou semi-formels et une validation solide","Un processus le plus léger possible","Une implémentation sans spécification","Uniquement des user stories sans critères d'acceptation"],"Complexité et criticité → détail, modèles, validation (prototypes, vérification de modèles).");
+Q('oib','i5a',"Un organisme de réglementation impose la création de certains produits d'activités. De quel facteur d'influence s'agit-il ?",["Les contraintes","La volatilité des exigences","La compréhension commune","L'expérience des ingénieurs"],"Contraintes = imposées explicitement par le client ou un régulateur.");
+Q('oib','i5a',"Le calendrier et le budget sont très serrés. Quel processus le manuel suggère-t-il en général ?",["Un processus léger, de préférence itératif pour prioriser et implémenter le plus important","Un processus linéaire et lourd","Un processus contractuel avec appel d'offres","Aucun processus d'IE"],"Temps et budget serrés → léger + itératif.");
+Q('oib','i5a',"Beaucoup d'exigences risquent de changer. Quel processus est conseillé ?",["Un processus itératif, adapté aux changements","Un processus linéaire","Un processus prescriptif","Un processus sans gestion du changement"],"Volatilité des exigences → itératif.");
+Q('oib','i5a',"Les ingénieurs des exigences sont peu expérimentés. Que recommande le manuel ?",["Choisir un processus assez simple qu'ils peuvent bien gérer","Choisir le processus le plus sophistiqué pour les former","Ne pas faire d'IE","Confier l'IE aux testeurs"],"Mieux vaut simple et bien fait que sophistiqué et mal fait.");
+Q('oib','i5a',"Le processus global est linéaire et attend une spécification complète et un glossaire à la fin de la phase des exigences. Que doit faire le processus d'IE ?",["S'intégrer dans la phase des exigences et produire ces deux produits d'activités","Rester itératif quoi qu'il arrive","Produire uniquement un backlog","Ignorer le processus global"],"Facteur « adéquation au processus global » : mêmes produits d'activités et même terminologie.");
+Q('oib','i5a',"Pourquoi aligner la terminologie du processus d'IE sur celle du processus global ?",["Pour éviter les confusions et faciliter l'introduction et la formation","Pour réduire le prix des licences","Pour supprimer le glossaire","Pour rendre le processus orienté marché"],"Harmoniser surtout les noms des produits d'activités.");
+L('oib','i5a',"Citez les 4 éléments à analyser dans le « contexte du développement ».",["Relation client-fournisseur-utilisateur","Type de développement","Contrat","Confiance"],4,"Retiens : QUI (relation), QUOI (type), PAPIER (contrat), CONFIANCE.");
+M('oib','i5a',"Lesquels sont des facteurs d'influence du processus d'IE cités par le manuel ?",["Volatilité des exigences","Expérience des ingénieurs des exigences","Temps et budget disponibles","Nombre de lignes de code prévu","Couleur de l'interface"],[0,1,2],"Les 9 : adéquation au processus global, contexte, disponibilité/capacité des parties prenantes, compréhension commune, complexité/criticité, contraintes, temps et budget, volatilité, expérience.");
+M('oib','i5a',"Quels sont des types de développement cités dans le contexte du développement ?",["Un fournisseur développe un système pour un client spécifique","Une organisation développe un produit pour le vendre à de nombreux clients","Un fournisseur configure un système à partir de composants prêts à l'emploi","Un fournisseur améliore un produit existant","Un client développe seul sans aucune exigence"],[0,1,2,3],"Les 4 types de développement du manuel.");
+// ===== 5.2 Facettes =====
+Q('oib','i5b',"Combien de facettes et d'instances le manuel utilise-t-il pour configurer un processus d'IE ?",["3 facettes, avec 2 instances chacune","2 facettes, avec 3 instances chacune","4 facettes, avec 2 instances chacune","3 facettes, avec 3 instances chacune"],"Durée (linéaire/itératif), objectif (prescriptif/exploratoire), cible (client/marché).");
+F('f51');
+Q('oib','i5b',"Sur le schéma des facettes, l'axe horizontal Linéaire ↔ Itérative correspond à quelle facette ?",["La facette temporelle (durée)","La facette de l'objectif","La facette cible","La facette de criticité"],"Durée : organisation des activités d'IE sur une échelle de temps.");
+F('f51');
+Q('oib','i5b',"Sur le schéma des facettes, l'axe Spécifique au client ↔ Orientée marché correspond à quelle facette ?",["La facette cible","La facette temporelle","La facette de l'objectif","La facette contractuelle"],"Cible : quel type de développement vise-t-on ?");
+F('f51');
+Q('oib','i5b',"Sur le schéma des facettes, quelle instance est annotée « Les exigences servent de contrat » ?",["Prescriptif","Exploratoire","Itératif","Orienté marché"],"Prescriptif : la spécification constitue un contrat ; toutes les exigences sont obligatoires.");
+Q('oib','i5b',"Dans un processus d'IE linéaire…",["…les exigences sont spécifiées à l'avance, dans une seule phase","…les exigences sont spécifiées de façon incrémentale à chaque itération","…seuls les objectifs sont connus a priori","…le système est vendu sur un marché"],"Linéaire = spécification complète en amont ; souvent un processus lourd.");
+Q('oib','i5b',"Pourquoi les processus d'IE linéaires sont-ils généralement des processus lourds ?",["Parce qu'ils visent une spécification complète dès le départ","Parce qu'ils n'ont pas de documentation","Parce qu'ils durent 2 à 6 semaines","Parce qu'ils sont orientés marché"],"Créer un cahier des charges complet dès le départ demande un processus complet.");
+Q('oib','i5b',"Pourquoi les processus d'IE itératifs peuvent-ils être légers ?",["Grâce aux boucles de rétroaction courtes et à la possibilité de corriger dans les itérations suivantes","Parce qu'ils n'ont pas de parties prenantes","Parce qu'ils ne produisent aucun produit d'activités","Parce qu'ils sont toujours prescriptifs"],"On peut rattraper les oublis et changements plus tard.");
+Q('oib','i5b',"Lequel est un critère de choix d'un processus d'IE LINÉAIRE ?",["Une spécification complète est nécessaire comme base contractuelle pour un appel d'offres","Beaucoup d'exigences vont émerger pendant le développement","La capacité à modifier facilement les exigences est importante","Le développement est agile"],"Les autres critères sont ceux de l'itératif.");
+Q('oib','i5b',"Lequel est un critère de choix d'un processus d'IE ITÉRATIF ?",["La durée du développement permet de dépasser une ou deux itérations","Les autorités exigent une spécification complète publiée tôt","Les parties prenantes connaissent toutes leurs exigences dès le départ","Le développement est planifié et linéaire"],"Itératif : développement agile, exigences émergentes, parties prenantes disponibles, durée > 1-2 itérations, modifications faciles.");
+Q('oib','i5b',"Les autorités réglementaires exigent une spécification complète et formellement publiée à un stade précoce. Quelle instance de la facette temporelle ?",["Linéaire","Itérative","Exploratoire","Orientée marché"],"Critère du processus linéaire.");
+Q('oib','i5b',"Dans un processus d'IE prescriptif…",["…la spécification constitue un contrat : toutes les exigences sont obligatoires","…seuls les objectifs sont connus au départ","…les exigences sont découvertes au fil des itérations","…le Product Owner décide de tout en continu"],"Prescriptif : implémentable avec peu d'interaction entre parties prenantes et développeurs.");
+Q('oib','i5b',"Dans un processus d'IE exploratoire…",["…seuls les objectifs sont connus a priori ; les exigences concrètes sont à élucider","…toutes les exigences sont contractuelles","…la spécification est figée au début","…aucune partie prenante n'est impliquée"],"Exploratoire : les exigences doivent être explorées.");
+Q('oib','i5b',"« La fonctionnalité et le périmètre ont la priorité sur le coût et les délais. » Quelle instance ?",["Prescriptif","Exploratoire","Itératif","Orienté marché"],"Prescriptif : fonctionnalité/périmètre > coût/délais. Exploratoire : l'inverse.");
+Q('oib','i5b',"« Les délais et le coût ont la priorité sur la fonctionnalité et la portée. » Quelle instance ?",["Exploratoire","Prescriptif","Linéaire","Contractuel"],"Critère de l'exploratoire.");
+Q('oib','i5b',"Le client se contente d'un contrat-cadre portant sur les objectifs, les ressources et un prix par période ou par itérations. Quelle instance ?",["Exploratoire","Prescriptif","Linéaire","Spécifique au client uniquement"],"Le contrat-cadre est un critère de l'exploratoire ; le contrat fixe, du prescriptif.");
+Q('oib','i5b',"Le client exige un contrat fixe avec fonctionnalités, périmètre, prix et délai fixes. Quelle instance de la facette objectif ?",["Prescriptif","Exploratoire","Itératif","Orienté marché"],"Contrat fixe → prescriptif.");
+Q('oib','i5b',"Dans un processus d'IE spécifique au client…",["…le système est commandé par un client et développé par un fournisseur pour ce client","…le système est vendu à un segment de marché","…les utilisateurs ne sont pas identifiables individuellement","…le marketing est la partie prenante principale"],"Fournisseur et client peuvent faire partie de la même organisation.");
+Q('oib','i5b',"Le fournisseur et le client font partie de la même entreprise. Un processus spécifique au client est-il possible ?",["Oui : le manuel précise que fournisseur et client peuvent faire partie de la même organisation","Non : il faut deux entreprises différentes","Non : il faut alors un processus orienté marché","Seulement si le processus est linéaire"],"Remarque explicite du manuel.");
+Q('oib','i5b',"Qui dirige le processus d'IE dans un processus orienté marché ?",["L'organisation qui développe le système","Le client qui a commandé le système","Un comité de contrôle des changements","Le régulateur"],"Orienté marché : l'organisation qui développe dirige aussi l'IE.");
+Q('oib','i5b',"« Les utilisateurs potentiels ne sont pas identifiables individuellement. » Quelle instance ?",["Orientée marché","Spécifique au client","Prescriptive","Linéaire"],"Critère de l'orienté marché ; en spécifique au client, on identifie des personnes.");
+Q('oib','i5b',"Dans un processus orienté marché, qui sont les principales parties prenantes selon le manuel ?",["Product Owners, responsables marketing, concepteurs numériques et architectes systèmes","Le client unique qui paie le système","Le comité de pilotage et le régulateur","Uniquement les testeurs"],"Critère de choix du processus orienté marché.");
+Q('oib','i5b',"Dans un processus orienté marché, quel est le seul moyen de valider que le produit répondra aux besoins du segment ciblé ?",["Le retour d'information des utilisateurs","La signature d'un contrat","L'inspection de la spécification","Le vote du comité de pilotage"],"Conseil du manuel (5.2.4).");
+Q('oib','i5b',"Que dit le manuel sur les critères de choix des facettes ?",["Ce sont des critères heuristiques, pas des règles fixes ; il n'est pas nécessaire qu'ils soient tous remplis","Ce sont des règles obligatoires","Ils doivent tous être remplis pour choisir une instance","Ils ne s'appliquent qu'aux projets agiles"],"Ex. : on peut externaliser avec un processus exploratoire, même si le prescriptif est préféré.");
+Q('oib','i5b',"Quelle condition préalable le manuel pose-t-il pour qu'un processus d'IE linéaire fonctionne ?",["Un processus sophistiqué de changement des exigences doit être en place","Le Product Owner doit être disponible en continu","Les itérations doivent durer 2 semaines","Le système doit être vendu sur un marché"],"Mise en garde 5.2.4.");
+Q('oib','i5b',"Pourquoi faut-il valider intensivement les exigences dans un processus linéaire ?",["Parce que les boucles de rétroaction sont longues (des mois, voire des années)","Parce qu'il n'y a pas de spécification","Parce que le client n'est jamais disponible","Parce que les exigences ne sont pas écrites"],"Longue boucle → risque de développer le mauvais système.");
+Q('oib','i5b',"Dans un contexte agile, quel processus d'IE est le mieux adapté ?",["Itératif et exploratoire","Linéaire et prescriptif","Linéaire et exploratoire","Prescriptif et orienté marché"],"Itérations de durée fixe (2 à 6 semaines), Product Owner central.");
+Q('oib','i5b',"Quelle est la durée typique d'une itération en contexte agile selon le manuel ?",["2 à 6 semaines","1 jour","3 à 6 mois","1 an"],"Les itérations ont une durée fixe, généralement de 2 à 6 semaines.");
+Q('oib','i5b',"Dans un contexte agile, qui joue le rôle central dans le processus d'IE ?",["Le Product Owner","Le comité de contrôle des changements","Le directeur financier","Le testeur"],"Il coordonne les parties prenantes, organise les produits d'activités et communique les exigences.");
+Q('oib','i5b',"Quelle affirmation sur les facettes est VRAIE ?",["Les processus exploratoires sont généralement aussi itératifs (et vice versa)","Le processus orienté marché se combine très bien avec linéaire et prescriptif","Les trois facettes sont totalement indépendantes","Linéaire et exploratoire vont presque toujours ensemble"],"Linéaire+prescriptif ensemble ; exploratoire⇄itératif ; orienté marché ✗ linéaire/prescriptif.");
+Q('oib','i5b',"Avec quelles instances le processus orienté marché ne se combine-t-il PAS bien ?",["Linéaire et prescriptif","Itératif et exploratoire","Itératif uniquement","Exploratoire uniquement"],"Le marché demande de l'exploration et des itérations.");
+Q('oib','i5b',"Temps et budget limités pour l'IE : quel choix le manuel juge-t-il utile ?",["Un processus itératif et exploratoire, centré sur les exigences essentielles au succès","Un processus linéaire et prescriptif complet","Supprimer les parties prenantes","Un processus contractuel avec appel d'offres"],"Section 5.2.5.");
+M('oib','i5b',"Quels critères correspondent à un processus EXPLORATOIRE ?",["Les parties prenantes n'ont qu'une vague idée de leurs exigences","Les parties prenantes sont fortement impliquées et donnent un retour continu","On ne sait pas à l'avance quelles exigences seront implémentées ni dans quel ordre","Le client exige un contrat fixe","Le développement peut être sous-traité par appel d'offres"],[0,1,2],"Contrat fixe et appel d'offres = prescriptif.");
+M('oib','i5b',"Quels critères correspondent à un processus SPÉCIFIQUE AU CLIENT ?",["Le système sera surtout utilisé par l'organisation qui l'a commandé et le paie","Des personnes individuelles peuvent être identifiées pour les rôles de parties prenantes","Le client veut une spécification qui puisse servir de contrat","Les utilisateurs ne sont pas identifiables individuellement","Le marketing est la principale partie prenante"],[0,1,2],"Les deux derniers sont des critères de l'orienté marché.");
+M('oib','i5b',"Quelles combinaisons de facettes vont souvent ensemble selon le manuel ?",["Linéaire et prescriptif","Exploratoire et itératif","Orienté marché et linéaire","Orienté marché et prescriptif"],[0,1],"Le marché ne se combine pas bien avec linéaire et prescriptif.");
+L('oib','i5b',"Citez les 3 facettes du processus d'IE et leurs 2 instances.",["Temporelle (durée) : linéaire / itérative","Objectif : prescriptif / exploratoire","Cible : spécifique au client / orientée marché"],3,"Retiens « DOC » : Durée, Objectif, Cible.");
+// ===== 5.3 Configurations =====
+F('f52');
+Q('oib','i5c',"D'après le schéma, quelles facettes caractérisent le processus PARTICIPATIF ?",["Itératif, exploratoire, spécifique au client","Linéaire, prescriptif, spécifique au client","Itératif, exploratoire, orienté marché","Linéaire, exploratoire, orienté marché"],"Participatif : agile, client précis, exploration en collaboration étroite.");
+F('f52');
+Q('oib','i5c',"D'après le schéma, quelles facettes caractérisent le processus CONTRACTUEL ?",["Généralement linéaire, prescriptif, spécifique au client","Itératif, exploratoire, spécifique au client","Itératif, exploratoire, orienté marché","Linéaire, exploratoire, orienté marché"],"Contractuel : la spécification est la base du contrat.");
+F('f52');
+Q('oib','i5c',"D'après le schéma, quelles facettes caractérisent le processus AXÉ PRODUIT ?",["Itératif, exploratoire, orienté marché","Linéaire, prescriptif, orienté marché","Itératif, prescriptif, spécifique au client","Linéaire, exploratoire, spécifique au client"],"Axé produit : on développe un produit ou service pour un marché.");
+Q('oib','i5c',"Le développement d'un système fait l'objet d'un appel d'offres et est externalisé sur la base d'une spécification complète. Quelle configuration ?",["Processus contractuel","Processus participatif","Processus axé produit","Aucune configuration typique"],"Cas d'application principal du contractuel.");
+Q('oib','i5c',"Quels produits d'activités sont typiques d'un processus CONTRACTUEL ?",["Une spécification classique des exigences système : exigences textuelles et modèles","Un product backlog avec user stories et prototypes","Uniquement du retour d'information utilisateur","Un story map et une vision"],"Le participatif et l'axé produit utilisent backlog, vision, prototypes.");
+Q('oib','i5c',"Quel est le flux d'information typique d'un processus CONTRACTUEL ?",["Principalement des parties prenantes vers les ingénieurs des exigences","Interaction continue entre parties prenantes, PO, ingénieurs et développeurs","Du marketing vers les clients","Des développeurs vers les parties prenantes"],"Peu d'interaction après la phase des exigences.");
+Q('oib','i5c',"Quel est le flux d'information typique d'un processus PARTICIPATIF ?",["Interaction continue entre parties prenantes, Product Owners, ingénieurs des exigences et développeurs","Principalement des parties prenantes vers les ingénieurs des exigences","Uniquement du retour d'information des clients anonymes","Des régulateurs vers les développeurs"],"Collaboration étroite client-fournisseur.");
+Q('oib','i5c',"Quel produit d'activités distingue le processus AXÉ PRODUIT des autres selon le manuel ?",["Le retour d'information des utilisateurs","La spécification contractuelle","Le contrat à prix fixe","Le comité de pilotage"],"Axé produit : backlog, vision, prototypes ET retour d'information utilisateur.");
+Q('oib','i5c',"Une compagnie d'assurance veut un nouveau produit contre les attaques de pirates. L'unité commerciale n'a pas d'idée précise ; l'informatique interne travaille en agile. Quelle configuration ?",["Processus participatif","Processus contractuel","Processus axé produit","Processus linéaire"],"Client identifié (unité commerciale) + agile + exploration → participatif.");
+Q('oib','i5c',"Un constructeur automobile fait rédiger la spécification d'un ordinateur de contrôle central, puis lancera un appel d'offres. L'implémentation sera faite en plusieurs itérations. Quelle configuration pour l'IE ?",["Processus contractuel","Processus participatif","Processus axé produit","Processus exploratoire"],"L'implémentation itérative n'a pas d'incidence sur le processus d'IE : spécification utilisée pour l'appel d'offres → contractuel.");
+Q('oib','i5c',"Dans l'exemple du constructeur automobile, l'implémentation est itérative. Quelle conséquence sur le processus d'IE ?",["Aucune : le processus d'IE reste contractuel","Le processus d'IE devient participatif","Le processus d'IE devient axé produit","Le processus d'IE devient exploratoire"],"Piège classique.");
+Q('oib','i5c',"Une entreprise de médias refait son appli d'actualités vendue à ses abonnés, à partir d'un registre de retours utilisateurs, avec une version toutes les 3 semaines. Quelle configuration ?",["Processus axé produit","Processus contractuel","Processus participatif","Processus linéaire"],"Produit pour un marché d'abonnés → axé produit, même s'il existe une relation direction / service IT.");
+Q('oib','i5c',"Pourquoi l'exemple de l'appli d'actualités n'est-il PAS un processus participatif, alors qu'il existe une relation client-fournisseur (direction / service IT) ?",["Parce que l'accent est mis sur un produit pour un segment de marché","Parce qu'il n'y a pas d'itérations","Parce qu'il y a un appel d'offres","Parce que les exigences sont toutes connues"],"La cible est le marché des applis d'actualités.");
+Q('oib','i5c',"Dans l'exemple de l'assurance, que permet le caractère itératif du processus ?",["Développer un prototype de produit minimum commercialisable (MMP) pour aider la direction à décider","Signer un contrat à prix fixe","Lancer un appel d'offres","Éviter toute validation"],"Le MMP aide à décider d'inclure ou non le produit dans le portefeuille.");
+Q('oib','i5c',"Une société développe un logiciel pour le vendre comme service à de nombreux clients. Quelle configuration typique ?",["Processus axé produit","Processus contractuel","Processus participatif","Aucune"],"Cas d'application de l'axé produit.");
+Q('oib','i5c',"Quelles personnes jouent un rôle majeur dans un processus axé produit ?",["Le Product Owner et les concepteurs numériques","Le comité de contrôle des changements","Le client unique qui paie","L'auditeur externe"],"Ils influencent et façonnent fortement le produit.");
+Q('oib','i5c',"Une norme réglementaire impose l'ISO/IEC/IEEE 29148 et aucune configuration typique ne convient. Que faire ?",["Créer le processus de toutes pièces avec des experts, ou adapter une configuration existante","Choisir le processus participatif par défaut","Renoncer à l'IE","Prendre le processus axé produit"],"Section 5.3.2 : autres processus d'IE.");
+Q('oib','i5c',"Quelle est la 1ʳᵉ étape de la procédure de configuration d'un processus d'IE ?",["Analyser les facteurs d'influence","Évaluer les critères de facette","Déterminer les produits d'activités","Sélectionner les pratiques"],"Ordre : analyser, évaluer, configurer, produits d'activités, pratiques.");
+Q('oib','i5c',"Quelle échelle le manuel propose-t-il pour évaluer les critères de facette ?",["Une échelle à 5 points : --, -, 0, +, ++","Une note sur 20","Oui / Non","Une échelle de 1 à 100"],"Étape 2.");
+Q('oib','i5c',"À l'étape « Configurer », que faire si l'analyse ne désigne clairement aucune configuration typique ?",["Opter pour une adaptation, guidée par l'objectif de réduire le risque de développer le mauvais système","Choisir au hasard","Prendre le processus contractuel","Arrêter le projet"],"Ex. : cadre contractuel + sous-projet participatif.");
+Q('oib','i5c',"Le client exige une spécification complète dès le départ, mais il n'a pas d'idée précise pour un sous-système important. Quelle solution le manuel propose-t-il ?",["Un processus contractuel comme cadre, avec un sous-projet participatif qui explore ce sous-système par prototypes","Un processus axé produit","Abandonner le sous-système","Un processus linéaire sans exception"],"Exemple de l'étape 3.");
+Q('oib','i5c',"Quelle est la 4ᵉ étape de la configuration d'un processus d'IE ?",["Déterminer les produits d'activités, alignés sur ceux du processus global","Sélectionner les pratiques","Analyser les facteurs d'influence","Évaluer les critères de facette"],"Étape 5 = sélectionner les pratiques.");
+Q('oib','i5c',"Quelle est la dernière étape de la configuration d'un processus d'IE ?",["Sélectionner les pratiques appropriées","Configurer","Évaluer les critères","Déterminer les produits d'activités"],"Pratiques des chapitres 2, 4 et 6.");
+L('oib','i5c',"Citez dans l'ordre les 5 étapes pour configurer un processus d'IE.",["Analyser les facteurs d'influence","Évaluer les critères de facette","Configurer","Déterminer les produits d'activités","Sélectionner les pratiques appropriées"],5,"Astuce : A-É-C-P-P.");
+M('oib','i5c',"Quels produits d'activités sont typiques du processus PARTICIPATIF ?",["Product backlog avec des user stories","Vision","Prototypes","Spécification contractuelle complète des exigences système"],[0,1,2],"La spécification classique est typique du contractuel.");
+// ===== 6.1–6.2 Gestion, cycle de vie =====
+Q('oib','i6a',"Selon le glossaire CPRE, la gestion des exigences est…",["…le processus de gestion des exigences existantes et des produits d'activités liés, y compris le stockage, la modification et la traçabilité","…l'élucidation des exigences auprès des parties prenantes","…la rédaction du contrat","…la priorisation uniquement"],"Elle fait partie intégrante de l'IE.");
+Q('oib','i6a',"À quels niveaux la gestion des exigences peut-elle se faire ?",["Exigences individuelles, produits d'activités, système","Code, tests, manuels","Projet, programme, portefeuille","Client, fournisseur, utilisateur"],"En pratique, surtout au niveau du produit d'activités.");
+Q('oib','i6a',"À quel niveau la gestion des exigences est-elle principalement effectuée en pratique ?",["Au niveau du produit d'activités","Au niveau de chaque mot","Au niveau du code source","Au niveau de l'entreprise entière"],"Un produit d'activités contient souvent plusieurs exigences.");
+Q('oib','i6a',"Quelle est la valeur d'une bonne gestion des exigences selon le manuel ?",["L'amélioration de l'efficacité et de l'efficience du développement et de l'utilisation du système","La réduction du nombre de parties prenantes","La suppression des changements","Le remplacement des tests"],"Sinon : exigences oubliées, dépassées, mauvaises versions…");
+Q('oib','i6a',"Dans quel cas une gestion PLUS approfondie des exigences est-elle nécessaire ?",["Quand il faut une piste d'audit détaillée et que les normes sont strictes","Quand le projet est très court et simple","Quand il n'y a qu'un seul développeur","Quand les exigences ne changent jamais"],"Aussi : plus d'exigences, de parties prenantes, durée de vie plus longue, plus de modifications…");
+Q('oib','i6a',"Quelle erreur fréquente le manuel signale-t-il ?",["Négliger la gestion des exigences au début du projet, puis perdre la vue d'ensemble","Gérer trop tôt les exigences","Utiliser des identifiants uniques","Faire trop de traçabilité"],"Mieux vaut investir dès le début.");
+F('f61');
+Q('oib','i6a',"D'après le cycle de vie, quel est le premier état d'une exigence ?",["Élucidé","Documenté","Validé","Implémenté"],"Le point de départ ● mène à Élucidé.");
+F('f61');
+Q('oib','i6a',"D'après le cycle de vie, quel état suit directement « Validé » dans le flux normal ?",["En cours de construction","Implémenté","Documenté","Archivé"],"Élucidé → Documenté → Validé → En cours de construction.");
+F('f61');
+Q('oib','i6a',"D'après le cycle de vie, dans quelle zone se trouvent « Implémenté » et « Sous changement » ?",["En production","En cours de développement","En archive","Hors du cycle de vie"],"Zone grise du bas : En production.");
+F('f61');
+Q('oib','i6a',"D'après le cycle de vie, vers quel état revient une exigence « Sous changement » ?",["Élucidé","Archivé","Supprimé","Validé"],"Un changement repart au début : il faut élucider à nouveau.");
+F('f61');
+Q('oib','i6a',"D'après le cycle de vie, quel état précède directement « Supprimé » ?",["Archivé","Implémenté","Sous changement","Validé"],"Implémenté → Archivé → Supprimé → fin.");
+F('f61');
+Q('oib','i6a',"D'après le cycle de vie, depuis quel état passe-t-on à « Implémenté » ?",["En cours de construction","Validé","Documenté","Archivé"],"Ex. : décision de mise en production du Product Owner.");
+Q('oib','i6a',"Qu'est-ce qui peut déclencher le passage de « En cours de construction » à « Implémenté » selon le manuel ?",["Une décision de mise en production prise par le Product Owner","La création d'un glossaire","L'archivage de l'exigence","Le vote des utilisateurs"],"Exemple donné pour la figure 6.1.");
+Q('oib','i6a',"Pourquoi l'état « implémenté » n'a-t-il pas de sens pour une étude de définition (produit d'activités) ?",["Parce que seules certaines exigences qu'elle contient seront implémentées","Parce qu'une étude de définition n'a pas de version","Parce qu'elle est toujours archivée","Parce qu'elle n'a pas de cycle de vie"],"Produits d'activités et exigences ont des cycles de vie qui ne se chevauchent que partiellement.");
+Q('oib','i6a',"Selon le manuel, l'intérêt de l'ingénieur des exigences pour le cycle de vie peut s'arrêter à quel état, alors que celui du chef de projet commence à « documenté » ?",["Validé","Supprimé","Archivé","Sous changement"],"Chaque rôle s'intéresse à des états différents.");
+Q('oib','i6a',"Où l'état d'un produit d'activités est-il souvent enregistré ?",["Dans un attribut","Dans le code source","Dans le contrat","Dans la vision"],"Avec éventuellement les dates de début et de fin de l'état.");
+Q('oib','i6a',"Dans un projet agile, d'où peut-on déduire l'état d'un élément ?",["De sa position dans le backlog ou sur le tableau des tâches, et de la Definition of Ready / Done","Du numéro de version uniquement","Du nombre de parties prenantes","Du prix de la licence"],"Section 6.2.");
+Q('oib','i6a',"Quel niveau de détail pour la gestion du cycle de vie ?",["Adapté aux besoins du client, du projet et du système (parfois 3 états suffisent)","Toujours le plus détaillé possible","Toujours 10 états","Aucun état n'est nécessaire en agile"],"Projets critiques : modèle détaillé + piste d'audit.");
+L('oib','i6a',"Que doit définir un modèle de cycle de vie ?",["Les états possibles","Les transitions autorisées entre ces états","Les événements qui déclenchent les transitions"],3,"États, transitions, événements.");
+M('oib','i6a',"Que comprend la gestion du cycle de vie ?",["Veiller à ce que seules les transitions autorisées se produisent","Enregistrer les états réels et les transitions effectives","Rendre compte de ces états et transitions","Interdire tout changement après validation","Supprimer les exigences implémentées"],[0,1,2],"Plus : définir les modèles de cycle de vie.");
+M('oib','i6a',"Quelles sont des bases indispensables pour gérer des exigences selon le manuel ?",["Une identification unique","Éviter la redondance","Un dépôt central","Un accès géré","Une impression papier de chaque exigence"],[0,1,2,3],"Plus : un degré approprié de normalisation.");
+// ===== 6.3–6.4 Versions, configurations, baselines =====
+Q('oib','i6b',"Pour quelles deux raisons contrôle-t-on les versions ?",["Pouvoir revenir à une version antérieure et connaître l'histoire du produit d'activités","Réduire le nombre d'exigences et accélérer le codage","Calculer les priorités et choisir l'outil","Satisfaire le marketing et le régulateur"],"Section 6.3.");
+L('oib','i6b',"Citez les 3 mesures nécessaires au contrôle des versions.",["Une identification de chaque version (numéro, souvent + date)","Une description claire de chaque changement","Une politique stricte de stockage des versions"],3,"Numéro, description, stockage.");
+Q('oib','i6b',"Une exigence est en cours de rédaction et n'a pas encore été approuvée. Quel est le premier chiffre de son numéro de version ?",["0","1","2","9"],"La version commence à 0 tant que le produit est en développement.");
+Q('oib','i6b',"Quand le premier chiffre (version) passe-t-il à 1 ?",["Quand le produit d'activités est officiellement approuvé, publié ou lancé","À la première faute de frappe corrigée","À chaque changement d'état","Quand il est archivé"],"Ensuite il n'augmente que pour les mises à jour majeures.");
+Q('oib','i6b',"Une exigence en version 1.3 reçoit une correction mineure de son texte. Quel nouveau numéro ?",["1.4","2.0","1.3 (inchangé)","0.4"],"L'incrément augmente à chaque changement visible.");
+Q('oib','i6b',"Une exigence en version 1.4 subit une mise à jour majeure et substantielle. Quel nouveau numéro ?",["2.0","1.5","1.4","3.0"],"La version augmente pour les mises à jour majeures.");
+Q('oib','i6b',"Une exigence validée en version 1.0 passe à l'état « en cours de construction » puis « implémenté », sans changement de texte. Quel numéro de version ?",["Toujours 1.0","1.1 puis 1.2","2.0","0.9"],"Un changement d'état seul n'incrémente pas la version.");
+Q('oib','i6b',"Que signifie parfois l'incrément 9 (ex. 0.9) ?",["Une version finale juste avant l'approbation ou la publication","Une version archivée","Une version supprimée","Une version d'urgence"],"Remarque du manuel.");
+Q('oib','i6b',"Une seule exigence d'un produit d'activités change. Quelle solution pratique le manuel propose-t-il pour éviter la confusion ?",["Numéroter au niveau du produit d'activités et laisser les exigences hériter de son numéro","Renuméroter toutes les exigences du projet","Ne jamais versionner les exigences","Créer un nouveau produit d'activités à chaque changement"],"Section 6.3.");
+Q('oib','i6b',"Qu'est-ce qu'une configuration pour un ingénieur des exigences ?",["Un ensemble cohérent de produits d'activités logiquement liés contenant des exigences, sélectionné dans un but précis","Le paramétrage d'un outil","Une seule exigence dans sa dernière version","La liste des parties prenantes"],"Ex. : quelles exigences sont valables en production à Barcelone.");
+Q('oib','i6b',"Une configuration étant immuable, combien de versions a-t-elle ?",["Une seule (par exemple 1.0)","Autant que d'exigences","Deux : production et test","Aucune"],"Propriété d'inchangeabilité.");
+Q('oib','i6b',"Quelle propriété d'une configuration signifie que ses exigences ne présentent pas de conflit interne et peuvent être intégrées dans un système ?",["La cohérence","La connexion logique","Le caractère unique","L'inchangeabilité"],"Connexion logique = regroupées pour un objectif.");
+Q('oib','i6b',"Quelle propriété d'une configuration permet de revenir à une configuration précédente ?",["Base de la réinitialisation","Cohérence","Connexion logique","Caractère unique"],"Les 5 : connexion logique, cohérence, caractère unique, inchangeabilité, base de la réinitialisation.");
+Q('oib','i6b',"La dimension du PRODUIT d'une configuration indique…",["…quelles exigences sont incluses","…dans quelle version est chaque exigence","…le prix du produit","…qui a écrit les exigences"],"Ex. : version française vs version britannique.");
+Q('oib','i6b',"La dimension de la VERSION d'une configuration signifie que…",["…chaque exigence sélectionnée y est présente dans exactement une version","…toutes les versions de chaque exigence y sont présentes","…on prend toujours la dernière version","…la configuration change de version à chaque modification"],"Choisir une autre version d'une seule exigence = nouvelle configuration.");
+Q('oib','i6b',"On remplace, dans une configuration, la version 1.0 de l'exigence R7 par la version 1.1. Que se passe-t-il ?",["C'est une nouvelle configuration","La configuration passe en version 1.1","Rien, une configuration peut changer","R7 est supprimée"],"Une configuration est immuable.");
+F('f62');
+Q('oib','i6b',"D'après la figure, quelles exigences sont présentes en test mais PAS en production ?",["R4, R6 et R8","R3 et R5","R1 et R2","R7 et R9"],"R4, R6, R8 sont en cours de développement : absentes de la production.");
+F('f62');
+Q('oib','i6b',"D'après la figure, quelles exigences sont dans une version PLUS ÉLEVÉE en test qu'en production ?",["R7 et R9","R1 et R2","R3 et R5","R4 et R6"],"R7 v1.0 → v1.1 ; R9 v1.0 → v1.2.");
+F('f62');
+Q('oib','i6b',"D'après la figure, quelles exigences sont identiques dans les deux configurations ?",["R1 et R2","R7 et R9","R3 et R5","R4 et R8"],"R1 v2.0 et R2 v1.0 des deux côtés.");
+Q('oib','i6b',"Qu'est-ce qu'une baseline ?",["Une configuration stable, validée et contrôlée qui marque une étape du projet","La première version d'une exigence","Le budget initial du projet","Une exigence de qualité"],"Ex. : fin de la conception avant le codage.");
+Q('oib','i6b',"Dans un projet agile, qu'est-ce qui sert de baseline (référence) au début de l'itération suivante ?",["Le backlog du sprint","La vision","Le glossaire","Le story map"],"Section 6.4.");
+Q('oib','i6b',"Pourquoi les baselines sont-elles utiles ?",["Elles donnent un point de départ stable pour la phase suivante et permettent de revenir en arrière","Elles accélèrent le codage","Elles remplacent la traçabilité","Elles suppriment les conflits"],"Elles sont souvent gelées.");
+Q('oib','i6b',"« Le bureau de Barcelone a un problème de calcul : quelle version des exigences de calcul utilisent-ils ? » Quelle pratique permet de répondre ?",["La gestion des configurations","La priorisation","L'élucidation","Le modèle de Kano"],"Exemple d'introduction de la section 6.4.");
+L('oib','i6b',"Citez les 5 propriétés d'une configuration correcte.",["Connexion logique","Cohérence","Caractère unique","Inchangeabilité","Base de la réinitialisation"],5,"« Les Configs Uniques Inchangées Rassurent ».");
+M('oib','i6b',"Quelles affirmations sur les configurations et baselines sont vraies ?",["Toute baseline est une configuration","Une configuration est documentée comme un produit d'activités (identifiant, état, version, date)","Une configuration contient toujours toutes les exigences disponibles","Dans les projets complexes, la gestion de configuration peut être un travail à plein temps"],[0,1,3],"Une configuration est en général une sélection d'exigences.");
+// ===== 6.5 Attributs et vues =====
+Q('oib','i6c',"Comment appelle-t-on les caractéristiques des exigences sur lesquelles on collecte des informations ?",["Des attributs","Des vues","Des baselines","Des facettes"],"Ce sont des métadonnées.");
+Q('oib','i6c',"Quand le schéma d'attributs doit-il être établi ?",["Au début du projet","À la fin du projet","Uniquement après la mise en production","Jamais : il est imposé par l'outil"],"Selon les besoins d'information des parties prenantes.");
+Q('oib','i6c',"Quel attribut ISO 29148 doit être unique et immuable ?",["L'identification","La priorité","Le risque","La difficulté"],"Sans identification, la gestion des exigences est très difficile.");
+Q('oib','i6c',"Quel attribut ISO 29148 donne l'origine de l'exigence ?",["La source","La justification","Le type","La dépendance"],"Utile pour validation, conflits, modification, suppression.");
+Q('oib','i6c',"Quel attribut donne la raison pour laquelle l'exigence est nécessaire ?",["La justification","La source","La difficulté","La priorité"],"Les objectifs des parties prenantes que l'exigence doit remplir.");
+Q('oib','i6c',"Quel attribut estime l'effort nécessaire pour implémenter l'exigence ?",["La difficulté","Le risque","La priorité","La justification"],"Nécessaire pour la planification et l'estimation.");
+Q('oib','i6c',"Quel attribut indique s'il s'agit d'une exigence fonctionnelle, de qualité ou d'une contrainte ?",["Le type","La source","La dépendance","L'identification"],"Attribut « Type ».");
+Q('oib','i6c',"Pourquoi une exigence de faible priorité peut-elle devoir être implémentée en premier ?",["Parce qu'une exigence de priorité élevée en dépend (attribut dépendance)","Parce qu'elle est plus risquée","Parce qu'elle est plus ancienne","Parce qu'elle a été archivée"],"Attribut « Dépendance ».");
+Q('oib','i6c',"L'attribut « risque » est par nature…",["…une estimation, basée sur un consensus entre les parties prenantes","…une mesure exacte","…fixé par le régulateur","…toujours égal à la priorité"],"Possibilité que l'implémentation cause dommages, coûts, retards, procès.");
+Q('oib','i6c',"Dans un contexte agile, où peuvent être consignés les attributs des exigences ?",["Sur des story cards (les rubriques de la carte sont les attributs)","Uniquement dans un contrat","Dans le code source","Dans le glossaire"],"Ou tableur / base de données : lignes = exigences, colonnes = attributs.");
+Q('oib','i6c',"Qu'est-ce qu'une vue ?",["Un moyen (souvent prédéfini) de filtrer et trier les données pour un groupe cible","Une maquette d'écran","Un diagramme de contexte","Une version figée"],"Montrer précisément ce dont le public a besoin, ni plus ni moins.");
+F('f63');
+Q('oib','i6c',"D'après la figure, ne garder que les exigences du département « Vente » est une vue…",["…sélective","…projective","…agrégée","…amont"],"Sélective = on choisit des exigences (des lignes).");
+F('f63');
+Q('oib','i6c',"D'après la figure, ne montrer que les colonnes ID, Version, Nom et Type est une vue…",["…projective","…sélective","…agrégée","…aval"],"Projective = on choisit des attributs (des colonnes).");
+F('f63');
+Q('oib','i6c',"D'après la figure, la ligne « Fonctionnel 5 · Qualité 2 · Contrainte 2 » est une vue…",["…agrégée","…sélective","…projective","…de traçabilité"],"Agrégée = résumés, totaux, moyennes.");
+Q('oib','i6c',"Une vue montrant toutes les exigences dont l'état est « validé » est une vue…",["…sélective","…projective","…agrégée","…combinée obligatoirement"],"On filtre les exigences selon un critère.");
+Q('oib','i6c',"Un rapport donnant le nombre total d'exigences par département est une vue…",["…agrégée","…sélective","…projective","…amont"],"Ex. du manuel : 4 pour les ventes, 5 pour la logistique.");
+Q('oib','i6c',"Une liste des ID, versions, noms et types de toutes les exigences du département des ventes combine quelles vues ?",["Projective et sélective","Agrégée et sélective","Agrégée et projective","Uniquement projective"],"Colonnes choisies (projective) + lignes choisies (sélective).");
+L('oib','i6c',"Citez les 8 attributs proposés par la norme ISO/IEC/IEEE 29148.",["Identification","Priorité pour les parties prenantes","Dépendance","Risque","Source","Justification","Difficulté","Type"],8,"« Il Pleut Des Risques, Sans Jamais De Trépit ».");
+M('oib','i6c',"Lesquels sont des attributs cités par la norme ISO 29148 dans le manuel ?",["Risque","Justification","Dépendance","Couleur","Nombre de pages"],[0,1,2],"Les 8 : identification, priorité, dépendance, risque, source, justification, difficulté, type.");
+// ===== 6.6 Traçabilité =====
+F('f64');
+Q('oib','i6d',"D'après la figure, quelle question correspond à la traçabilité AMONT ?",["Où l'exigence a-t-elle été trouvée ?","Où l'exigence est-elle utilisée ?","Quel est le lien entre deux exigences ?","Quelle est la priorité de l'exigence ?"],"Amont = origine (parties prenantes, documents, autres systèmes).");
+F('f64');
+Q('oib','i6d',"D'après la figure, le lien entre une exigence et ses cas de test relève de quelle traçabilité ?",["Aval","Amont","Entre les exigences","Implicite uniquement"],"Aval = où est-elle utilisée (code, tests, manuels).");
+F('f64');
+Q('oib','i6d',"D'après la figure, le lien entre E1 et ses raffinements E1.1 et E1.2 relève de quelle traçabilité ?",["Entre les exigences","Amont","Aval","Configuration"],"Ex. : une epic raffinée en user stories.");
+Q('oib','i6d',"Une epic est raffinée en plusieurs user stories. Quel type de traçabilité relie l'epic aux user stories ?",["Traçabilité entre les exigences","Traçabilité amont","Traçabilité aval","Aucune"],"Raffinement d'une exigence de niveau supérieur.");
+Q('oib','i6d',"Une exigence vient d'un entretien avec Mme Smith. Documenter ce lien relève de…",["…la traçabilité amont","…la traçabilité aval","…la traçabilité entre exigences","…la priorisation"],"Origine de l'exigence.");
+Q('oib','i6d',"Quel autre nom le manuel donne-t-il à la traçabilité amont ?",["Traçabilité de la spécification des exigences préalables (pre-RS)","Traçabilité post-RS","Traçabilité de configuration","Traçabilité agrégée"],"Aval = post-RS.");
+Q('oib','i6d',"Laquelle n'est PAS une raison d'avoir de la traçabilité selon le manuel ?",["Augmenter le nombre d'exigences","Prouver qu'une exigence est satisfaite","Démontrer la conformité aux lois et normes","Analyser les effets d'une modification"],"Aussi : prouver l'implémentation, trouver les produits d'activités manquants.");
+Q('oib','i6d',"Vérifier qu'il existe un cas de test pour chaque exigence est permis par…",["…la traçabilité (recherche des produits d'activités manquants)","…le glossaire","…la vue agrégée seulement","…le modèle de Kano"],"Une des raisons citées.");
+Q('oib','i6d',"Les exigences sont nommées Req-xxx-nnn, où xxx est le département demandeur. De quelle forme de traçabilité s'agit-il ?",["Traçabilité implicite (convention de nommage)","Traçabilité explicite par matrice","Traçabilité aval","Traçabilité par graphe"],"Req-sal-012 → département des ventes (traçabilité amont implicite).");
+Q('oib','i6d',"Laquelle est une forme de traçabilité EXPLICITE ?",["Une matrice de traçabilité dans un tableur","Une structure de document standard","Une convention de nommage","Un document listant les exigences d'une version"],"Explicite : à partir des identifiants uniques (attribut Source, références, matrice, hyperliens, graphe).");
+Q('oib','i6d',"Quand la traçabilité doit-elle (aussi) être documentée explicitement ?",["Dans les projets plus complexes","Jamais","Uniquement dans les projets agiles","Uniquement pour les exigences de qualité"],"Pour les systèmes critiques, les normes l'exigent souvent.");
+Q('oib','i6d',"Dans une matrice de traçabilité comme celle du manuel, que trouve-t-on en lignes et en colonnes ?",["Des sources (entretiens, questionnaires, règlements…) et des exigences (R1, R2…)","Des versions et des dates","Des états et des transitions","Des parties prenantes et des salaires"],"Table 6.1 : sources × exigences.");
+Q('oib','i6d',"Pour une traçabilité complexe avec versionnage dans un gros projet, que faut-il ?",["Un bon outil de gestion des exigences ou de configuration","Un tableau papier","Un glossaire","Rien de particulier"],"Un bon outillage est indispensable.");
+L('oib','i6d',"Citez les 3 types de traçabilité.",["Traçabilité amont (d'où vient l'exigence ?)","Traçabilité aval (où est-elle utilisée ?)","Traçabilité entre les exigences (quel est le lien ?)"],3,"Amont / aval / entre.");
+M('oib','i6d',"Quels moyens permettent une traçabilité explicite ?",["L'attribut Source","Une matrice de traçabilité","Des hyperliens de type wiki","Un graphe de traçabilité","Une convention de nommage seule"],[0,1,2,3],"La convention de nommage est de la traçabilité implicite.");
+// ===== 6.7 Changement =====
+Q('oib','i6e',"Comment le manuel considère-t-il un changement d'exigence ?",["À la fois une chance d'obtenir un meilleur système et un risque à gérer","Un accident à éviter absolument","Un événement sans conséquence","Une faute de l'ingénieur des exigences"],"Tout changement doit être géré avec soin.");
+L('oib','i6e',"Citez les 3 aspects sur lesquels se concentre l'accompagnement au changement.",["S'assurer que tous les risques ont été correctement évalués","Autoriser à procéder aux modifications","Gérer la mise en œuvre du changement"],3,"Évaluer les risques, autoriser, mettre en œuvre.");
+F('f65');
+Q('oib','i6e',"D'après le processus d'accompagnement au changement, quelle est la première activité ?",["Analyser l'impact","Planifier la mise en œuvre","Mettre en œuvre","Revue"],"Puis planifier, puis décision « Autorisé ? ».");
+F('f65');
+Q('oib','i6e',"D'après le processus, que se passe-t-il si le changement est autorisé ?",["On le met en œuvre, puis on fait une revue","On revient à l'analyse d'impact","Le processus se termine immédiatement","On archive l'exigence"],"Oui → Mettre en œuvre → Revue → Adapter le plan ?");
+F('f65');
+Q('oib','i6e',"D'après le processus, si la réponse à « Adapter le plan ? » est oui, on revient à…",["…planifier la mise en œuvre","…analyser l'impact","…mettre en œuvre","…la fin du processus"],"Sinon, le processus se termine.");
+Q('oib','i6e',"Pourquoi la traçabilité est-elle indispensable dans la gestion du changement ?",["Pour réaliser l'analyse d'impact (efforts et risques)","Pour choisir l'outil","Pour voter","Pour définir la vision"],"On voit ce qui dépend de l'exigence modifiée.");
+Q('oib','i6e',"Une exigence est encore à l'état de projet (brouillon). Qui peut la modifier ?",["Son auteur, librement, sans processus strict","Uniquement le comité de contrôle des changements","Uniquement le client","Personne"],"Dès qu'elle est publiée, l'auteur n'est plus libre de décider.");
+Q('oib','i6e',"Dans une approche LINÉAIRE, à qui l'autorité en matière de changement est-elle souvent confiée ?",["À la direction de projet, un comité de pilotage ou un comité de contrôle des changements","Au Product Owner seul","À l'auteur de l'exigence","Aux utilisateurs finaux"],"Avec une décision formelle et une planification.");
+Q('oib','i6e',"Dans une approche ITÉRATIVE, qui détient généralement le pouvoir de modification ?",["Le Product Owner, qui ajoute le changement accepté au product backlog","Le comité de pilotage","Le régulateur","Le testeur"],"Le changement devient un nouvel élément du backlog.");
+Q('oib','i6e',"Une exigence est déjà implémentée dans un système opérationnel. Que dit le manuel ?",["Il faut suivre un processus encore plus strict, car chaque changement influence les utilisateurs et les processus opérationnels","L'auteur peut la changer librement","Il ne faut plus jamais la changer","Seul le développeur décide"],"Souvent un comité consultatif des changements.");
+Q('oib','i6e',"La modification du pourcentage de TVA est donnée comme exemple de changement…",["…standard","…normal","…d'urgence","…exploratoire"],"Standard : faible risque, bien compris, pré-autorisé.");
+Q('oib','i6e',"La modification de l'algorithme de calcul des prix est donnée comme exemple de changement…",["…normal","…standard","…d'urgence","…implicite"],"Normal : demande formelle, programmé, évalué, autorisé.");
+Q('oib','i6e',"Un changement à mettre en œuvre dès que possible pour résoudre un incident est un changement…",["…d'urgence","…standard","…normal","…prescriptif"],"Il implique rarement une modification des exigences.");
+Q('oib','i6e',"Dans une approche itérative comme DevOps, qui peut autoriser un changement en production ?",["Un responsable de la mise en production","Un comité de pilotage uniquement","Le client final","Personne"],"Fin de la section 6.7.");
+M('oib','i6e',"Quels éléments peuvent déclencher une modification d'exigence selon le manuel ?",["Une nouvelle loi qui ajoute une contrainte","Une hausse de la demande qui oblige à améliorer la performance","Un concurrent qui lance des fonctionnalités intéressantes","De nouvelles idées des parties prenantes"],[0,1,2,3],"Tous sont des exemples du manuel.");
+// ===== 6.8 Priorisation =====
+Q('oib','i6f',"Comment le glossaire CPRE définit-il la priorité d'une exigence ?",["Le niveau d'importance qui lui est attribué selon certains critères","Sa date de création","Son numéro de version","Le nombre de parties prenantes qui la demandent"],"Il faut donc d'abord fixer les critères.");
+Q('oib','i6f',"Que faut-il connaître AVANT de déterminer les critères d'évaluation pour prioriser ?",["L'objectif de la priorisation","Le prix de l'outil","Le numéro de baseline","La couleur du backlog"],"Étape 1 : objectifs et contraintes.");
+Q('oib','i6f',"Faut-il prioriser toutes les exigences ?",["Non : seulement celles pour lesquelles on a le choix de les inclure ou non","Oui, toujours toutes","Seulement les exigences de qualité","Seulement les exigences archivées"],"Et à un niveau d'abstraction comparable.");
+Q('oib','i6f',"Que doivent avoir en commun les exigences priorisées ensemble ?",["Un niveau d'abstraction comparable","Le même auteur","La même version","La même source"],"Ex. : thèmes au début, user stories à la planification d'itération.");
+Q('oib','i6f',"Lors du choix de la technique de priorisation, quel est le facteur le plus important ?",["Que les parties prenantes concernées soient d'accord sur la technique","Qu'elle soit la plus précise possible","Qu'elle soit la plus rapide","Qu'elle soit analytique"],"Sinon, elles n'accepteront pas le résultat.");
+Q('oib','i6f',"Les parties prenantes ont des priorités différentes alors qu'elles sont d'accord sur les critères. Que faire ?",["Le traiter comme un conflit d'exigences (section 4.3)","Prendre la moyenne sans discuter","Ignorer les priorités","Choisir la priorité de l'ingénieur des exigences"],"Dernière étape de la priorisation.");
+Q('oib','i6f',"Les techniques de priorisation AD HOC reposent principalement sur…",["…l'expérience et la perception subjective d'experts (un seul critère)","…une pondération de plusieurs critères","…un calcul automatique par un outil","…le vote de tous les utilisateurs"],"Rapides, peu coûteuses, faciles.");
+Q('oib','i6f',"Les techniques de priorisation ANALYTIQUES…",["…pondèrent plusieurs critères et calculent les priorités","…s'appuient sur l'intuition d'un seul expert","…ne demandent aucun effort","…ne peuvent pas être acceptées"],"Plus d'effort, mais un aperçu clair qui favorise l'acceptation.");
+Q('oib','i6f',"Laquelle est une technique de priorisation AD HOC citée par le manuel ?",["MoSCoW","Une matrice de pondération multicritère","Le calcul du TCO","La traçabilité aval"],"Aussi : Top-10 et analyse de Kano.");
+Q('oib','i6f',"Que signifie le W de MoSCoW ?",["Won't have this time (pas cette fois)","Want to have","Will have soon","Worth having"],"Must, Should, Could, Won't have this time.");
+Q('oib','i6f',"Dans l'usage de Kano pour prioriser, les facteurs d'insatisfaction (basiques) sont…",["…indispensables","…souhaitables ou non","…à supprimer","…à reporter"],"Performance = souhaitables ; enthousiasme = souhaitables ou non.");
+Q('oib','i6f',"Avec une technique analytique, que faut-il établir AVANT la priorisation proprement dite ?",["Un accord sur les facteurs de pondération","Le numéro de version","La baseline de production","La liste des homonymes"],"Sinon certains pourraient manipuler les pondérations.");
+Q('oib','i6f',"Les critères évalués dans une technique analytique sont surtout…",["…des estimations, souvent sur une échelle ordinale (faible, moyenne, élevée)","…des faits mesurés exactement","…des valeurs imposées par la loi","…des numéros de version"],"La qualité des estimations conditionne la qualité de la priorisation.");
+Q('oib','i6f',"Trois exigences ont des priorités calculées de 22,76, 23,12 et 20,29. Que conseille le manuel ?",["Conclure qu'elles sont d'importance égale (éviter la pseudo-précision)","Faire C, puis A, puis B","Faire B en premier","Recalculer avec plus de décimales"],"Attention à la pseudo-précision.");
+Q('oib','i6f',"Quel principe le manuel rappelle-t-il à propos de l'effort de priorisation ?",["Le principe 1 : orientation vers la valeur","Le principe 7 : évolution","Le principe 4 : contexte","Le principe 8 : innovation"],"L'effort doit être justifié par la valeur d'une priorisation correcte.");
+Q('oib','i6f',"Pour décider de la prochaine itération à partir du product backlog, qui est impliqué selon le manuel ?",["L'équipe Scrum","Un panel de futurs clients uniquement","Le régulateur","Le comité de contrôle des changements"],"Pour le lancement d'un nouveau système : représentants métier + futurs clients.");
+L('oib','i6f',"Citez dans l'ordre les 6 étapes de la priorisation.",["Définir les objectifs et contraintes","Définir les critères d'évaluation","Définir les parties prenantes à impliquer","Définir les exigences à prioriser","Choisir la technique de priorisation","Établir les priorités"],6,"Pourquoi, selon quoi, avec qui, quoi, comment, faire.");
+M('oib','i6f',"Quels sont des critères d'évaluation couramment utilisés pour prioriser ?",["Valeur métier","Effort de mise en œuvre","Dépendances logiques et techniques","Caractère juridiquement contraignant","Longueur du texte de l'exigence"],[0,1,2,3],"Aussi : urgence, risques, préférence des parties prenantes.");
+// ===== Reste du cours =====
+Q('oib','i1',"Lequel n'est PAS un des 3 sens du mot « exigence » selon le glossaire CPRE ?",["Un test d'acceptation","Un besoin perçu par une partie prenante","Une capacité ou propriété qu'un système doit avoir","Une représentation documentée d'un besoin, d'une capacité ou d'une propriété"],"Définition 1.1.");
+Q('oib','i1',"« Le système doit traiter 10 000 mesures par seconde. » Quel type d'exigence ?",["Exigence de qualité","Exigence fonctionnelle","Contrainte","Exigence métier"],"Volume et vitesse de traitement = qualité (exemple de l'accélérateur de particules).");
+Q('oib','i1',"Un formulaire avec des champs de 32 caractères, alignés à gauche, police 12 pts : quel type d'exigence ?",["Fonctionnelle","De qualité","Contrainte","Domaine"],"Même très détaillée, elle reste fonctionnelle : la règle quoi/comment trompe.");
+Q('oib','i1',"Qu'est-ce qu'une partie prenante ?",["Une personne ou organisation qui influence les exigences d'un système ou qui est impactée par lui","Uniquement le client qui paie","Uniquement l'utilisateur final","Un développeur"],"Définition 1.3.");
+Q('oib','i1',"Un système qui comprend logiciel et composants physiques est appelé…",["…cyber-physique","…socio-technique","…orienté marché","…prescriptif"],"Socio-technique : logiciel, matériel, personnes, organisation.");
+L('oib','i1',"Citez les 4 tâches principales de l'IE.",["Élucidation","Documentation","Validation","Gestion"],4,"Aidées par les outils (ch. 7).");
+Q('oib','i2',"Selon le principe 1, la valeur d'une exigence est…",["…son bénéfice moins son coût","…son nombre de mots","…sa priorité","…le prix du système"],"L'effort d'IE doit être inversement proportionnel au risque qu'on accepte.");
+Q('oib','i2',"Que dit le principe 7 (évolution) ?",["Modifier des exigences n'est pas un accident, mais le cas normal","Les exigences ne changent jamais après validation","Il faut refuser les changements","L'évolution est réservée à l'agile"],"D'où la gestion du changement (6.7).");
+Q('oib','i2',"La limite du contexte sépare…",["…le contexte pertinent de la partie de l'environnement non pertinente","…le système de son contexte","…le client du fournisseur","…les exigences fonctionnelles des contraintes"],"La limite du système sépare le système de son contexte.");
+Q('oib','i2',"Les personas sont utilisés quand…",["…les individus d'un rôle de partie prenante sont trop nombreux ou inconnus","…il n'y a qu'un seul client","…on fait de la traçabilité","…on calcule les priorités"],"Personnages fictifs représentant un groupe d'utilisateurs.");
+Q('oib','i3a',"Un produit d'activités qui a été publié ou mis en baseline a une durée de vie…",["…durable","…temporaire","…évolutive","…exploratoire"],"Durable : métadonnées complètes et processus de modification élaboré.");
+Q('oib','i3a',"Dans le gabarit ISO 29148, quel verbe indique une exigence OBLIGATOIRE ?",["Doit","Devrait","Peut","Devra"],"Devrait = fortement souhaité ; peut = suggestion ; devra = déclaration factuelle.");
+Q('oib','i3a',"Quel mot-clé EARS introduit un comportement indésirable ?",["SI … ALORS","QUAND","PENDANT QUE","LORSQUE"],"QUAND = événement ; PENDANT QUE = état ; LORSQUE = caractéristique optionnelle.");
+Q('oib','i3a',"Quel est le gabarit classique d'une user story ?",["En tant que <rôle>, je veux <exigence> afin de <bénéfice>","Le système doit <action>","QUAND <déclencheur> le système doit <réponse>","Given / When / Then"],"Introduit par Cohn, avec des critères d'acceptation.");
+F('f35');
+Q('oib','i3b',"Dans ce diagramme de contexte (DFD), comment appelle-t-on un terminateur qui fournit des informations au système ?",["Une source","Un puits","Un acteur","Un état"],"Puits = reçoit des informations du système. Le client est les deux.");
+F('f36');
+Q('oib','i3b',"Dans un diagramme de cas d'utilisation, que représente le trait entre l'acteur et le cas d'utilisation ?",["Une association : l'acteur reçoit le bénéfice du cas, sans direction ni flux de données","Un flux de données orienté","Une transition d'état","Un message synchrone"],"Contrairement au DFD, pas de flèche ni de flux.");
+F('f38');
+Q('oib','i3b',"Dans ce diagramme de classes, que signifie « 1..* » du côté Commande ?",["Un client soumet une ou plusieurs commandes","Une commande a un ou plusieurs clients","Un client soumet zéro ou une commande","Une commande contient plusieurs livres"],"Il ne devient client que s'il passe une commande.");
+F('f311');
+Q('oib','i3b',"Dans ce diagramme d'activité, à quoi sert la barre noire sous « [rupture de stock] » ?",["Une bifurcation : un flux entrant est divisé en plusieurs flux simultanés","Un nœud final","Une décision avec garde","Une fusion de flux non simultanés"],"La jonction réunit ensuite les flux simultanés.");
+F('f313');
+Q('oib','i3b',"D'après ce diagramme d'états, depuis l'état « Envoyé », quel est le seul état suivant possible ?",["Payé","Traité","Annulé","Choisi"],"On ne peut pas passer d'Envoyé à Traité : le paiement a lieu après l'envoi.");
+F('f313');
+Q('oib','i3b',"D'après ce diagramme d'états, que se passe-t-il quand la commande est prélevée mais que la sélection est incomplète ?",["Elle reste dans l'état « Choisi » (transition vers le même état)","Elle passe à « Envoyé »","Elle est annulée","Elle revient à « Nouveau »"],"Pour éviter d'envoyer une commande incomplète.");
+Q('oib','i3b',"Pourquoi faut-il toujours accompagner les modèles d'exigences de langage naturel ?",["Parce que tout ne peut pas être exprimé dans un modèle (ex. exigences de qualité, contraintes)","Parce que les modèles sont interdits dans les contrats","Parce que les modèles sont toujours faux","Parce que le langage naturel n'est jamais ambigu"],"Les modèles se concentrent surtout sur les exigences fonctionnelles.");
+Q('oib','i3c',"Quel type de prototype n'est PAS utilisé en IE ?",["Le prototype expérimental (breadboard)","Le prototype exploratoire","Le wireframe","La maquette"],"Il sert à explorer la faisabilité technique.");
+Q('oib','i3c',"Une maquette (prototype de moyenne fidélité) se caractérise par…",["…de vrais écrans et flux de clics, sans réelle fonctionnalité","…du papier et des croquis","…une implémentation des parties critiques","…du code de production"],"Wireframe = basse fidélité ; prototype natif = haute fidélité.");
+Q('oib','i4a',"Dans le modèle de Kano, une fonction dont l'absence rend les clients très mécontents est un facteur…",["…basique","…de performance","…d'enthousiasme","…indifférent"],"Basique = facteur d'insatisfaction.");
+Q('oib','i4a',"L'archéologie du système est une technique de collecte…",["…basée sur les artefacts","…d'interview","…d'observation","…de créativité"],"Avec l'analyse de documents, du retour d'information, la réutilisation.");
+Q('oib','i4b',"Quelle technique de résolution de conflit consiste à développer des solutions distinctes configurables ?",["La définition de variantes","Le compromis","Le vote","Le chef a toujours raison"],"Coûteuse en temps et en complexité.");
+Q('oib','i4b',"Quel aspect important de la validation le manuel cite-t-il ?",["Séparer l'identification et la correction des défauts","Valider une seule fois à la fin","Ne pas impliquer les parties prenantes","Corriger pendant l'inspection"],"Aussi : impliquer les bonnes parties prenantes, répéter la validation.");
+Q('oib','i7',"Lors de l'introduction d'un outil d'IE, quels coûts faut-il prendre en compte ?",["Tous les coûts du cycle de vie, au-delà des coûts de licence","Uniquement la licence","Uniquement la formation","Aucun si l'outil est gratuit"],"Puis ressources, projets pilotes, critères d'évaluation, formation.");
+Q('oib','i7',"Quel moyen le manuel cite-t-il pour réduire les risques lors de l'introduction d'un outil ?",["Mener des projets pilotes (ex. sur un projet non critique)","Le déployer partout en même temps","Ne former personne","Choisir l'outil le moins cher"],"Ou en parallèle d'un projet existant, sur un projet fictif, en important un projet terminé.");
+// ===== Compléments (reste du cours) =====
+Q('oib','i1',"Les exigences des utilisateurs sont…",["…un sous-ensemble des exigences des parties prenantes","…des exigences du domaine","…des contraintes","…des exigences du système"],"Elles couvrent les désirs et besoins des utilisateurs.");
+Q('oib','i1',"Lequel est un symptôme typique d'une IE inadéquate ?",["Croire que les exigences sont évidentes","Valider les exigences avec les parties prenantes","Utiliser un glossaire","Tracer les exigences"],"Aussi : précipitation, problèmes de communication, personnes non formées.");
+Q('oib','i1',"« Le système doit fonctionner sous Linux » est une…",["…contrainte","…exigence fonctionnelle","…exigence de qualité","…exigence métier"],"Une contrainte limite l'espace de solution.");
+Q('oib','i2',"Selon le principe 2, comment classe-t-on les parties prenantes selon leur influence sur la réussite du système ?",["Critiques, importantes, mineures","Internes, externes, inconnues","Clients, fournisseurs, utilisateurs","Basiques, performance, enthousiasme"],"Utile pour évaluer la criticité des exigences et négocier les conflits.");
+Q('oib','i2',"Une compréhension commune implicite repose sur…",["…des connaissances partagées des besoins, de la vision et du contexte","…des exigences documentées et acceptées","…un contrat signé","…une matrice de traçabilité"],"L'explicite repose sur des exigences élucidées, documentées et acceptées.");
+Q('oib','i2',"Lequel est un OBSTACLE à la compréhension commune selon le manuel ?",["L'externalisation","La connaissance du domaine","Une collaboration passée réussie","La confiance mutuelle éclairée"],"Aussi : distance, méfiance, contraintes réglementaires, grandes équipes, rotation.");
+Q('oib','i2',"Que dit le principe 5 sur les processus en cascade ?",["Ils fonctionnent mal car on peut rarement séparer strictement l'IE de la conception et de la mise en œuvre","Ils sont toujours les meilleurs","Ils sont obligatoires","Ils suppriment le besoin de validation"],"Entrelacement problème - exigence - solution.");
+Q('oib','i2',"Selon le principe 6, valider des exigences signifie…",["…confirmer qu'elles correspondent aux besoins des parties prenantes","…vérifier que le code compile","…leur donner un numéro de version","…les archiver"],"Les bonnes exigences ont-elles été spécifiées ?");
+Q('oib','i3a',"Un produit d'activités temporaire…",["…est jeté après usage, sans métadonnées","…a des métadonnées complètes","…est toujours publié","…devient une baseline"],"Ex. : une esquisse faite en atelier.");
+Q('oib','i3a',"Quelles métadonnées minimales garde-t-on pour un produit d'activités évolutif ?",["Propriétaire, statut, historique des révisions","Aucune","Prix et date de paiement","Source et risque uniquement"],"Section 3.1.1.");
+Q('oib','i3a',"« Les données doivent être sauvegardées. » Quel piège de rédaction ?",["Nom non spécifique et voix passive","Quantificateur universel","Comparaison incomplète","Aucun piège"],"Quelles données ? Qui sauvegarde ?");
+Q('oib','i3a',"Le mot « devrait » dans une exigence indique…",["…une exigence non obligatoire mais fortement souhaitée","…une exigence obligatoire","…une simple suggestion","…une déclaration factuelle"],"doit / devrait / peut.");
+Q('oib','i3b',"Quelle différence entre un diagramme de contexte DFD et un diagramme de cas d'utilisation ?",["Le DFD montre les flux de données (flèches nommées) ; le cas d'utilisation montre les fonctions vues par les acteurs, sans flux","Ils sont identiques","Le cas d'utilisation montre les flux de données","Le DFD montre les états"],"Dans le DFD, le système est une grande boîte noire.");
+Q('oib','i3b',"Quelle perspective modélise un diagramme de classes ?",["Structure et données","Fonction et flux","État et comportement","Contexte uniquement"],"Diagramme d'activité = fonction et flux ; diagramme d'états = état et comportement.");
+Q('oib','i3b',"Modèle d'une réalité future souhaitée : on parle de modélisation…",["…prescriptive","…descriptive","…exploratoire","…agrégée"],"Descriptive = réalité actuelle.");
+Q('oib','i3c',"Comment un glossaire doit-il être géré ?",["De façon centralisée, par une personne ou un petit groupe, avec une utilisation obligatoire","Par chaque développeur dans son coin","Seulement à la fin du projet","Il n'est utile qu'en agile"],"Les parties prenantes participent à la définition des termes.");
+Q('oib','i3c',"Quel critère de qualité signifie que le respect de l'exigence peut être vérifié sur le système implémenté ?",["Vérifiable","Adéquate","Nécessaire","Compréhensible"],"Critère de qualité d'une exigence individuelle.");
+Q('oib','i4a',"Quelle technique de collecte relève de l'observation ?",["L'apprentissage (apprenticing)","Le questionnaire","L'atelier","L'analyse de documents"],"Observation sur le terrain et apprentissage.");
+Q('oib','i4a',"Dans le modèle de Kano, une fonction que les clients ne demandent pas car ils ne savent pas qu'elle est possible est un facteur…",["…d'enthousiasme","…basique","…de performance","…de rejet"],"Ex. : un smartphone transformable en vidéoprojecteur.");
+Q('oib','i4b',"Quelle technique de résolution de conflit consiste à faire trancher une personne de niveau hiérarchique supérieur ?",["Le chef a toujours raison (passer outre)","Le compromis","L'accord","La définition de variantes"],"Utile pour les conflits d'intérêts et structurels.");
+Q('oib','i4b',"Dans une inspection, que faut-il séparer selon le manuel ?",["L'identification des défauts et leur correction","Les testeurs et les développeurs","Les exigences fonctionnelles et de qualité","Les versions et les configurations"],"Aspect important de la validation.");
+Q('oib','i7',"Laquelle est une perspective d'évaluation d'un outil d'IE citée par le manuel ?",["La perspective économique","La perspective astrologique","La perspective du concurrent","La perspective du glossaire"],"Projet, processus, utilisateur, produit, fournisseur, économique, architecture.");
+
 QUESTIONS.forEach(function(q){ if (q.prof && !q.notes && NOTES[q.src]) q.notes = NOTES[q.src]; });
 
 (function(){
@@ -4648,7 +5575,7 @@ function vSubject(m) {
   } else { const h = el('h2', null, 'Par chapitre'); h.style.marginTop = '22px'; m.append(h); }
   const st = el('div', 'stack'); st.style.marginTop = '10px';
   S.chapters.forEach((c, i) => {
-    if (!P.chapters.includes(c.id)) return;
+    if (P.nolist || !P.chapters.includes(c.id)) return;
     const cq = qs.filter(q => q.c === c.id), ok = cq.filter(q => isMastered(q.id)).length;
     const b = el('button', 'row');
     b.innerHTML = '<div class="n">' + (i + 1) + '</div><div class="t"><b></b><span></span><div class="bar dk"><i></i></div></div><div class="chev">›</div>';
@@ -4670,6 +5597,7 @@ function vCourses(m) {
   m.append(el('h2', null, S.name));
   m.append(el('p', 'sub', 'Chaque chapitre a une explication simple (pour comprendre) et une fiche détaillée (pour réviser).'));
   partsOf(S).forEach(P => {
+    if (P.nolist) return;
     if (P.label) m.append(el('h3', 'sect', P.label));
     const st = el('div', 'stack');
     S.chapters.forEach((c, i) => {
@@ -4689,7 +5617,7 @@ function vChapter(m) {
   setTop('Chapitre ' + (idx + 1), true);
   m.append(el('h2', null, c.title));
   m.append(el('p', 'sub', c.sub));
-  const P = (S.parts || []).find(x => x.chapters.includes(c.id)); if (P) m.insertBefore(el('span', 'pill', P.label), m.lastChild.previousSibling);
+  const P = (S.parts || []).find(x => !x.nolist && x.chapters.includes(c.id)); if (P) m.insertBefore(el('span', 'pill', P.label), m.lastChild.previousSibling);
   const tabs = el('div', 'ctabs');
   [['simple', 'Explication simple'], ['fiche', 'Fiche détaillée']].forEach(([k, t]) => {
     const b = el('button', view.tab === k ? 'on' : '', t);
@@ -4783,6 +5711,7 @@ function record(q, ok) { if (typeof ok !== 'boolean') return;
   const s = store.stats[q.id] || { ok:0, ko:0 };
   ok ? s.ok++ : s.ko++; s.last = ok; s.t = Date.now(); store.stats[q.id] = s; store.pending[q.id] = 1; save(); syncSoon();
 }
+function figOf(m, q) { if (q.fig && FIGS[q.fig]) { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; m.append(f); } }
 function vQuiz(m) {
   if (quiz.items[quiz.i].q.t === 'multi') return vMulti(m);
   if (quiz.items[quiz.i].q.t) return vCard(m);
@@ -4793,7 +5722,7 @@ function vQuiz(m) {
   if (q.prof) head.append(el('span', 'pill prof', q.src)); else head.append(el('span', 'pill', chapterOf(q).title));
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
-  m.append(el('div', 'qtext', q.q));
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
   const opts = el('div', 'opts');
   it.order.forEach((oi, k) => {
     const b = el('button', 'opt');
@@ -4839,7 +5768,7 @@ function vCard(m) {
   head.append(el('span', q.prof ? 'pill prof' : 'pill', q.prof ? q.src : chapterOf(q).title));
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
-  m.append(el('div', 'qtext', q.q));
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
   if (q.essay) m.append(el('p', 'sub', 'Question ouverte sur 4 points : rédige une réponse structurée (définir, expliquer, illustrer, conclure), puis compare avec les éléments attendus.'));
   else if (q.t === 'list') m.append(el('p', 'sub', q.need >= q.o.length ? 'Il faut tout citer (' + q.need + ').' : 'Il faut en citer ' + q.need + ' (sur ' + q.o.length + ' possibles).'));
   const ta = el('textarea', 'answer'); ta.id = 'answer-' + quiz.i; ta.rows = 4;
@@ -4927,7 +5856,7 @@ function vMulti(m) {
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
   m.append(el('p', 'sub', chapterOf(q).title));
-  m.append(el('div', 'qtext', q.q));
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
   const opts = el('div', 'opts');
   it.order.forEach((oi, k) => {
     const b = el('button', 'opt mopt' + (it.sel[oi] ? ' picked' : ''));

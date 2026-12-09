@@ -433,8 +433,9 @@ SUBJECTS.push({
   const i = C.chapters.findIndex(c => c.id === 'c8'); C.chapters.unshift(C.chapters.splice(i, 1)[0]);
   C.chapters[0].title = '1er contrôle : tout le programme'; 
   C.parts = [
+    { id:'tout', label:'Tout depuis le début (1er + 2ᵉ contrôle)', chapters:['c8','c1','c2','c3','c4','c5','c6','c7'], blanc:'Examen blanc', nolist:true },
     { id:'ctrl1', label:'1er contrôle', chapters:['c8'], blanc:'Contrôle blanc' },
     { id:'ctrl2', label:'2ᵉ contrôle', chapters:['c1','c2','c3','c4','c5','c6','c7'], blanc:'Contrôle blanc' },
   ];
-  C.focus = C.parts[1];
+  C.focus = C.parts[0];
 })();

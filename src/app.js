@@ -192,7 +192,7 @@ function vSubject(m) {
   } else { const h = el('h2', null, 'Par chapitre'); h.style.marginTop = '22px'; m.append(h); }
   const st = el('div', 'stack'); st.style.marginTop = '10px';
   S.chapters.forEach((c, i) => {
-    if (!P.chapters.includes(c.id)) return;
+    if (P.nolist || !P.chapters.includes(c.id)) return;
     const cq = qs.filter(q => q.c === c.id), ok = cq.filter(q => isMastered(q.id)).length;
     const b = el('button', 'row');
     b.innerHTML = '<div class="n">' + (i + 1) + '</div><div class="t"><b></b><span></span><div class="bar dk"><i></i></div></div><div class="chev">›</div>';
@@ -214,6 +214,7 @@ function vCourses(m) {
   m.append(el('h2', null, S.name));
   m.append(el('p', 'sub', 'Chaque chapitre a une explication simple (pour comprendre) et une fiche détaillée (pour réviser).'));
   partsOf(S).forEach(P => {
+    if (P.nolist) return;
     if (P.label) m.append(el('h3', 'sect', P.label));
     const st = el('div', 'stack');
     S.chapters.forEach((c, i) => {
@@ -233,7 +234,7 @@ function vChapter(m) {
   setTop('Chapitre ' + (idx + 1), true);
   m.append(el('h2', null, c.title));
   m.append(el('p', 'sub', c.sub));
-  const P = (S.parts || []).find(x => x.chapters.includes(c.id)); if (P) m.insertBefore(el('span', 'pill', P.label), m.lastChild.previousSibling);
+  const P = (S.parts || []).find(x => !x.nolist && x.chapters.includes(c.id)); if (P) m.insertBefore(el('span', 'pill', P.label), m.lastChild.previousSibling);
   const tabs = el('div', 'ctabs');
   [['simple', 'Explication simple'], ['fiche', 'Fiche détaillée']].forEach(([k, t]) => {
     const b = el('button', view.tab === k ? 'on' : '', t);
@@ -327,6 +328,7 @@ function record(q, ok) { if (typeof ok !== 'boolean') return;
   const s = store.stats[q.id] || { ok:0, ko:0 };
   ok ? s.ok++ : s.ko++; s.last = ok; s.t = Date.now(); store.stats[q.id] = s; store.pending[q.id] = 1; save(); syncSoon();
 }
+function figOf(m, q) { if (q.fig && FIGS[q.fig]) { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; m.append(f); } }
 function vQuiz(m) {
   if (quiz.items[quiz.i].q.t === 'multi') return vMulti(m);
   if (quiz.items[quiz.i].q.t) return vCard(m);
@@ -337,7 +339,7 @@ function vQuiz(m) {
   if (q.prof) head.append(el('span', 'pill prof', q.src)); else head.append(el('span', 'pill', chapterOf(q).title));
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
-  m.append(el('div', 'qtext', q.q));
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
   const opts = el('div', 'opts');
   it.order.forEach((oi, k) => {
     const b = el('button', 'opt');
@@ -383,7 +385,7 @@ function vCard(m) {
   head.append(el('span', q.prof ? 'pill prof' : 'pill', q.prof ? q.src : chapterOf(q).title));
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
-  m.append(el('div', 'qtext', q.q));
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
   if (q.essay) m.append(el('p', 'sub', 'Question ouverte sur 4 points : rédige une réponse structurée (définir, expliquer, illustrer, conclure), puis compare avec les éléments attendus.'));
   else if (q.t === 'list') m.append(el('p', 'sub', q.need >= q.o.length ? 'Il faut tout citer (' + q.need + ').' : 'Il faut en citer ' + q.need + ' (sur ' + q.o.length + ' possibles).'));
   const ta = el('textarea', 'answer'); ta.id = 'answer-' + quiz.i; ta.rows = 4;
@@ -471,7 +473,7 @@ function vMulti(m) {
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
   m.append(el('p', 'sub', chapterOf(q).title));
-  m.append(el('div', 'qtext', q.q));
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
   const opts = el('div', 'opts');
   it.order.forEach((oi, k) => {
     const b = el('button', 'opt mopt' + (it.sel[oi] ? ' picked' : ''));

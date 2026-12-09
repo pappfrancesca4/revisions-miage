@@ -196,3 +196,14 @@ details.prevch .course{margin-top:8px}
 .opt .note b{color:var(--ink)}
 
 .model{margin-top:6px;padding:12px 14px;border-radius:12px;background:var(--ok-soft);border-left:4px solid var(--ok)} .model h4{margin:0 0 6px;color:var(--ok)} .model p{white-space:pre-line;margin:0;line-height:1.5}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0;overflow-x:auto}
+.fig svg{width:100%;height:auto;display:block;max-width:620px;margin:0 auto;min-width:300px}
+.fig svg text{fill:var(--ink);font-family:var(--f-body)} .fig svg text.mu{fill:var(--muted)}
+.fig .bx{fill:var(--surface);stroke:var(--ink);stroke-width:1.3}
+.fig .ln{stroke:var(--ink);fill:none;stroke-width:1.3} .fig .dash{stroke-dasharray:5 4} .fig .dotted{stroke-dasharray:2 3}
+.fig .dot{fill:var(--ink)} .fig .sh{fill:var(--accent-soft);stroke:none} .fig .sh2{fill:var(--ok-soft);stroke:none} .fig .sh3{fill:var(--warn-soft);stroke:none}
+.figcap{font-size:13px;color:var(--muted);text-align:center;margin:8px 4px 0;line-height:1.4}
+.ftab{border-collapse:collapse;width:100%;font-size:13px} .ftab th,.ftab td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+.ftab th{background:var(--accent-soft)} .ftab td.no{color:var(--muted)} .ftab td.hi{background:var(--warn-soft);font-weight:700}
+.ftab.views tr.sel td{background:var(--ok-soft)} .ftab.views td.pj,.ftab.views th.pj{box-shadow:inset 0 0 0 9999px rgba(120,120,255,.10)} .ftab.views tr.agg td{background:var(--warn-soft);font-weight:700}
+.figleg{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.7} .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;border:1px solid var(--line)} .lg.sel{background:var(--ok-soft)} .lg.pj{background:rgba(120,120,255,.25)} .lg.agg{background:var(--warn-soft)}
