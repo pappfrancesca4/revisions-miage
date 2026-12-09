@@ -388,12 +388,15 @@ SUBJECTS.push({
 `},
 
 { id:'c8', title:'Rappel : 1er contrôle', sub:'Organisation, domaines de comm, média/hors média, crise, logo', html:`
-<div class="note-block">Ce chapitre résume la partie du <b>1er contrôle</b> (avant « 1er contrôle FIN » dans ton document). À revoir si le prof fait un contrôle cumulatif.</div>
+<div class="note-block">Tout le programme du <b>1er contrôle</b> (jusqu'à « 1er contrôle FIN » dans ton document). Il revient pour l'examen final, qui porte sur tout depuis le début.</div>
+<h3>0. L'évaluation</h3>
+<p>Note finale : /55 coef. 2,5 (= 137,5) + /15 coef. 1,5 (= 22,5) + 80 = 240, ramené sur 12. <b>4 thématiques</b> à 20 points chacune ; devoirs et QCM « surprise » en TD ; <b>devoir sur table au dernier cours</b> ; participation.</p>
 
 <h3>1. L'organisation de l'entreprise</h3>
 <p><b>5 éléments de base</b> : le chef (sommet stratégique), le centre opérationnel, la ligne hiérarchique, la technostructure, le support logistique (RH, sécurité, comm).</p>
 <p><b>3 organisations</b> : fonctionnelle (par métiers), divisionnelle (par secteurs d'activité), matricielle (par projet).</p>
 <p><b>Qui fait la comm ?</b> Externaliser (agence, freelance) ou internaliser (1 ou 2 employés, service comm). Souvent le patron ou la patronne.</p>
+<p><b>Comm et économie</b> : 70 % des investissements se concentrent sur la comm et la pub ; la pub rapporte <b>36 milliards d'euros</b> en France. Deux grands types : la comm <b>liée au produit</b> et la comm <b>d'image</b> (ex. Amazon qui veut remonter son image).</p>
 
 <h3>2. Les 8 domaines de communication</h3>
 <div class="tablewrap"><table class="laws">
@@ -413,18 +416,29 @@ SUBJECTS.push({
 <li><b>Média</b> = achat d'espace publicitaire : affichage (abribus, panneaux, caddies, OOH/DOOH), presse (PQN : L'Équipe ; PQR : Nice-Matin), cinéma, radio, Internet, podcasts.</li>
 <li><b>Hors média</b> = tout le reste : street marketing (ISA, flash mob…), événementiel, mécénat/sponsoring, relations publiques, promotion des ventes (jeu-concours, réductions, échantillons), goodies, papiers d'entreprise.</li>
 </ul>
+<p><b>Ratio</b> : plus de média que de hors média entre 1960 et 1990 ; plus de hors média depuis 2011 (en 2024, le hors média représente 76,5 %, dont 38,1 % de digital). Au cinéma, on rallume la lumière pendant la pub pour ne pas l'imposer.</p>
+<p><b>4 formes de sponsoring / mécénat</b> : financier, technologique, en nature (donner des objets), en compétences (donner des services). Mécénat = renforcer l'image de la marque ; sponsoring = associer la marque à quelque chose de positif.</p>
 <p><b>Mécénat</b> : pas de pub, avantage fiscal (convention, déduction de 60 % de l'IS dans la limite de 0,05 % du CA). <b>Sponsoring</b> : de la pub (contrat, facturation, coût intégré aux charges).</p>
 
+<h3>3 bis. Les canaux de communication interne</h3>
+<ul><li><b>Descendants (digitaux)</b> : intranet, podcast interne, visio, blog interne, signature mail, journal interne, lettre d'information.</li>
+<li><b>Interactifs</b> : boîte à idées, messagerie instantanée, réseau social d'entreprise, événement interne.</li>
+<li><b>Informationnels</b> : affichage, sondage, plateforme collaborative, téléphonie.</li></ul>
+<p>La comm interne sert à : infos générales pour les salariés, événements de l'entreprise, manuels pour les collaborateurs, formations.</p>
 <h3>4. La communication de crise</h3>
+<p><b>Crise</b> = phase grave dans l'évolution des événements, perturbation, rupture d'équilibre. <b>¾</b> des responsables de comm y ont été confrontés ces dernières années.</p>
 <p><b>Échelle</b> : incident (interne) → accident (conséquences externes) → crise (parties prenantes, réputation) → catastrophe (nombreuses victimes, pouvoirs publics).</p>
 <p><b>2 règles</b> : une bonne comm ne garantit pas que tout ira bien, une mauvaise garantit que tout ira mal ; si l'entreprise ne parle pas, d'autres le feront à sa place.</p>
+<p><b>AVANT la crise</b> : veille des réseaux sociaux, comm préventive, élaboration de scénarios, porte-parole, dispositif d'information. <b>PENDANT</b> : dirigeants aux avant-postes, ne pas risquer le silence, maîtrise de l'information, riposte rapide, rassurer l'opinion, renforcer la comm interne.</p>
 <p><b>4 stratégies</b> : nier la crise, détourner l'attention, reconnaître les faits, centrer sur les solutions.</p>
 <p><b>Ordre des sujets</b> : 1. les personnes (victimes) ; 2. les dommages matériels ; 3. les pertes financières ; 4. une attitude responsable (cellule de crise).</p>
 
 <h3>5. Le logo</h3>
 <p><b>4 éléments</b> : nom, symbole, système de couleurs, code graphique.</p>
 <p><b>6 qualités</b> : <b>FEU</b> (Fédérateur, Évocateur, Unique) + <b>DPI</b> (Déclinable, Projectif, Intemporel).</p>
-<p><b>3 phases de l'impact visuel</b> : 1. la couleur ; 2. la forme ; 3. on lit le texte. Durée de vie : 5 à 7 ans.</p>
+<p>Le logo (ou identité visuelle) est un des <b>capitaux immatériels centraux</b> d'une organisation, marchande ou non. Comm visuelle : l'attention humaine dure <b>~8 secondes</b> ; <b>65 %</b> de la population a une mémoire visuelle ; seulement <b>20 %</b> des textes du web sont lus.</p>
+<p><b>3 phases de l'impact visuel</b> : 1. la couleur ; 2. la forme ; 3. on lit le texte. Durée de vie : <b>5 à 7 ans</b>.</p>
+<p>Couleurs : connotations positives ou négatives (émotions, thèmes). <b>Charte graphique</b> : positions, contours… Le logo <b>évolue</b> avec le temps ; il y a aussi une <b>identité sonore</b> (le son à la fin d'une pub). Exemple de flop : le TGV « en escargot ».</p>
 `}
   ]
 });
