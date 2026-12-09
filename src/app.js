@@ -79,6 +79,7 @@ function subjectProgress(S) { const qs = qsOf(S.id); const done = qs.filter(q =>
 // Examens annoncés intégrés à l'app (affichés même sans compte)
 const BUILTIN_EXAMS = [
   { id:'b-maths-qcm2', subject:'proba', title:'2ᵉ QCM Outils mathématiques', exam_date:'2026-12-02', details:'8h · 30 min · stats inférentielles : échantillon, estimateurs, intervalles de confiance, tests' },
+  { id:'b-comm', subject:'comm', title:'Évaluation Communication 4 Business', exam_date:'2026-12-11', details:'Épreuve écrite + épreuve orale de prise de parole en public · tout le programme (3 thématiques)' },
   { id:'b-msi', subject:'msi', title:'Évaluation Management du numérique et SI', exam_date:'2026-12-10', details:'Matin · /40 ramené sur /20 · QCM 20 questions (1 seule bonne réponse, points négatifs) + 5 questions ouvertes sur 4 pts' },
 ];
 function allExams() {
