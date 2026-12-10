@@ -14,7 +14,9 @@ var SUBJECTS = [], QUESTIONS = [], SIMPLE = {}, NOTES = {}, FIGS = {}, LESSONS =
   window.FILL = function(s, c, q, code, blanks, e, why){ QUESTIONS.push({ id:s + ':F' + h(q + code), s:s, c:c, prof:false, t:'fill', q:q, code:code, blanks:blanks.map(function(b){ return { a:b[0], o:b.slice() }; }), o:[], e:e, why:why || null, order:n++ }); };
   window.ORDER = function(s, c, q, lines, e, extra){ QUESTIONS.push({ id:s + ':R' + h(q + lines.join('|')), s:s, c:c, prof:false, t:'order', q:q, lines:lines, extra:extra || [], o:[], e:e, order:n++ }); };
   window.TYPE = function(s, c, q, code, ans, e, hint){ QUESTIONS.push({ id:s + ':T' + h(q + code), s:s, c:c, prof:false, t:'type', q:q, code:code, ans:ans, o:[], e:e, hint:hint || null, order:n++ }); };
+  window.DIAG = function(s, c, q, fig, answers, e, extra, why){ QUESTIONS.push({ id:s + ':D' + h(q + fig + answers.join('|')), s:s, c:c, prof:false, t:'diag', q:q, fig:fig, ans:answers, extra:extra || [], o:[], e:e, why:why || null, order:n++ }); };
+  window.SORT = function(s, c, q, buckets, items, e){ QUESTIONS.push({ id:s + ':S' + h(q + items.map(function(i){ return i[0]; }).join('|')), s:s, c:c, prof:false, t:'sort', q:q, buckets:buckets, items:items.map(function(i){ return { t:i[0], b:i[1] }; }), o:[], e:e, order:n++ }); };
   window.INFO = function(title, html){ return { t:'info', id:'info:' + h(title + html), title:title, html:html, o:[] }; };
   window.LESSON = function(c, title, steps){ LESSONS[c] = { title:title, steps:steps }; };
-  ['P','L','M','O','Q','E','CODE','FILL','ORDER','TYPE'].forEach(function(k){ var f = window[k]; window[k] = function(){ f.apply(this, arguments); return window._lastQ; }; });
+  ['P','L','M','O','Q','E','CODE','FILL','ORDER','TYPE','DIAG','SORT'].forEach(function(k){ var f = window[k]; window[k] = function(){ f.apply(this, arguments); return window._lastQ; }; });
 })();

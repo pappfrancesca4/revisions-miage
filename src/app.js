@@ -329,6 +329,8 @@ function filterPool(o) {
   if (o.ids) p = p.filter(q => o.ids.includes(q.id));
   if (o.type === 'qcm') p = p.filter(q => !q.t);
   if (o.type === 'essay') p = p.filter(q => q.essay);
+  if (o.fig) p = p.filter(q => q.fig);
+  if (o.types) p = p.filter(q => o.types.includes(q.t));
   return p;
 }
 
@@ -351,7 +353,7 @@ function record(q, ok) { if (typeof ok !== 'boolean') return;
 function figOf(m, q) { if (q.fig && FIGS[q.fig]) { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; m.append(f); } if (q.code && !q.t) m.append(codeBlock(q.code)); }
 function vQuiz(m) {
   const tt = quiz.items[quiz.i].q.t;
-  if (tt === 'fill') return vFill(m); if (tt === 'order') return vOrder(m); if (tt === 'type') return vType(m); if (tt === 'info') return vInfo(m);
+  if (tt === 'fill') return vFill(m); if (tt === 'diag') return vDiag(m); if (tt === 'sort') return vSort(m); if (tt === 'order') return vOrder(m); if (tt === 'type') return vType(m); if (tt === 'info') return vInfo(m);
   if (quiz.items[quiz.i].q.t === 'multi') return vMulti(m);
   if (quiz.items[quiz.i].q.t) return vCard(m);
   const it = quiz.items[quiz.i], q = it.q, answered = it.pick !== null, reveal = answered && !quiz.exam;
@@ -549,6 +551,8 @@ function vMulti(m) {
 function answerBlock(q) {
   if (q.t === 'fill') { let k = 0; return codeBlock(q.code.replace(/⟨(\d+)⟩/g, (_, i) => q.blanks[+i - 1].a)); }
   if (q.t === 'order') return codeBlock(q.lines.join('\n'));
+  if (q.t === 'diag') { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; return f; }
+  if (q.t === 'sort') { const ul = el('ul', 'anslist'); q.items.forEach(x => ul.append(el('li', null, x.t + ' → ' + q.buckets[x.b]))); return ul; }
   if (q.t === 'type') { const w = el('div'); if (q.code) w.append(codeBlock(q.code.replace(/⟨1⟩/g, q.ans[0]))); else w.append(codeBlock(q.ans[0])); return w; }
   if (q.t === 'multi') { const ul = el('ul', 'anslist'); q.good.forEach(i => ul.append(el('li', null, q.o[i]))); const w = el('div'); w.append(el('span', 'sub', q.good.length === 1 ? 'Seule bonne réponse :' : 'Bonnes réponses :')); w.append(ul); return w; }
   if (q.t === 'open') { const p = el('p', null, '→ ' + q.o[0]); p.style.color = 'var(--ok)'; return p; }
@@ -948,7 +952,7 @@ function vFill(m) {
   const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
   if (!it.fill) { it.fill = q.blanks.map(() => null); it.act = 0; }
   qHeader(m, q, 'Complète le code');
-  m.append(el('div', 'qtext', q.q));
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
   const pre = el('pre', 'code');
   q.code.split(/⟨(\d+)⟩/).forEach((part, k) => {
     if (k % 2 === 0) { const sp = el('span'); sp.innerHTML = hlCode(part); pre.append(sp); return; }
@@ -987,7 +991,7 @@ function vOrder(m) {
   const pool = shuffledOnce(it, 'pool', q.lines.map((t, i) => ({ t, i })).concat(q.extra.map(t => ({ t, i:-1 }))));
   if (!it.seq) it.seq = [];
   qHeader(m, q, 'Remets les lignes dans l\'ordre');
-  m.append(el('div', 'qtext', q.q));
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
   const ans = el('div', 'orderans');
   if (!it.seq.length) ans.append(el('p', 'sub', 'Touche les lignes ci-dessous dans le bon ordre.'));
   it.seq.forEach((pi, k) => {
@@ -1014,7 +1018,7 @@ const normCode = s => String(s || '').replace(/[“”«»]/g, '"').replace(/[�
 function vType(m) {
   const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
   qHeader(m, q, 'Écris le code');
-  m.append(el('div', 'qtext', q.q));
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
   if (q.code) m.append(codeBlock(q.code.replace(/⟨1⟩/g, '▢▢▢')));
   const inp = el('textarea', 'answer mono'); inp.rows = 2; inp.id = 'type-' + quiz.i;
   inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false;
@@ -1056,4 +1060,88 @@ function startLesson(cid) {
 }
 function lessonsOf(S) { return S.chapters.filter(c => LESSONS[c.id]); }
 
+
+// 5. Compléter un diagramme : on place les étiquettes manquantes sur le schéma
+const circ = k => String.fromCharCode(0x2460 + k);
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escXml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const flat = s => s.replace(/\n/g, ' ');
+function blankFig(q) {
+  if (q._svg) return q._svg;
+  let s = FIGS[q.fig];
+  q.ans.forEach((a, k) => {
+    const lines = a.split('\n');
+    const re = new RegExp(lines.map(l => '(<tspan [^>]*?)>' + escRe(escXml(l)) + '</tspan>').join(''));
+    s = s.replace(re, (...mm) => lines.map((_, i) => i === 0 ? mm[1] + ' data-slot="' + k + '" class="slotx">' + circ(k) + '</tspan>' : mm[i + 1] + '></tspan>').join(''));
+  });
+  return (q._svg = s);
+}
+function vDiag(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  if (!it.fill) { it.fill = q.ans.map(() => null); it.act = 0; }
+  qHeader(m, q, 'Complète le diagramme');
+  m.append(el('div', 'qtext', q.q));
+  const fd = el('div', 'fig diag'); fd.innerHTML = blankFig(q); m.append(fd);
+  fd.querySelectorAll('[data-slot]').forEach(t => {
+    const k = +t.getAttribute('data-slot'), v = it.fill[k];
+    if (reveal) { t.textContent = flat(q.ans[k]); t.classList.add(v === q.ans[k] ? 'ok' : 'ko'); }
+    else { t.textContent = v ? flat(v) : circ(k); if (!done && it.act === k) t.classList.add('act'); if (v) t.classList.add('full'); }
+    if (!done) { t.style.cursor = 'pointer'; t.addEventListener('click', () => { it.act = k; render(); }); }
+  });
+  const list = el('div', 'slots');
+  q.ans.forEach((a, k) => {
+    const v = it.fill[k], r = el('button', 'slotrow' + (!done && it.act === k ? ' act' : ''));
+    if (reveal) { const good = v === a; r.classList.add(good ? 'ok' : 'ko'); r.textContent = circ(k) + '  ' + (good ? '✓ ' + flat(a) : '✗ ' + (v ? flat(v) : '(vide)') + '  →  ' + flat(a)); }
+    else r.textContent = circ(k) + '  ' + (v ? flat(v) : '…');
+    if (!done) r.onclick = () => { it.act = k; render(); };
+    list.append(r);
+  });
+  m.append(list);
+  if (!done) {
+    m.append(el('p', 'sub', 'Case ' + circ(it.act) + ' : touche la bonne étiquette.'));
+    const bank = el('div', 'bank');
+    shuffledOnce(it, 'bankd', q.ans.concat(q.extra)).forEach(w => {
+      const usedElsewhere = it.fill.some((x, k) => x === w && k !== it.act);
+      const c = el('button', 'tok' + (it.fill[it.act] === w ? ' on' : ''), flat(w)); c.disabled = usedElsewhere;
+      c.onclick = () => { it.fill[it.act] = w; const nx = it.fill.findIndex(x => !x); if (nx >= 0) it.act = nx; render(); };
+      bank.append(c);
+    });
+    m.append(bank);
+    const chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = it.fill.some(x => !x);
+    chk.onclick = () => { it.ok = it.fill.every((v, k) => v === q.ans[k]); record(q, it.ok); render(); };
+    m.append(chk);
+  } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
+  if (reveal) { let extra = null; if (q.why) { extra = el('ul', 'whys'); q.why.forEach((w, k) => { if (w) extra.append(el('li', null, circ(k) + ' ' + w)); }); }
+    verdictBox(m, it.ok, it.ok ? 'Diagramme complet !' : 'Presque : regarde les cases en rouge', q, extra); }
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
+// 6. Classer : chaque élément va dans la bonne catégorie
+function vSort(m) {
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
+  if (!it.pickb) it.pickb = {};
+  const items = shuffledOnce(it, 'itemsOrd', q.items.map((x, i) => i));
+  qHeader(m, q, 'Classe chaque élément');
+  m.append(el('div', 'qtext', q.q)); figOf(m, q);
+  const box = el('div', 'sortlist');
+  items.forEach(i => {
+    const x = q.items[i], card = el('div', 'sortcard');
+    if (reveal) card.classList.add(it.pickb[i] === x.b ? 'ok' : 'ko');
+    card.append(el('div', 'st', x.t));
+    const row = el('div', 'chips');
+    q.buckets.forEach((b, bi) => {
+      const c = el('button', 'chip' + (it.pickb[i] === bi ? ' on' : '') + (reveal && bi === x.b ? ' right' : ''), b);
+      if (!done) c.onclick = () => { it.pickb[i] = bi; render(); }; else c.disabled = true;
+      row.append(c);
+    });
+    card.append(row); box.append(card);
+  });
+  m.append(box);
+  if (!done) {
+    const chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = Object.keys(it.pickb).length < q.items.length;
+    chk.onclick = () => { it.ok = q.items.every((x, i) => it.pickb[i] === x.b); record(q, it.ok); render(); };
+    m.append(chk);
+  } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
+  if (reveal) { const n = q.items.filter((x, i) => it.pickb[i] === x.b).length; verdictBox(m, it.ok, it.ok ? 'Tout est bien classé !' : n + ' / ' + q.items.length + ' bien classés (la bonne catégorie est entourée en vert)', q, null); }
+  const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
 })();

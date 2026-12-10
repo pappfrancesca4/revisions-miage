@@ -225,3 +225,13 @@ pre.code .slot.ok{border-color:#3ecf8e;background:rgba(62,207,142,.2)} pre.code 
 .whys{margin:6px 0 8px;padding-left:18px} .whys li{margin:4px 0}
 .lessoncard{font-size:16px} .lessonrow.done .n{background:var(--ok-soft);color:var(--ok)}
 .btn.small{font-size:14px;padding:8px 12px;margin-top:8px}
+.fig.diag svg text .slotx,.fig.diag tspan.slotx{fill:#5b6cff;font-weight:800}
+.fig.diag tspan.slotx.act{fill:#e76f00} .fig.diag tspan.slotx.full{fill:var(--accent)} .fig.diag tspan.slotx.ok{fill:#1f9d63} .fig.diag tspan.slotx.ko{fill:#e5484d}
+.slots{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.slotrow{text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer}
+.slotrow.act{border-color:#e76f00} .slotrow.ok{border-color:#3ecf8e;background:var(--ok-soft)} .slotrow.ko{border-color:#ff6b6b;background:var(--ko-soft, #fde8e8)}
+.tok:disabled{opacity:.35}
+.sortlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.sortcard{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.sortcard .st{font-weight:600;margin-bottom:8px} .sortcard.ok{border-color:#3ecf8e} .sortcard.ko{border-color:#ff6b6b}
+.sortcard .chips{display:flex;flex-wrap:wrap;gap:6px} .chip.right{outline:3px solid #3ecf8e}
