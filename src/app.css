@@ -235,3 +235,6 @@ pre.code .slot.ok{border-color:#3ecf8e;background:rgba(62,207,142,.2)} pre.code 
 .sortcard{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
 .sortcard .st{font-weight:600;margin-bottom:8px} .sortcard.ok{border-color:#3ecf8e} .sortcard.ko{border-color:#ff6b6b}
 .sortcard .chips{display:flex;flex-wrap:wrap;gap:6px} .chip.right{outline:3px solid #3ecf8e}
+pre.code.txt{font-family:var(--f-body);font-size:15px;line-height:2.2;background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+pre.code.txt .slot{min-width:64px;font-weight:600}
+.oline.txt{font-family:var(--f-body);font-size:14px;background:var(--surface2);color:var(--ink)}

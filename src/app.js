@@ -929,6 +929,8 @@ function hlCode(src) {
     return out + (com ? '<span class="cm">' + esc(com) + '</span>' : '');
   }).join('\n');
 }
+function isTxt(q) { return q && q.s !== 'java'; }
+function hlQ(q, src) { return isTxt(q) ? src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : hlCode(src); }
 function codeBlock(src) { const pre = el('pre', 'code'); pre.innerHTML = hlCode(src); return pre; }
 function qHeader(m, q, label) {
   setTop(quiz.title, true);
@@ -953,11 +955,11 @@ function backBtn(nav) { if (quiz.i > 0) { const p = el('button', 'btn ghost', '�
 function vFill(m) {
   const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
   if (!it.fill) { it.fill = q.blanks.map(() => null); it.act = 0; }
-  qHeader(m, q, 'Complète le code');
+  qHeader(m, q, isTxt(q) ? 'Complète' : 'Complète le code');
   m.append(el('div', 'qtext', q.q)); figOf(m, q);
-  const pre = el('pre', 'code');
+  const pre = el('pre', 'code' + (isTxt(q) ? ' txt' : ''));
   q.code.split(/⟨(\d+)⟩/).forEach((part, k) => {
-    if (k % 2 === 0) { const sp = el('span'); sp.innerHTML = hlCode(part); pre.append(sp); return; }
+    if (k % 2 === 0) { const sp = el('span'); sp.innerHTML = hlQ(q, part); pre.append(sp); return; }
     const i = +part - 1, v = it.fill[i];
     const b = el('button', 'slot' + (!done && it.act === i ? ' act' : '') + (v ? ' full' : ''));
     if (reveal) { const good = v === q.blanks[i].a; b.classList.add(good ? 'ok' : 'ko'); b.textContent = good ? v : (v || '?') + ' → ' + q.blanks[i].a; }
@@ -992,12 +994,12 @@ function vOrder(m) {
   const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
   const pool = shuffledOnce(it, 'pool', q.lines.map((t, i) => ({ t, i })).concat(q.extra.map(t => ({ t, i:-1 }))));
   if (!it.seq) it.seq = [];
-  qHeader(m, q, 'Remets les lignes dans l\'ordre');
+  qHeader(m, q, isTxt(q) ? 'Remets dans l\'ordre' : 'Remets les lignes dans l\'ordre');
   m.append(el('div', 'qtext', q.q)); figOf(m, q);
   const ans = el('div', 'orderans');
   if (!it.seq.length) ans.append(el('p', 'sub', 'Touche les lignes ci-dessous dans le bon ordre.'));
   it.seq.forEach((pi, k) => {
-    const row = el('button', 'oline'); row.innerHTML = '<span class="ln">' + (k + 1) + '</span>' + hlCode(pool[pi].t);
+    const row = el('button', 'oline' + (isTxt(q) ? ' txt' : '')); row.innerHTML = '<span class="ln">' + (k + 1) + '</span>' + hlQ(q, pool[pi].t);
     if (reveal) row.classList.add(pool[pi].t === q.lines[k] ? 'ok' : 'ko');
     if (!done) row.onclick = () => { it.seq.splice(k, 1); render(); };
     ans.append(row);
@@ -1005,7 +1007,7 @@ function vOrder(m) {
   m.append(ans);
   if (!done) {
     const bank = el('div', 'bank col');
-    pool.forEach((p, pi) => { if (it.seq.includes(pi)) return; const c = el('button', 'tok code'); c.innerHTML = hlCode(p.t); c.onclick = () => { it.seq.push(pi); render(); }; bank.append(c); });
+    pool.forEach((p, pi) => { if (it.seq.includes(pi)) return; const c = el('button', 'tok' + (isTxt(q) ? '' : ' code')); c.innerHTML = hlQ(q, p.t); c.onclick = () => { it.seq.push(pi); render(); }; bank.append(c); });
     m.append(bank);
     const chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = it.seq.length !== q.lines.length;
     chk.onclick = () => { it.ok = it.seq.every((pi, k) => pool[pi].t === q.lines[k]); record(q, it.ok); render(); };
