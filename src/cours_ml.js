@@ -164,3 +164,4 @@ S.chapters.push(
 ` }
 );
 })();
+SUBJECTS.find(s => s.id === 'proba').negative = true;
