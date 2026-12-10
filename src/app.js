@@ -304,7 +304,7 @@ function vSetup(m) {
   m.append(card);
 }
 function defChap() { return subj().focus ? 'part:' + subj().focus.id : 'all'; }
-function negOn() { const S = SUBJECTS.find(x => x.id === store.subject); return !!(S && S.negative); }
+function negOn() { const sid = (typeof quiz !== 'undefined' && quiz && quiz.items && quiz.items.length) ? quiz.items[0].q.s : store.subject; const S = SUBJECTS.find(x => x.id === sid); return !!(S && S.negative); }
 function penalty() { if (!negOn()) return 0; return device.penalty === undefined ? 0.5 : device.penalty; }
 function fmtPts(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
 function ptsOf(it) { if (it.q.t) return it.ok === true ? 1 : 0; if (it.pick === it.q.a) return 1; if (it.pick === -1 || it.pick === null) return 0; return -penalty(); }

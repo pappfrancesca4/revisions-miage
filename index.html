@@ -6183,6 +6183,85 @@ Object.keys(PR).forEach(c => { if (LESSONS[c]) LESSONS[c].steps.push(INFO('À to
 SUBJECTS.find(s => s.id === 'oib').blancs.push({ icon:'book', label:'Exercices pratiques', sub:'Compléter les diagrammes, classer', opts:{ types:['diag','sort'], chapter:'part:c56', n:20 } });
 SUBJECTS.find(s => s.id === 'oib').fiche = 'fiches/Fiche_revision_Outils_ingenierie_besoins.pdf';
 
+// ===== Questions pratiques (mises en situation, contenu du manuel) =====
+// 5.1 facteurs
+Q('oib','i5a',"La banque cliente impose que la spécification suive le gabarit de l'ISO/IEC/IEEE 29148. Quel facteur d'influence est en jeu ?",["Les contraintes","La volatilité des exigences","La compréhension commune","L'expérience des ingénieurs"],"Un client ou un régulateur impose explicitement un produit d'activités ou une norme : c'est une contrainte.");
+Q('oib','i5a',"L'équipe a déjà développé trois systèmes de caisse pour le même client et tout le monde parle le même langage. Que peut-on en déduire pour le processus d'IE ?",["Il peut être plus léger","Il doit être plus lourd","Il doit être contractuel","Il faut supprimer la validation"],"Bonne compréhension commune → moins besoin d'IE explicite.");
+Q('oib','i5a',"On développe le logiciel de commande d'un pacemaker. Quel facteur pousse à une spécification très détaillée et à une validation solide ?",["La complexité et la criticité","Le temps et le budget","La volatilité","L'adéquation au processus global"],"Système critique pour la sûreté.");
+Q('oib','i5a',"Le marché des applis de livraison change tous les mois et les concurrents sortent sans cesse de nouvelles fonctions. Quel facteur pousse vers un processus itératif ?",["La volatilité des exigences","Les contraintes","La criticité","La confiance"],"Beaucoup de changements attendus → itératif.");
+Q('oib','i5a',"Le client et le fournisseur viennent de se disputer sur un précédent projet et ne se font plus confiance. Conséquence pour le nouveau projet ?",["Spécifier les exigences de manière plus détaillée","Choisir un processus exploratoire","Ne rien écrire","Supprimer le contrat"],"Facteur « confiance » du contexte du développement.");
+Q('oib','i5a',"Une start-up a 2 mois et très peu d'argent pour sortir une première version. Quel processus d'IE est le plus adapté ?",["Léger et itératif, en commençant par les exigences les plus importantes","Lourd et linéaire avec spécification complète","Contractuel avec appel d'offres","Aucun processus"],"Temps et budget limités.");
+// 5.2 facettes (cas)
+Q('oib','i5b',"Un hôpital veut un nouveau logiciel de planning. Il veut un prix fixe, un délai fixe et que toutes les fonctions listées soient livrées. Quelle instance de la facette « objectif » ?",["Prescriptif","Exploratoire","Itératif","Orienté marché"],"Contrat fixe, fonctionnalités prioritaires → prescriptif.");
+Q('oib','i5b',"Une mairie sait seulement qu'elle veut « faciliter les démarches des habitants » et préfère tenir son budget que tout avoir. Quelle instance de la facette « objectif » ?",["Exploratoire","Prescriptif","Linéaire","Spécifique au client uniquement"],"Objectif vague, coût prioritaire sur le périmètre → exploratoire.");
+Q('oib','i5b',"Une entreprise développe un logiciel de comptabilité pour l'ensemble des PME françaises. Quelle instance de la facette « cible » ?",["Orientée marché","Spécifique au client","Prescriptive","Linéaire"],"Vendu à un segment de marché, utilisateurs non identifiables individuellement.");
+Q('oib','i5b',"Le service RH d'une entreprise commande un outil à la DSI de la même entreprise. Quelle instance de la facette « cible » ?",["Spécifique au client (client et fournisseur peuvent être dans la même organisation)","Orientée marché","Aucune, car c'est interne","Exploratoire"],"Remarque explicite du manuel.");
+Q('oib','i5b',"Une équipe choisit un processus linéaire et prescriptif. Que doit-elle absolument mettre en place selon le manuel ?",["Un processus sophistiqué de gestion des changements et une validation intensive des exigences","Des itérations de 2 semaines","Un Product Owner","Des retours utilisateurs continus"],"Les boucles de rétroaction sont longues : il faut valider fort et gérer les changements.");
+Q('oib','i5b',"Une équipe veut combiner orienté marché + linéaire + prescriptif. Que dit le manuel ?",["Ce n'est pas une bonne combinaison : le marché demande de l'exploration et des itérations","C'est la combinaison typique de l'axé produit","C'est obligatoire pour vendre un produit","C'est le processus contractuel"],"Le processus orienté marché ne se combine pas bien avec linéaire et prescriptif.");
+M('oib','i5b',"Un projet a les caractéristiques suivantes. Lesquelles poussent vers un processus ITÉRATIF ?",["Beaucoup d'exigences vont apparaître en cours de route","Le projet dure plusieurs mois","Les parties prenantes peuvent donner leur avis toutes les 2 semaines","Le régulateur exige une spécification complète publiée au début"],[0,1,2],"La spécification complète exigée tôt pousse vers le linéaire.");
+// 5.3 configurations (cas)
+Q('oib','i5c',"Une banque fait rédiger une spécification complète de son nouveau système de crédit, puis la confie à une société de services qui la développe en 6 sprints. Quel processus d'IE ?",["Contractuel","Participatif","Axé produit","Exploratoire"],"La spécification sert de contrat ; les sprints de développement ne changent pas le processus d'IE.");
+Q('oib','i5c',"Pour une entreprise de jeux vidéo qui sort un nouveau jeu mobile, qui joue un rôle majeur dans le processus d'IE ?",["Le Product Owner et les concepteurs numériques, avec le retour des joueurs","Un comité de contrôle des changements","Un client unique qui paie le jeu","Le régulateur"],"Processus axé produit.");
+Q('oib','i5c',"Le client veut un contrat avec spécification complète, mais il n'a aucune idée précise pour le module « tableau de bord ». Quelle configuration le manuel suggère-t-il ?",["Un cadre contractuel, avec un sous-projet participatif qui explore le tableau de bord par des prototypes","Un processus axé produit","Tout en participatif","Abandonner le module"],"Exemple de l'étape 3 (configurer).");
+Q('oib','i5c',"Une équipe a analysé les facteurs d'influence et évalué les critères des facettes. Quelle est l'étape suivante ?",["Configurer le processus","Choisir les pratiques","Déterminer les produits d'activités","Rédiger le contrat"],"Analyser → évaluer → configurer → produits d'activités → pratiques.");
+Q('oib','i5c',"Quel est l'objectif qui guide l'adaptation d'une configuration selon le manuel ?",["Réduire le risque de développer le mauvais système","Réduire le nombre de documents","Aller le plus vite possible","Satisfaire le comité de pilotage"],"Étape 3 de la configuration.");
+// 6.2 cycle de vie (cas)
+Q('oib','i6a',"L'exigence « payer par carte » vient d'être écrite dans la spécification mais la cantine ne l'a pas encore relue. Dans quel état est-elle ?",["Documenté","Élucidé","Validé","En cours de construction"],"Écrite mais pas encore validée.");
+Q('oib','i6a',"La cantine a relu et accepté l'exigence « payer par carte », mais personne n'a commencé à la coder. Dans quel état est-elle ?",["Validé","Documenté","En cours de construction","Implémenté"],"Validée, pas encore en construction.");
+Q('oib','i6a',"L'appli est en ligne et la cantine demande d'ajouter le paiement par ticket-restaurant à une exigence existante. Dans quel état passe cette exigence ?",["Sous changement, puis elle repart à Élucidé","Supprimé","Validé directement","Archivé"],"En production, une modification passe par « sous changement ».");
+Q('oib','i6a',"La cantine ne propose plus de livraison : l'exigence « livrer les repas » n'est plus utile. Que devient-elle ?",["Archivée, puis supprimée","Sous changement","Élucidée","Validée"],"Fin de vie : archivé → supprimé.");
+Q('oib','i6a',"Un chef de projet veut un tableau de bord qui montre combien d'exigences sont dans chaque état. Quelle activité de gestion du cycle de vie est-ce ?",["Rendre compte des états et des transitions","Définir le modèle de cycle de vie","Empêcher les transitions interdites","Élucider les exigences"],"4ᵉ activité de la gestion du cycle de vie.");
+Q('oib','i6a',"Dans une équipe Scrum, comment sait-on qu'un élément est « prêt » à être développé ?",["Par sa position dans le backlog et la Definition of Ready","Par son numéro de version","Par le comité de pilotage","Par son attribut Source"],"En agile, l'état se déduit du backlog / tableau et des DoR / DoD.");
+// 6.3-6.4 versions, configurations (cas)
+Q('oib','i6b',"Une exigence encore en rédaction (jamais approuvée) a été modifiée 3 fois. Quel numéro de version est le plus logique ?",["0.3","1.3","3.0","1.0"],"Version 0 tant qu'elle n'est pas approuvée, incrément +1 à chaque changement.");
+Q('oib','i6b',"L'exigence 1.4 est approuvée puis entièrement réécrite pour un nouveau mode de paiement. Nouveau numéro ?",["2.0","1.5","1.4","0.5"],"Mise à jour majeure → la version augmente.");
+Q('oib','i6b',"Un client signale un bug en production : l'équipe doit savoir exactement quelles exigences (et quelles versions) tournaient chez lui. Qu'est-ce qui le permet ?",["La gestion des configurations","La priorisation","Le modèle de Kano","La vue agrégée"],"Exemple du bureau de Barcelone.");
+Q('oib','i6b',"Avant de commencer le codage, on fige l'ensemble validé des exigences pour avoir un point de départ stable. Qu'a-t-on créé ?",["Une baseline","Une vue projective","Un attribut","Un backlog de produit"],"Baseline = configuration stable, validée, contrôlée qui marque une étape.");
+Q('oib','i6b',"La version française et la version britannique d'un site n'ont pas les mêmes exigences (TVA, livraison). Quelle dimension des configurations cela illustre-t-il ?",["La dimension du produit","La dimension de la version","La traçabilité aval","La vue sélective"],"Quelles exigences sont incluses.");
+Q('oib','i6b',"Dans une configuration, on remplace l'exigence R5 v1.0 par R5 v1.1. Que se passe-t-il ?",["On obtient une nouvelle configuration","La configuration passe en version 1.1","Rien, c'est la même configuration","R5 est archivée"],"Une configuration est immuable.");
+// 6.5 attributs et vues (cas)
+Q('oib','i6c',"Le chef de projet veut estimer combien de jours prendra la prochaine version. Quel attribut lui est le plus utile ?",["La difficulté","La source","Le type","L'identification"],"Difficulté = estimation de l'effort.");
+Q('oib','i6c',"Une exigence pose problème : on veut retrouver la personne qui l'a demandée pour en discuter. Quel attribut consulte-t-on ?",["La source","La justification","Le risque","La difficulté"],"Source = origine de l'exigence.");
+Q('oib','i6c',"Le Product Owner hésite à supprimer une exigence et veut savoir à quel objectif elle sert. Quel attribut ?",["La justification","La source","La priorité","Le type"],"Justification = pourquoi l'exigence est nécessaire.");
+Q('oib','i6c',"Le directeur veut un camembert du nombre d'exigences par priorité. Quelle vue ?",["Agrégée","Sélective","Projective","Amont"],"Des totaux par catégorie.");
+Q('oib','i6c',"Les testeurs veulent seulement les exigences à l'état « implémenté », avec toutes leurs colonnes. Quelle vue ?",["Sélective","Projective","Agrégée","Aval"],"On filtre les exigences (lignes).");
+// 6.6 traçabilité (cas)
+Q('oib','i6d',"Le régulateur demande de prouver que chaque exigence de sécurité a été testée. Quelle traçabilité faut-il ?",["Aval (exigence → cas de test)","Amont (exigence → source)","Entre exigences","Aucune"],"On montre où l'exigence est utilisée / vérifiée.");
+Q('oib','i6d',"On découvre qu'une exigence est fausse : on veut retrouver le document d'où elle vient. Quelle traçabilité ?",["Amont","Aval","Entre exigences","Agrégée"],"D'où vient l'exigence.");
+Q('oib','i6d',"Une user story « payer en ligne » est découpée en trois critères d'acceptation. Quelle traçabilité relie la story à ses critères ?",["Entre exigences (raffinement)","Amont","Aval","Implicite uniquement"],"Raffinement d'une exigence en exigences plus détaillées.");
+Q('oib','i6d',"Les exigences sont rangées dans des chapitres « Ventes », « Logistique », « RH » de la spécification. Quel type de traçabilité est-ce ?",["Implicite (par la structure du document)","Explicite par matrice","Aval","Entre exigences"],"La structure du document donne une traçabilité implicite.");
+Q('oib','i6d',"Gros projet critique avec beaucoup de versions : comment gérer la traçabilité ?",["De façon explicite, avec un outil de gestion des exigences","Avec des conventions de nommage seulement","Sans traçabilité","Sur papier"],"Le manuel juge un bon outil indispensable.");
+// 6.7 changement (cas)
+Q('oib','i6e',"Un client demande d'ajouter le paiement en 3 fois. Quelle est la toute première chose à faire ?",["Analyser l'impact (efforts, risques)","Coder la fonction","Mettre à jour le manuel","Archiver l'ancienne exigence"],"Le processus commence par l'analyse d'impact.");
+Q('oib','i6e',"Dans un projet Scrum, un utilisateur propose une modification d'une exigence déjà publiée. Qui décide ?",["Le Product Owner, qui l'ajoute au product backlog s'il l'accepte","Le comité de pilotage","L'utilisateur lui-même","Le développeur"],"Approche itérative.");
+Q('oib','i6e',"Dans un projet en cascade, une exigence publiée doit changer. Qui décide le plus souvent ?",["Un comité de contrôle des changements (ou la direction de projet / comité de pilotage)","L'auteur de l'exigence","Le Product Owner","Le testeur"],"Approche linéaire.");
+Q('oib','i6e',"L'auteur d'une exigence encore en brouillon veut la reformuler. Doit-il passer par un processus de changement ?",["Non, tant qu'elle est en brouillon il peut la modifier librement","Oui, toujours devant le comité","Oui, devant le Product Owner","Oui, devant le régulateur"],"Le processus strict commence quand l'exigence est publiée.");
+Q('oib','i6e',"Le site de la cantine plante à midi et il faut corriger tout de suite. Quel type de changement ?",["Urgence","Standard","Normal","Exploratoire"],"Dès que possible, pour résoudre un incident.");
+Q('oib','i6e',"Chaque 1er janvier, on met à jour le prix du repas selon une procédure connue et déjà validée. Quel type de changement ?",["Standard","Normal","Urgence","Majeur"],"Faible risque, bien compris, pré-autorisé.");
+// 6.8 priorisation (cas)
+Q('oib','i6f',"Deux parties prenantes ne sont pas d'accord sur la technique de priorisation à utiliser. Quel risque ?",["Elles n'accepteront pas le résultat de la priorisation","La priorisation sera plus précise","Aucun","Il faudra un appel d'offres"],"Le plus important est l'accord sur la technique.");
+Q('oib','i6f',"On doit choisir les fonctions de la prochaine version : une loi impose la facture électronique. Faut-il prioriser cette exigence ?",["Non : elle est obligatoire, on ne priorise que les exigences pour lesquelles on a le choix","Oui, en premier","Oui, en dernier","Il faut voter"],"Étape 4 : définir les exigences à prioriser.");
+Q('oib','i6f',"Un expert classe rapidement les fonctions en Must / Should / Could / Won't. Quel type de technique ?",["Ad hoc","Analytique","Agrégée","Exploratoire"],"MoSCoW est une technique ad hoc.");
+Q('oib','i6f',"On calcule pour chaque exigence un score pondéré valeur × 0,5 + urgence × 0,3 − effort × 0,2. Quel type de technique ?",["Analytique","Ad hoc","MoSCoW","Top-10"],"Plusieurs critères pondérés : analytique. Il faut s'accorder sur les poids avant.");
+Q('oib','i6f',"On veut prioriser à la fois un thème entier « paiement » et la user story « afficher le logo ». Quel problème ?",["Elles ne sont pas au même niveau d'abstraction","Aucun","La user story est forcément plus importante","Il faut une technique analytique"],"On priorise des exigences de niveau comparable.");
+SORT('oib','i6f',"Classe chaque fonction de l'appli de la cantine avec MoSCoW (prochaine version).",["Must have","Should have","Could have","Won't have this time"],[["Réserver un repas",0],["Payer en ligne",1],["Choisir un thème sombre",2],["Commander pour un ami d'une autre fac",3]],"Must = indispensable, Should = devrait, Could = pourrait, Won't = pas cette fois. (Classement d'exemple : l'important est de connaître le sens des 4 catégories.)");
+
+// ===== Nettoyage : on retire les questions qui se lisent directement sur le schéma =====
+(function(){
+  const DEL = ['17ss4q3','132d525','bxc90i','4gi60w','w2emmj','1tirrba','mf6im2','g2dldq','8d2hkh','1l2fgto','M198py7a','vyyrq2','3yf2nm','7rtw5k','1gzh6rh','1lqyt43','49os8s','lzg88k','1yrzhez','m599y5','1tkmanm','wbn6b4','Sdzh9ey','snmgcg','g6cqjg','1l87zun','9dg0v6'];
+  const gone = new Set();
+  for (let i = QUESTIONS.length - 1; i >= 0; i--) { const q = QUESTIONS[i]; if (q.s === 'oib' && DEL.includes(q.id.slice(4))) { gone.add(q); QUESTIONS.splice(i, 1); } }
+  QUESTIONS.forEach(q => { if (q.s !== 'oib' || q.t === 'diag') return;
+    if (q.fig) delete q.fig;
+    q.q = q.q.replace(/^(D'après (le schéma|la figure|le cycle de vie|le processus d'accompagnement au changement|le processus|le tableau|ce diagramme d'états)|Sur le (schéma|diagramme)|Dans ce diagramme (de contexte \(DFD\)|de classes|d'activité)),\s*/, '').replace(/^./, c => c.toUpperCase()).replace(/ du schéma\.$/, '.');
+  });
+  Object.values(LESSONS).forEach(L => { L.steps = L.steps.filter(s => !gone.has(s)); });
+})();
+(function(){
+  const i = QUESTIONS.findIndex(q => q.id === 'oib:uic80z'); if (i >= 0) { const g = QUESTIONS.splice(i,1)[0]; Object.values(LESSONS).forEach(L => { L.steps = L.steps.filter(s => s !== g); }); }
+  QUESTIONS.forEach(q => { if (q.s !== 'oib') return; q.q = q.q.replace(' Quel chemin suit-elle sur le diagramme ?', ' Par quels états passe-t-elle ?').replace('Quelle activité du diagramme a besoin', 'Quelle activité du processus de changement a besoin'); });
+})();
+
 // Programmation avancée (Java) — Ph. Lahire, M1 MIAGE 2026-2027 — 1ʳᵉ partie : réflexivité et introspection + TD1
 SUBJECTS.push({
   id: 'java',
@@ -6976,7 +7055,7 @@ function vSetup(m) {
   m.append(card);
 }
 function defChap() { return subj().focus ? 'part:' + subj().focus.id : 'all'; }
-function negOn() { const S = SUBJECTS.find(x => x.id === store.subject); return !!(S && S.negative); }
+function negOn() { const sid = (typeof quiz !== 'undefined' && quiz && quiz.items && quiz.items.length) ? quiz.items[0].q.s : store.subject; const S = SUBJECTS.find(x => x.id === sid); return !!(S && S.negative); }
 function penalty() { if (!negOn()) return 0; return device.penalty === undefined ? 0.5 : device.penalty; }
 function fmtPts(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
 function ptsOf(it) { if (it.q.t) return it.ok === true ? 1 : 0; if (it.pick === it.q.a) return 1; if (it.pick === -1 || it.pick === null) return 0; return -penalty(); }
