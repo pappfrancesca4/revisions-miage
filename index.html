@@ -3911,13 +3911,6 @@ SUBJECTS.push({
 </ul>
 <div class="key"><b>Q3C, le « SMIC » du réseauteur efficace</b> : <b>Q</b>ualité du projet/produits/services, <b>C</b>ompétence professionnelle, <b>C</b>ourtoisie, <b>C</b>onfiance.</div>
 
-<h3>8. L'appel réseau</h3>
-<p><b>Objectif : obtenir un rendez-vous.</b> L'entretien ne sert pas à obtenir un job mais à <b>recueillir des informations</b> sur le secteur. Checklist : 1. Bonjour + nom ; 2. rappel de la recommandation (qui vous a donné le contact)…</p>
-<div class="tablewrap"><table class="laws">
-<tr><th></th><th>Même secteur</th><th>Nouveau secteur</th></tr>
-<tr><th>Même métier</th><td>Détection d'opportunités</td><td>Info secteur, validation du ciblage, détection d'opportunités</td></tr>
-<tr><th>Nouveau métier</th><td>Info métier, validation du projet, détection d'opportunités</td><td>Info métier, info secteur, validation du projet, détection d'opportunités</td></tr>
-</table></div>
 `},
 
 { id:'c5', title:'La marque', sub:'Capital immatériel, plateforme de marque, prisme de Kapferer', html:`
@@ -4190,8 +4183,6 @@ SIMPLE.c4 = `
 <p>4 qualités : <b>Partage, Bienveillance, Solidarité, Entraide</b>. Astuce : « <b>P'tit Bisou Sans Effort</b> ».</p>
 <p><b>La force des liens faibles</b> : ce sont souvent les connaissances lointaines (pas les proches) qui t'apportent une info nouvelle, car tes proches savent les mêmes choses que toi.</p>
 <div class="key"><b>Q3C</b> = le minimum vital (« SMIC ») du bon réseauteur : <b>Q</b>ualité, <b>C</b>ompétence, <b>C</b>ourtoisie, <b>C</b>onfiance.</div>
-<h3>L'appel réseau</h3>
-<p>On appelle quelqu'un recommandé par un contact, <b>pas pour demander un job</b>, mais pour <b>s'informer</b> sur son métier ou son secteur. Le but de l'appel : décrocher un <b>rendez-vous</b>.</p>
 `;
 
 SIMPLE.c5 = `
@@ -4583,14 +4574,14 @@ M('comm','c8',"Que faut-il faire PENDANT une crise ?",["Mettre les dirigeants au
   byId.c1.title = '1 · Les relations presse (TD1)'; byId.c2.title = '1 · Le plan de communication (TD2)'; byId.c3.title = '1 · Le plan média';
   byId.c5.title = '1 · La marque (CM3)'; byId.c6.title = '1 · Que sera demain ? (pub, VUCA, émotion)';
   byId.c4.title = '2 · Networking : le réseau et ses règles'; byId.c7.title = '3 · Prise de parole : registres, débit, discours en 5 temps';
-  const order = ['e1','e2','e3','e4','e5','c5','e6','c6','c4','e7','c7','e8'];
+  const order = ['e1','e2','e3','e4','e5','c5','e6','c6','c4','c7'];
   C.chapters = order.map(id => byId[id]);
   const P1 = ['e1','e2','e3','e4','e5','c5','e6','c6'];
   C.parts = [
     { id:'tout', label:'Tout le programme (examen du 11/12)', chapters:order.slice(), blanc:'Examen blanc', nolist:true },
     { id:'p1', label:'Partie 1 · La communication dans l\'entreprise', chapters:P1, blanc:'Examen blanc' },
-    { id:'p2', label:'Partie 2 · Networking', chapters:['c4','e7'], blanc:'Examen blanc' },
-    { id:'p3', label:'Partie 3 · La prise de parole en public', chapters:['c7','e8'], blanc:'Examen blanc' },
+    { id:'p2', label:'Partie 2 · Networking', chapters:['c4'], blanc:'Examen blanc' },
+    { id:'p3', label:'Partie 3 · La prise de parole en public', chapters:['c7'], blanc:'Examen blanc' },
   ];
   C.focus = C.parts[0];
 })();
@@ -4706,7 +4697,7 @@ M('comm','e8',"Quels exercices permettent de s'entraîner à la prise de parole 
 SUBJECTS.find(s => s.id === 'comm').fiche = 'fiches/Fiche_revision_Communication_4_Business.pdf';
 
 // Révision = CM uniquement : on retire les questions des séances de TD
-(function(){ const TDC = ['c1','c2','c3']; for (let i = QUESTIONS.length - 1; i >= 0; i--) { const q = QUESTIONS[i]; if (q.s === 'comm' && (TDC.includes(q.c) || /\(TD\d?\)|TD3|se présenter à l'oral/.test(q.q))) QUESTIONS.splice(i, 1); } })();
+(function(){ const TDC = ['c1','c2','c3','e7','e8']; for (let i = QUESTIONS.length - 1; i >= 0; i--) { const q = QUESTIONS[i]; if (q.s === 'comm' && (TDC.includes(q.c) || /\(TD\d?\)|TD3|se présenter à l'oral|appel réseau/.test(q.q))) QUESTIONS.splice(i, 1); } })();
 
 // Management du numérique et Système d'information — évaluation du 10 décembre 2026
 SUBJECTS.push({

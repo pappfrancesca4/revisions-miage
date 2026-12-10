@@ -149,14 +149,14 @@
   byId.c1.title = '1 · Les relations presse (TD1)'; byId.c2.title = '1 · Le plan de communication (TD2)'; byId.c3.title = '1 · Le plan média';
   byId.c5.title = '1 · La marque (CM3)'; byId.c6.title = '1 · Que sera demain ? (pub, VUCA, émotion)';
   byId.c4.title = '2 · Networking : le réseau et ses règles'; byId.c7.title = '3 · Prise de parole : registres, débit, discours en 5 temps';
-  const order = ['e1','e2','e3','e4','e5','c5','e6','c6','c4','e7','c7','e8'];
+  const order = ['e1','e2','e3','e4','e5','c5','e6','c6','c4','c7'];
   C.chapters = order.map(id => byId[id]);
   const P1 = ['e1','e2','e3','e4','e5','c5','e6','c6'];
   C.parts = [
     { id:'tout', label:'Tout le programme (examen du 11/12)', chapters:order.slice(), blanc:'Examen blanc', nolist:true },
     { id:'p1', label:'Partie 1 · La communication dans l\'entreprise', chapters:P1, blanc:'Examen blanc' },
-    { id:'p2', label:'Partie 2 · Networking', chapters:['c4','e7'], blanc:'Examen blanc' },
-    { id:'p3', label:'Partie 3 · La prise de parole en public', chapters:['c7','e8'], blanc:'Examen blanc' },
+    { id:'p2', label:'Partie 2 · Networking', chapters:['c4'], blanc:'Examen blanc' },
+    { id:'p3', label:'Partie 3 · La prise de parole en public', chapters:['c7'], blanc:'Examen blanc' },
   ];
   C.focus = C.parts[0];
 })();

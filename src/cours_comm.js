@@ -258,13 +258,6 @@ SUBJECTS.push({
 </ul>
 <div class="key"><b>Q3C, le « SMIC » du réseauteur efficace</b> : <b>Q</b>ualité du projet/produits/services, <b>C</b>ompétence professionnelle, <b>C</b>ourtoisie, <b>C</b>onfiance.</div>
 
-<h3>8. L'appel réseau</h3>
-<p><b>Objectif : obtenir un rendez-vous.</b> L'entretien ne sert pas à obtenir un job mais à <b>recueillir des informations</b> sur le secteur. Checklist : 1. Bonjour + nom ; 2. rappel de la recommandation (qui vous a donné le contact)…</p>
-<div class="tablewrap"><table class="laws">
-<tr><th></th><th>Même secteur</th><th>Nouveau secteur</th></tr>
-<tr><th>Même métier</th><td>Détection d'opportunités</td><td>Info secteur, validation du ciblage, détection d'opportunités</td></tr>
-<tr><th>Nouveau métier</th><td>Info métier, validation du projet, détection d'opportunités</td><td>Info métier, info secteur, validation du projet, détection d'opportunités</td></tr>
-</table></div>
 `},
 
 { id:'c5', title:'La marque', sub:'Capital immatériel, plateforme de marque, prisme de Kapferer', html:`

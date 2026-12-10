@@ -109,4 +109,4 @@ M('comm','e8',"Quels exercices permettent de s'entraîner à la prise de parole 
 SUBJECTS.find(s => s.id === 'comm').fiche = 'fiches/Fiche_revision_Communication_4_Business.pdf';
 
 // Révision = CM uniquement : on retire les questions des séances de TD
-(function(){ const TDC = ['c1','c2','c3']; for (let i = QUESTIONS.length - 1; i >= 0; i--) { const q = QUESTIONS[i]; if (q.s === 'comm' && (TDC.includes(q.c) || /\(TD\d?\)|TD3|se présenter à l'oral/.test(q.q))) QUESTIONS.splice(i, 1); } })();
+(function(){ const TDC = ['c1','c2','c3','e7','e8']; for (let i = QUESTIONS.length - 1; i >= 0; i--) { const q = QUESTIONS[i]; if (q.s === 'comm' && (TDC.includes(q.c) || /\(TD\d?\)|TD3|se présenter à l'oral|appel réseau/.test(q.q))) QUESTIONS.splice(i, 1); } })();

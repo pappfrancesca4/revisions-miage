@@ -92,8 +92,6 @@ SIMPLE.c4 = `
 <p>4 qualités : <b>Partage, Bienveillance, Solidarité, Entraide</b>. Astuce : « <b>P'tit Bisou Sans Effort</b> ».</p>
 <p><b>La force des liens faibles</b> : ce sont souvent les connaissances lointaines (pas les proches) qui t'apportent une info nouvelle, car tes proches savent les mêmes choses que toi.</p>
 <div class="key"><b>Q3C</b> = le minimum vital (« SMIC ») du bon réseauteur : <b>Q</b>ualité, <b>C</b>ompétence, <b>C</b>ourtoisie, <b>C</b>onfiance.</div>
-<h3>L'appel réseau</h3>
-<p>On appelle quelqu'un recommandé par un contact, <b>pas pour demander un job</b>, mais pour <b>s'informer</b> sur son métier ou son secteur. Le but de l'appel : décrocher un <b>rendez-vous</b>.</p>
 `;
 
 SIMPLE.c5 = `
