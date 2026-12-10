@@ -4721,6 +4721,7 @@ L('comm','e8',"Citez les 6 questions pour préparer une prise de parole.",["À q
 L('comm','e8',"Citez les 4 niveaux de la pyramide de la performance.",["Mentale","Tactique","Technique","Physique"],4,"Fiche, se préparer.");
 M('comm','e8',"Lesquels sont des émotions vues en cours ?",["La honte","Le dégoût","L'ennui","L'envie","La fierté"],[0,1,2,3],"Honte, dégoût, joie, peur, tristesse, ennui, colère, anxiété, envie.");
 M('comm','e8',"Quels exercices permettent de s'entraîner à la prise de parole ?",["Lire à haute voix","Exercices de diction","Exercices de décontraction","Apprendre son texte par cœur mot à mot sans le dire"],[0,1,2],"Fiche, s'entraîner.");
+SUBJECTS.find(s => s.id === 'comm').fiche = 'fiches/Fiche_revision_Communication_4_Business.pdf';
 
 // Management du numérique et Système d'information — évaluation du 10 décembre 2026
 SUBJECTS.push({
@@ -6204,6 +6205,7 @@ PR.i6e = [
 ];
 Object.keys(PR).forEach(c => { if (LESSONS[c]) LESSONS[c].steps.push(INFO('À toi de jouer', '<p>Maintenant, <b>exercices pratiques</b> : complète les diagrammes et classe les éléments.</p>'), ...PR[c]); });
 SUBJECTS.find(s => s.id === 'oib').blancs.push({ icon:'book', label:'Exercices pratiques', sub:'Compléter les diagrammes, classer', opts:{ types:['diag','sort'], chapter:'part:c56', n:20 } });
+SUBJECTS.find(s => s.id === 'oib').fiche = 'fiches/Fiche_revision_Outils_ingenierie_besoins.pdf';
 
 // Programmation avancée (Java) — Ph. Lahire, M1 MIAGE 2026-2027 — 1ʳᵉ partie : réflexivité et introspection + TD1
 SUBJECTS.push({
@@ -6866,6 +6868,7 @@ function vSubject(m) {
     tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')),
     tile('clock', 'Examen blanc', '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true }, 'Examen blanc')),
   );
+  if (S.fiche) g.append(tile('book', 'Fiche de révision (PDF)', 'À télécharger ou imprimer', () => { const a = document.createElement('a'); a.href = S.fiche; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); }));
   m.append(g);
   const r = el('button', 'row'); r.style.marginTop = '12px';
   r.innerHTML = '<div class="n">' + wrong + '</div><div class="t"><b>Mes erreurs</b><span></span></div><div class="chev">›</div>';

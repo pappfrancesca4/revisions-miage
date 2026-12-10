@@ -172,6 +172,7 @@ function vSubject(m) {
     tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')),
     tile('clock', 'Examen blanc', '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true }, 'Examen blanc')),
   );
+  if (S.fiche) g.append(tile('book', 'Fiche de révision (PDF)', 'À télécharger ou imprimer', () => { const a = document.createElement('a'); a.href = S.fiche; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); }));
   m.append(g);
   const r = el('button', 'row'); r.style.marginTop = '12px';
   r.innerHTML = '<div class="n">' + wrong + '</div><div class="t"><b>Mes erreurs</b><span></span></div><div class="chev">›</div>';

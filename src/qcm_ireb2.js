@@ -111,3 +111,4 @@ PR.i6e = [
 ];
 Object.keys(PR).forEach(c => { if (LESSONS[c]) LESSONS[c].steps.push(INFO('À toi de jouer', '<p>Maintenant, <b>exercices pratiques</b> : complète les diagrammes et classe les éléments.</p>'), ...PR[c]); });
 SUBJECTS.find(s => s.id === 'oib').blancs.push({ icon:'book', label:'Exercices pratiques', sub:'Compléter les diagrammes, classer', opts:{ types:['diag','sort'], chapter:'part:c56', n:20 } });
+SUBJECTS.find(s => s.id === 'oib').fiche = 'fiches/Fiche_revision_Outils_ingenierie_besoins.pdf';

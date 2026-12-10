@@ -108,3 +108,4 @@ L('comm','e8',"Citez les 6 questions pour préparer une prise de parole.",["À q
 L('comm','e8',"Citez les 4 niveaux de la pyramide de la performance.",["Mentale","Tactique","Technique","Physique"],4,"Fiche, se préparer.");
 M('comm','e8',"Lesquels sont des émotions vues en cours ?",["La honte","Le dégoût","L'ennui","L'envie","La fierté"],[0,1,2,3],"Honte, dégoût, joie, peur, tristesse, ennui, colère, anxiété, envie.");
 M('comm','e8',"Quels exercices permettent de s'entraîner à la prise de parole ?",["Lire à haute voix","Exercices de diction","Exercices de décontraction","Apprendre son texte par cœur mot à mot sans le dire"],[0,1,2],"Fiche, s'entraîner.");
+SUBJECTS.find(s => s.id === 'comm').fiche = 'fiches/Fiche_revision_Communication_4_Business.pdf';

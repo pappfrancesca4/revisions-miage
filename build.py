@@ -20,6 +20,8 @@ pwa = os.path.join(out,'pwa'); os.makedirs(pwa, exist_ok=True)
 import shutil
 os.makedirs(os.path.join(pwa,'vendor'), exist_ok=True)
 for vf in os.listdir(os.path.join(src,'vendor')): shutil.copy(os.path.join(src,'vendor',vf), os.path.join(pwa,'vendor',vf))
+os.makedirs(os.path.join(pwa,'fiches'), exist_ok=True)
+for ff in os.listdir(os.path.join(src,'fiches')): shutil.copy(os.path.join(src,'fiches',ff), os.path.join(pwa,'fiches',ff))
 pbody = body.replace('<meta name="claude:viewport-fit-sides" content="cover">','').replace('<script>', '<script src="vendor/supabase.js"></script>\n<script>', 1)
 open(os.path.join(pwa,'index.html'),'w').write(head + pbody + '</body></html>')
 print(len(body))
