@@ -149,8 +149,6 @@ SIMPLE.c7 = `
 </div>
 <div class="key">Astuce : <b>« En Novembre, Arnault Refait Pâques »</b> → Exorde, Narration, Argumentation, Réfutation, Péroraison.</div>
 <p><b>Les 3 ressorts de l'argumentation</b> : le <b>cerveau</b> (la raison), le <b>cœur</b> (l'émotion), le <b>corps</b> (l'action, l'envie). Un bon argument touche les trois.</p>
-<h3>Se présenter (TD3)</h3>
-<p>Préparer, respirer, articuler fort, dire <b>son prénom en premier</b>, aider à retenir son nom, et <b>regarder</b> son public.</p>
 `;
 
 SIMPLE.c8 = `

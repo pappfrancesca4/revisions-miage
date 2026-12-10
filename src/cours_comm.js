@@ -373,18 +373,7 @@ SUBJECTS.push({
 <p>Questions à se poser : <b>à qui ? pourquoi ? comment ? quel mode ? combien de temps ? où ?</b></p>
 <p>Vos amis durables : le <b>dictionnaire</b>. Le message essentiel du début à la fin. La <b>répétition</b>.</p>
 
-<h3>5. Règles d'usage pour se présenter (TD3)</h3>
-<ol>
-<li>Préparez ce que vous allez dire</li>
-<li>Libérez votre cage thoracique et votre abdomen</li>
-<li>Prenez une grande respiration et articulez, fort</li>
-<li>Le prénom en premier</li>
-<li>Aidez à mémoriser votre nom</li>
-<li>Votre regard éclaire vos paroles</li>
-</ol>
 
-<h3>6. L'exercice en équipes</h3>
-<p>Équipes tirées au sort (chevalets de couleur), un <b>porte-parole</b> choisi, une thématique parmi la liste des joutes, discours travaillé tous ensemble, durée fixe <b>4 min ± 15 s</b>. Deux groupes : les <b>tribuns de la plèbe</b> et les <b>orateurs grecs</b>.</p>
 `},
 
 { id:'c8', title:'Rappel : 1er contrôle', sub:'Organisation, domaines de comm, média/hors média, crise, logo', html:`

@@ -85,7 +85,6 @@ Q('comm','e7',"Quelle est la dernière étape d'un appel réseau ?",["Les remerc
 Q('comm','e7',"Dans le rituel d'ouverture, que fait-on après avoir répondu ?",["On rebondit (« Et toi ? »)","On raccroche","On fait sa demande","On salue"],"Saluer, demander, répondre, rebondir.");
 Q('comm','e7',"Dans le principe du read-back, que fait le récepteur après avoir noté par écrit ?",["Il répète","Il raccroche","Il corrige l'émetteur","Il transmet à un autre"],"Transmettre → recevoir → noter → répéter → confirmer ou corriger.");
 Q('comm','e7',"Même métier, même secteur : que cherche-t-on lors d'un appel réseau ?",["La détection d'opportunités","L'information sur le métier","La validation du projet","L'information sur le secteur"],"Plus on change (métier et/ou secteur), plus il faut d'informations.");
-Q('comm','e7',"Dans l'exemple de TD, la personne est absente jusqu'à lundi. Que faire ?",["Laisser un message pour qu'elle rappelle dès son retour, avec son nom et son numéro","Raccrocher sans rien dire","Rappeler toutes les heures","Demander son adresse personnelle"],"Exemple standard du TD.");
 L('comm','e7',"Citez dans l'ordre les 10 étapes d'un appel réseau.",["Bonjour, se présenter","Rappel de la recommandation","Validation du temps","Rappel succinct de la démarche","Proposition de plan","PP2M (en option)","Demande précise","Échange, écoute, dialogue","Obtention / validation des recommandations","Remerciements"],10,"Groupes : 1-4 ouverture, 5-7 demande, 8-10 échange et clôture.");
 L('comm','e7',"Citez les 5 étapes du principe du read-back.",["Transmettre","Recevoir","Noter par écrit","Répéter","Confirmer ou corriger"],5,"Un émetteur, un récepteur.");
 L('comm','e7',"Citez les 3 niveaux de réseau.",["Niveau 1 : proches, collègues, amis","Niveau 2 : anciens, voisins, clients, partenaires","Cercle élargi : journalistes, politiques, concurrents…"],3,"Du plus proche au plus lointain.");
@@ -95,7 +94,6 @@ Q('comm','e8',"« Prévoir les outils à disposition, maîtriser le lieu » rép
 Q('comm','e8',"Lequel n'est PAS un niveau de la pyramide de la performance ?",["Émotionnelle","Mentale","Tactique","Physique"],"Mentale, tactique, technique, physique.");
 Q('comm','e8',"Lequel est un facteur d'influence du trac selon la fiche ?",["La complexité de la tâche","La couleur de la salle","Le nombre de slides","La météo"],"Aussi : niveau d'habileté, personnalité, anxiété et confiance en soi.");
 Q('comm','e8',"Que donne la gorge (larynx) selon le cours ?",["Une voix grave","Une voix aiguë","Le débit","Le regard"],"Expression vocale.");
-Q('comm','e8',"Quelle est la 4ᵉ règle pour se présenter à l'oral (TD) ?",["Le prénom en premier","Respirer, articuler, fort","Préparer ce qu'on dit","Aider à mémoriser son nom"],"1. préparer, 2. libérer cage thoracique et abdomen, 3. respirer-articuler-FORT, 4. prénom en premier, 5. aider à mémoriser son nom.");
 Q('comm','e8',"Qui est l'auteur des « drivers » vus en cours ?",["Taibi Kahler","Jean-Noël Kapferer","Frédéric Arnault","Derek Powazek"],"Drivers = ce qui est ancré en nous.");
 Q('comm','e8',"Quel driver « se noie dans les détails » ?",["Sois parfait","Fais plaisir","Sois fort","Dépêche-toi"],"Contre-message : c'est OK de faire des erreurs.");
 Q('comm','e8',"Quel driver néglige ses propres besoins ?",["Fais plaisir","Sois parfait","Fais des efforts","Sois fort"],"Contre-message : c'est OK de dire non, de prendre soin de soi.");
@@ -109,3 +107,6 @@ L('comm','e8',"Citez les 4 niveaux de la pyramide de la performance.",["Mentale"
 M('comm','e8',"Lesquels sont des émotions vues en cours ?",["La honte","Le dégoût","L'ennui","L'envie","La fierté"],[0,1,2,3],"Honte, dégoût, joie, peur, tristesse, ennui, colère, anxiété, envie.");
 M('comm','e8',"Quels exercices permettent de s'entraîner à la prise de parole ?",["Lire à haute voix","Exercices de diction","Exercices de décontraction","Apprendre son texte par cœur mot à mot sans le dire"],[0,1,2],"Fiche, s'entraîner.");
 SUBJECTS.find(s => s.id === 'comm').fiche = 'fiches/Fiche_revision_Communication_4_Business.pdf';
+
+// Révision = CM uniquement : on retire les questions des séances de TD
+(function(){ const TDC = ['c1','c2','c3']; for (let i = QUESTIONS.length - 1; i >= 0; i--) { const q = QUESTIONS[i]; if (q.s === 'comm' && (TDC.includes(q.c) || /\(TD\d?\)|TD3|se présenter à l'oral/.test(q.q))) QUESTIONS.splice(i, 1); } })();

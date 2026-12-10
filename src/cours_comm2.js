@@ -1,4 +1,4 @@
-// Communication : réorganisation en chapitres pour l'examen du 11/12 (fiche de révision + CM 1 à 4 + TD)
+// Communication : réorganisation en chapitres pour l'examen du 11/12 (CM uniquement, pas les TD)
 (function () {
   const C = SUBJECTS.find(s => s.id === 'comm');
   C.name = 'Communication 4 Business';
@@ -103,7 +103,7 @@
 <tr><td><b>Niveau 2</b></td><td>anciens de…, voisins, liens régionaux, clients, partenaires, financiers, associés, conseils, réseaux formels</td></tr>
 <tr><td><b>Cercle élargi</b></td><td>actionnaires, journalistes, syndicalistes, intellectuels, prospects, politiques, professeurs, patrons précédents, institutionnels, concurrents, liens étrangers</td></tr></table></div>
 <h3>Le fichier de contacts</h3>
-<p>Colonnes : civilité, nom, prénom, téléphone, mail, société, fonction, adresse, ville, code postal, connu via, date de rdv, besoins, actions, commentaires. Sur Excel, on <b>trie et filtre</b> (ex. qui on n'a pas contacté depuis longtemps). Le fichier reste <b>privé</b>. (À faire : 10 contacts pour le TD.)</p>
+<p>Colonnes : civilité, nom, prénom, téléphone, mail, société, fonction, adresse, ville, code postal, connu via, date de rdv, besoins, actions, commentaires. Sur Excel, on <b>trie et filtre</b> (ex. qui on n'a pas contacté depuis longtemps). Le fichier reste <b>privé</b>.</p>
 <h3>Atouts et fléaux</h3>
 <p>Atouts : carte de visite, agenda pro-réseau, <b>Two + Two + One</b>, cartes de vœux, bande-annonce. Fléaux : le <b>parasite</b>, le <b>réseau kleenex</b> (on utilise puis on jette), les <b>toxiques</b> (sollicitent sans cesse, ne renvoient jamais la balle : à éliminer).</p>
 <div class="def"><b>Two + Two + One</b> : ne jamais déjeuner seul. Par semaine : <b>2</b> déjeuners avec des externes, <b>2</b> avec des collègues peu connus, <b>1</b> avec des amis ou collègues proches. Préparer le rendez-vous.<br><b>Bande-annonce</b> : prénom, nom, société → accroche → métier → clients → contexte → bénéfice → preuve → histoire → ce que j'aime. Règles : <b>clarté et concision</b>.</div>
@@ -117,7 +117,6 @@
 <div class="tablewrap"><table class="laws"><tr><th></th><th>Même secteur</th><th>Nouveau secteur</th></tr>
 <tr><th>Même métier</th><td>Détection d'opportunités</td><td>Info secteur, validation du ciblage, détection d'opportunités</td></tr>
 <tr><th>Nouveau métier</th><td>Info métier, validation du projet, détection d'opportunités</td><td>Info métier, info secteur, validation du projet, détection d'opportunités</td></tr></table></div>
-<p><b>Exemple de TD (standard)</b> : demander la personne, apprendre qu'elle est absente jusqu'à lundi, laisser un message en demandant qu'elle rappelle dès son retour, puis donner son <b>nom et son numéro</b>.</p>
 ` },
 { id:'e8', title:'3 · Prise de parole : se préparer, trac, émotions, drivers', sub:'6 questions, pyramide de la performance, trac, drivers de Kahler', html:`
 <p class="lead">« La réussite n'est pas le fruit du hasard. » Évaluation le <b>11/12</b> : une épreuve <b>écrite</b> et une épreuve <b>orale</b> de prise de parole en public.</p>
@@ -133,8 +132,6 @@
 <div class="tablewrap"><table class="laws"><tr><th>Pyramide de la performance</th><th>S'entraîner</th><th>Facteurs d'influence du trac</th></tr>
 <tr><td>Mentale<br>Tactique<br>Technique<br>Physique</td><td>Lire à haute voix<br>Exercices de diction<br>Exercices de décontraction</td><td>Niveau d'habileté sur la tâche<br>La personnalité<br>Anxiété et confiance en soi<br>Complexité de la tâche</td></tr></table></div>
 <p>Avoir confiance en son image, avoir le <b>sourire</b>, positiver, être préparé. Expression corporelle : ne pas se couper de son public ; expression vocale : la gorge (larynx) donne une voix grave.</p>
-<h3>TD : se présenter à l'oral (5 règles)</h3>
-<ol><li>Préparer ce qu'on dit</li><li>Libérer cage thoracique et abdomen</li><li>Respirer, articuler, <b>FORT</b></li><li>Le <b>prénom en premier</b></li><li>Aider à mémoriser son nom</li></ol>
 <h3>Émotions vues en cours</h3>
 <p>La honte, le dégoût, la joie, la peur, la tristesse, l'ennui, la colère, l'anxiété, l'envie.</p>
 <h3>Les drivers (Taibi Kahler) : ce qui est ancré en nous</h3>
@@ -152,9 +149,9 @@
   byId.c1.title = '1 · Les relations presse (TD1)'; byId.c2.title = '1 · Le plan de communication (TD2)'; byId.c3.title = '1 · Le plan média';
   byId.c5.title = '1 · La marque (CM3)'; byId.c6.title = '1 · Que sera demain ? (pub, VUCA, émotion)';
   byId.c4.title = '2 · Networking : le réseau et ses règles'; byId.c7.title = '3 · Prise de parole : registres, débit, discours en 5 temps';
-  const order = ['e1','e2','e3','e4','e5','c1','c2','c3','c5','e6','c6','c4','e7','c7','e8'];
+  const order = ['e1','e2','e3','e4','e5','c5','e6','c6','c4','e7','c7','e8'];
   C.chapters = order.map(id => byId[id]);
-  const P1 = ['e1','e2','e3','e4','e5','c1','c2','c3','c5','e6','c6'];
+  const P1 = ['e1','e2','e3','e4','e5','c5','e6','c6'];
   C.parts = [
     { id:'tout', label:'Tout le programme (examen du 11/12)', chapters:order.slice(), blanc:'Examen blanc', nolist:true },
     { id:'p1', label:'Partie 1 · La communication dans l\'entreprise', chapters:P1, blanc:'Examen blanc' },
