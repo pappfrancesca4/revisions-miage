@@ -172,7 +172,9 @@ function vSubject(m) {
     tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')),
     tile('clock', 'Examen blanc', '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true }, 'Examen blanc')),
   );
-  if (S.fiche) g.append(tile('book', 'Fiche de révision (PDF)', 'À télécharger ou imprimer', () => { const a = document.createElement('a'); a.href = S.fiche; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); }));
+  const openPdf = u => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
+  if (S.fiche) g.append(tile('book', 'Fiche de révision (PDF)', 'À télécharger ou imprimer', () => openPdf(S.fiche)));
+  (S.fichesPlus || []).forEach(F => g.append(tile('book', F.label, F.sub || 'PDF à télécharger ou imprimer', () => openPdf(F.href))));
   m.append(g);
   const r = el('button', 'row'); r.style.marginTop = '12px';
   r.innerHTML = '<div class="n">' + wrong + '</div><div class="t"><b>Mes erreurs</b><span></span></div><div class="chev">›</div>';
@@ -551,8 +553,8 @@ function vMulti(m) {
   quizNav(m, nav, true);
 }
 function answerBlock(q) {
-  if (q.t === 'fill') { let k = 0; return codeBlock(q.code.replace(/⟨(\d+)⟩/g, (_, i) => q.blanks[+i - 1].a)); }
-  if (q.t === 'order') return codeBlock(q.lines.join('\n'));
+  if (q.t === 'fill') { let k = 0; return codeBlock(q.code.replace(/⟨(\d+)⟩/g, (_, i) => q.blanks[+i - 1].a), q); }
+  if (q.t === 'order') return codeBlock(q.lines.join('\n'), q);
   if (q.t === 'diag') { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; return f; }
   if (q.t === 'sort') { const ul = el('ul', 'anslist'); q.items.forEach(x => ul.append(el('li', null, x.t + ' → ' + q.buckets[x.b]))); return ul; }
   if (q.t === 'type') { const w = el('div'); if (q.code) w.append(codeBlock(q.code.replace(/⟨1⟩/g, q.ans[0]))); else w.append(codeBlock(q.ans[0])); return w; }
@@ -931,7 +933,7 @@ function hlCode(src) {
 }
 function isTxt(q) { return q && q.s !== 'java'; }
 function hlQ(q, src) { return isTxt(q) ? src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : hlCode(src); }
-function codeBlock(src) { const pre = el('pre', 'code'); pre.innerHTML = hlCode(src); return pre; }
+function codeBlock(src, q) { const t = q && isTxt(q); const pre = el('pre', 'code' + (t ? ' txt' : '')); pre.innerHTML = t ? hlQ(q, src) : hlCode(src); return pre; }
 function qHeader(m, q, label) {
   setTop(quiz.title, true);
   const pr = el('div', 'prog'); const pi = el('i'); pi.style.width = (100 * quiz.i / quiz.items.length) + '%'; pr.append(pi); m.append(pr);
@@ -972,7 +974,7 @@ function vFill(m) {
     m.append(el('p', 'sub', 'Trou n° ' + (it.act + 1) + ' : touche le bon mot.'));
     const bank = el('div', 'bank');
     shuffledOnce(it, 'bank' + it.act, q.blanks[it.act].o).forEach(w => {
-      const c = el('button', 'tok' + (it.fill[it.act] === w ? ' on' : ''), w);
+      const c = el('button', 'tok' + (isTxt(q) ? '' : ' code') + (it.fill[it.act] === w ? ' on' : ''), w);
       c.onclick = () => { it.fill[it.act] = w; const nx = it.fill.findIndex(x => !x); if (nx >= 0) it.act = nx; render(); };
       bank.append(c);
     });
@@ -1013,7 +1015,7 @@ function vOrder(m) {
     chk.onclick = () => { it.ok = it.seq.every((pi, k) => pool[pi].t === q.lines[k]); record(q, it.ok); render(); };
     m.append(chk);
   } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
-  if (reveal) { const w = el('div'); if (!it.ok) { w.append(el('p', 'sub', 'Le bon ordre :')); w.append(codeBlock(q.lines.join('\n'))); } verdictBox(m, it.ok, it.ok ? 'Bien joué, tout est dans l\'ordre !' : 'L\'ordre n\'est pas bon', q, w); }
+  if (reveal) { const w = el('div'); if (!it.ok) { w.append(el('p', 'sub', 'Le bon ordre :')); w.append(codeBlock(q.lines.join('\n'), q)); } verdictBox(m, it.ok, it.ok ? 'Bien joué, tout est dans l\'ordre !' : 'L\'ordre n\'est pas bon', q, w); }
   const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
 }
 

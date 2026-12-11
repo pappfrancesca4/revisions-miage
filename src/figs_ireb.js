@@ -154,4 +154,121 @@ var FIGS = window.FIGS || (window.FIGS = {});
     A('293,240 77,240', { open: 1 }) + T(185, 231, 'sendOrder(commande)', { s: 10 }) +
     A('293,275 77,275', { open: 1 }) + T(185, 266, 'sendOrderStatus(traité)', { s: 10 })
   ) + cap('Figure 3.17 · Diagramme de séquence : lignes de vie (pointillés), barres d\'activation, message synchrone (flèche pleine), asynchrone (flèche ouverte), réponse (pointillés)');
+
+  // ---------- Chapitre 3 : notations UML et exemples « cantine » ----------
+  function xnode(x, y) { return '<circle class="bx" cx="' + x + '" cy="' + y + '" r="9"/>' + A((x - 6) + ',' + (y - 6) + ' ' + (x + 6) + ',' + (y + 6), { none: 1 }) + A((x - 6) + ',' + (y + 6) + ' ' + (x + 6) + ',' + (y - 6), { none: 1 }); }
+  function bar(x, y, w) { return '<rect class="dot" x="' + x + '" y="' + y + '" width="' + w + '" height="5"/>'; }
+  function ell(cx, cy, s, rx) { return '<ellipse class="bx" cx="' + cx + '" cy="' + cy + '" rx="' + (rx || 95) + '" ry="22"/>' + T(cx, cy, s, { s: 11 }); }
+  function L(x, y, s) { return T(x, y, s, { a: 'start', s: 12, b: 1 }); }
+
+  FIGS.fn_act = W(600, 330,
+    start(40, 25) + L(80, 25, 'Nœud de départ') +
+    end(40, 70) + L(80, 70, 'Nœud final') +
+    xnode(40, 115) + L(80, 115, 'Terminaison de flux') +
+    B(10, 148, 60, 30, '') + L(80, 163, 'Action') +
+    A('10,215 68,215') + L(80, 215, 'Flux de contrôle') +
+    A('340,8 340,26') + D(340, 42, 15, 15) + A('325,42 300,42 300,70') + A('355,42 380,42 380,70') + T(296, 82, '[garde]', { s: 9, a: 'end' }) + T(384, 82, '[garde]', { s: 9, a: 'start' }) + L(410, 42, 'Nœud de décision') +
+    A('300,105 300,125 324,125') + A('380,105 380,125 356,125') + D(340, 125, 15, 15) + A('340,140 340,160') + L(410, 125, 'Nœud de fusion') +
+    A('340,178 340,195') + bar(300, 196, 80) + A('310,201 310,222') + A('340,201 340,222') + A('370,201 370,222') + L(410, 205, 'Bifurcation') +
+    A('310,250 310,272') + A('340,250 340,272') + A('370,250 370,272') + bar(300, 273, 80) + A('340,278 340,300') + L(410, 275, 'Jonction')
+  ) + cap('Notation du diagramme d\'activité (manuel, fig. 3.9 et 3.10)');
+
+  FIGS.fn_st = W(600, 230,
+    start(40, 25) + L(110, 25, 'État initial') +
+    end(40, 70) + L(110, 70, 'État final') +
+    B(10, 100, 80, 32, 'Nom', { s: 11 }) + L(110, 116, 'État') +
+    A('10,190 330,190') + T(20, 175, 'événement', { s: 11, a: 'start', i: 1 }) + T(150, 175, '[condition]', { s: 11, i: 1 }) + T(255, 175, '/ activité', { s: 11, i: 1 }) + L(350, 190, 'Transition')
+  ) + cap('Notation du diagramme d\'états (manuel, fig. 3.12) : une transition = événement déclencheur [condition de garde] / activité');
+
+  FIGS.fn_cls = W(600, 270,
+    B(20, 14, 170, 28, 'Commande', { r: 0, b: 1, s: 12 }) + B(20, 42, 170, 46, '', { r: 0 }) + T(30, 65, 'numéro : entier\nstatut : ÉtatCommande', { a: 'start', s: 11 }) +
+    A('192,28 250,28', { none: 1, d: 1 }) + T(258, 28, 'Classe', { a: 'start', s: 12, b: 1, c: 'mu' }) +
+    A('192,65 250,65', { none: 1, d: 1 }) + T(258, 65, 'Attribut : type', { a: 'start', s: 12, b: 1, c: 'mu' }) +
+    B(20, 160, 120, 32, 'Client', { r: 0, b: 1, s: 12 }) + B(420, 160, 140, 32, 'Commande', { r: 0, b: 1, s: 12 }) +
+    A('140,176 420,176', { none: 1 }) + T(280, 166, 'passe', { s: 12, i: 1 }) + T(150, 166, '1', { s: 12, a: 'start' }) + T(410, 166, '0..*', { s: 12, a: 'end' }) + T(150, 190, 'acheteur', { s: 11, a: 'start', i: 1 }) +
+    A('280,152 280,128', { none: 1, d: 1 }) + T(280, 118, 'Nom de l\'association', { s: 12, b: 1, c: 'mu' }) +
+    A('400,160 440,128', { none: 1, d: 1 }) + T(450, 118, 'Multiplicité', { s: 12, b: 1, c: 'mu' }) +
+    A('175,196 200,230', { none: 1, d: 1 }) + T(205, 240, 'Rôle', { s: 12, b: 1, c: 'mu', a: 'start' })
+  ) + cap('Notation du diagramme de classes (manuel, fig. 3.7)');
+
+  FIGS.fn_seq = W(600, 300,
+    B(40, 14, 120, 32, ':Rôle', { r: 0, s: 12 }) + A('100,46 100,250', { d: 1, none: 1 }) + B(94, 90, 12, 110, '', { r: 0 }) +
+    A('92,242 108,258', { none: 1 }) + A('92,258 108,242', { none: 1 }) +
+    T(170, 30, 'Acteur ou objet', { a: 'start', s: 12, b: 1 }) + T(115, 70, 'Ligne de vie', { a: 'start', s: 12, b: 1 }) + T(115, 145, 'Activation', { a: 'start', s: 12, b: 1 }) + T(115, 250, 'Fin', { a: 'start', s: 12, b: 1 }) +
+    A('310,50 400,50', { open: 1 }) + T(410, 50, 'Message asynchrone', { a: 'start', s: 12, b: 1 }) +
+    A('310,110 400,110') + T(410, 110, 'Message synchrone', { a: 'start', s: 12, b: 1 }) +
+    A('400,170 311,170', { d: 1, open: 1 }) + T(410, 170, 'Message de réponse', { a: 'start', s: 12, b: 1 }) +
+    '<circle class="dot" cx="310" cy="230" r="6"/>' + A('316,230 400,230') + T(410, 230, 'Message de l\'extérieur', { a: 'start', s: 12, b: 1 })
+  ) + cap('Notation du diagramme de séquence (manuel, fig. 3.14 à 3.16)');
+
+  FIGS.fx_dfd = W(600, 290,
+    '<circle class="bx" cx="300" cy="145" r="62"/>' + T(300, 145, 'Appli de\nla cantine', { s: 12, b: 1 }) +
+    B(14, 120, 120, 50, 'Étudiant', { r: 0, s: 12 }) + B(450, 18, 136, 44, 'Banque', { r: 0, s: 12 }) + B(450, 226, 136, 44, 'Cuisine', { r: 0, s: 12 }) +
+    A('134,132 240,132') + T(187, 120, 'Réservation', { s: 10 }) +
+    A('240,160 135,160') + T(187, 174, 'Ticket', { s: 10 }) +
+    A('342,100 449,40') + T(400, 56, 'Demande de paiement', { s: 10, a: 'end' }) +
+    A('449,56 356,116') + T(436, 100, 'Confirmation', { s: 10, a: 'start' }) +
+    A('350,184 449,246') + T(372, 238, 'Repas à préparer', { s: 10, a: 'end' })
+  ) + cap('Exemple : diagramme de contexte (DFD) de l\'appli de la cantine');
+
+  FIGS.fx_uc = W(600, 300,
+    B(200, 12, 250, 278, '', { r: 0 }) + T(325, 30, 'Appli de la cantine', { s: 11, b: 1 }) +
+    ell(325, 75, 'Consulter le menu') + ell(325, 135, 'Réserver un repas') + ell(325, 195, 'Payer en ligne') + ell(325, 255, 'Préparer les repas') +
+    actor(90, 130, 'Étudiant') + actor(540, 120, 'Banque') + actor(540, 240, 'Cuisinier') +
+    A('104,118 232,78', { none: 1 }) + A('104,124 230,135', { none: 1 }) + A('104,130 234,190', { none: 1 }) +
+    A('526,114 418,192', { none: 1 }) + A('526,234 418,255', { none: 1 })
+  ) + cap('Exemple : diagramme de cas d\'utilisation de l\'appli de la cantine');
+
+  FIGS.fx_cls = W(600, 260,
+    B(20, 20, 170, 26, 'Étudiant', { r: 0, b: 1, s: 11 }) + B(20, 46, 170, 44, '', { r: 0 }) + T(28, 68, 'nom : texte\nnuméroCarte : entier', { a: 'start', s: 10 }) +
+    B(380, 20, 200, 26, 'Réservation', { r: 0, b: 1, s: 11 }) + B(380, 46, 200, 44, '', { r: 0 }) + T(388, 68, 'date : Date\nstatut : ÉtatRéservation', { a: 'start', s: 10 }) +
+    B(380, 170, 200, 26, 'Plat', { r: 0, b: 1, s: 11 }) + B(380, 196, 200, 44, '', { r: 0 }) + T(388, 218, 'nom : texte\nprix : nombre', { a: 'start', s: 10 }) +
+    A('190,60 380,60', { none: 1 }) + T(285, 50, 'passe', { s: 11, i: 1 }) + T(198, 74, '1', { s: 11, a: 'start' }) + T(372, 74, '0..*', { s: 11, a: 'end' }) +
+    A('480,90 480,170', { none: 1 }) + T(490, 130, 'contient', { s: 11, i: 1, a: 'start' }) + T(470, 102, '*', { s: 11, a: 'end' }) + T(470, 160, '1..3', { s: 11, a: 'end' })
+  ) + cap('Exemple : diagramme de classes de l\'appli de la cantine');
+
+  FIGS.fx_act = W(600, 380,
+    start(300, 14) + A('300,21 300,31') + B(220, 32, 160, 32, 'Choisir un repas', { s: 11 }) + A('300,64 300,83') +
+    B(220, 84, 160, 32, 'Vérifier le solde', { s: 11 }) + A('300,116 300,133') + D(300, 150, 16, 16) +
+    A('284,150 110,150 110,189') + T(276, 138, '[solde insuffisant]', { s: 9, a: 'end' }) + B(30, 190, 160, 32, 'Proposer une recharge', { s: 11 }) + A('110,222 110,247') + end(110, 257) +
+    A('300,166 300,189') + T(308, 178, '[solde suffisant]', { s: 9, a: 'start' }) + B(220, 190, 160, 32, 'Débiter le compte', { s: 11 }) + A('300,222 300,244') +
+    bar(200, 245, 260) + A('255,250 255,270') + A('405,250 405,270') +
+    B(185, 271, 140, 34, 'Envoyer le ticket', { s: 10 }) + B(335, 271, 140, 34, 'Prévenir la cuisine', { s: 10 }) +
+    A('255,305 255,324') + A('405,305 405,324') + bar(200, 325, 260) + A('330,330 330,350') + end(330, 360)
+  ) + cap('Exemple : diagramme d\'activité « réserver un repas »');
+
+  FIGS.fx_st = W(600, 270,
+    start(30, 60) + A('37,60 69,60') + B(70, 45, 110, 30, 'Créée', { s: 11, b: 1 }) +
+    A('180,60 299,60') + T(240, 48, 'paiement reçu', { s: 10 }) + B(300, 45, 110, 30, 'Payée', { s: 11, b: 1 }) +
+    A('410,60 479,60') + T(445, 40, 'repas servi', { s: 10 }) + B(480, 45, 100, 30, 'Servie', { s: 11, b: 1 }) + A('530,75 530,118') + end(530, 128) +
+    A('125,75 125,195 179,195') + T(132, 135, 'annulation\n[avant 10 h]', { s: 10, a: 'start' }) + B(180, 180, 110, 30, 'Annulée', { s: 11, b: 1 }) +
+    A('355,75 355,195 291,195') + T(362, 135, 'annulation [avant 10 h]\n/ rembourser', { s: 10, a: 'start' }) +
+    A('235,210 235,238') + end(235, 248)
+  ) + cap('Exemple : diagramme d\'états d\'une réservation');
+
+  FIGS.fx_seq = W(600, 300,
+    actor(70, 40, ':Étudiant') + B(235, 12, 130, 36, ':Appli cantine', { r: 0, s: 11 }) + B(450, 12, 110, 36, ':Banque', { r: 0, s: 11 }) +
+    A('70,82 70,290', { d: 1, none: 1 }) + A('300,48 300,290', { d: 1, none: 1 }) + A('505,48 505,290', { d: 1, none: 1 }) +
+    B(64, 90, 12, 150, '', { r: 0 }) + B(294, 90, 12, 170, '', { r: 0 }) + B(499, 125, 12, 55, '', { r: 0 }) +
+    A('76,100 293,100') + T(185, 90, 'réserver(repas)', { s: 10 }) +
+    A('306,135 498,135') + T(402, 126, 'payer(montant)', { s: 10 }) +
+    A('498,172 307,172', { d: 1, open: 1 }) + T(402, 163, 'paiement accepté', { s: 10 }) +
+    A('293,210 77,210', { d: 1, open: 1 }) + T(185, 201, 'ticket', { s: 10 }) +
+    A('306,250 570,250', { open: 1 }) + '<circle class="dot" cx="576" cy="250" r="5"/>' + T(440, 241, 'prévenir la cuisine', { s: 10 })
+  ) + cap('Exemple : diagramme de séquence « réserver et payer un repas »');
+
+  FIGS.fe_uc = W(600, 280,
+    B(180, 12, 290, 256, '', { r: 0 }) + T(325, 30, 'Appli de la cantine', { s: 11, b: 1 }) +
+    ell(300, 85, 'Réserver un repas', 90) + ell(300, 165, 'Menu', 60) + actor(410, 210, 'Cuisinier') +
+    actor(80, 130, 'Étudiant') + A('94,118 210,88') + A('94,128 240,162', { none: 1 }) + A('398,200 345,180', { none: 1 }) +
+    T(150, 92, '①', { s: 13, b: 1 }) + T(300, 200, '②', { s: 13, b: 1 }) + T(445, 175, '③', { s: 13, b: 1 })
+  ) + cap('Diagramme à corriger : trouve les erreurs ①, ② et ③');
+
+  FIGS.fe_cls = W(600, 125,
+    B(20, 20, 200, 26, 'Livre', { r: 0, b: 1, s: 11 }) + B(20, 46, 200, 64, '', { r: 0 }) + T(28, 78, 'titre : texte\nprix : nombre\nsi stock vide : appeler imprimeur', { a: 'start', s: 10 }) +
+    B(380, 20, 200, 26, 'Commande', { r: 0, b: 1, s: 11 }) + B(380, 46, 200, 44, '', { r: 0 }) + T(388, 68, 'numéro : entier\nstatut : ÉtatCommande', { a: 'start', s: 10 }) +
+    A('220,60 380,60', { none: 1 }) + T(300, 50, 'contient', { s: 11, i: 1 }) +
+    T(232, 98, '①', { s: 13, b: 1 }) + T(300, 80, '②', { s: 13, b: 1 })
+  ) + cap('Diagramme à corriger : trouve les erreurs ① et ②');
+
 })();
