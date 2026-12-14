@@ -248,6 +248,11 @@ pre.code .slot.ok{border-color:#3ecf8e;background:rgba(62,207,142,.2)} pre.code 
 pre.code.txt{font-family:var(--f-body);font-size:15px;line-height:2.2;background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
 pre.code.txt .slot{min-width:64px;font-weight:600}
 .oline.txt{font-family:var(--f-body);font-size:14px;background:var(--surface2);color:var(--ink)}
+
+.pdfbar{display:flex;gap:8px;padding:4px 0 8px}.pdfbar .btn{flex:1}.pdfbar .btn.ghost{flex:0 0 auto;white-space:nowrap;padding-left:16px;padding-right:16px}
+.pdfpages{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}.pdfpages img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.toast{position:fixed;left:16px;right:16px;bottom:90px;z-index:50;background:var(--ink);color:var(--surface);padding:12px 14px;border-radius:12px;font-size:14px}
+.model p+p,.model pre+p{margin-top:8px} .model pre{margin:8px 0}
 </style>
 <header class="top">
   <button class="back" id="back" aria-label="Retour" hidden>‹</button>
@@ -7368,6 +7373,1266 @@ TYPE('java','j7',"Écris la condition qui teste si l'objet o est une chaîne de 
 CODE('java','j7',"Avec profondeur 1, comment s'affiche le champ adresse d'une Personne ?","toString(p, 1)  // p.adresse = new Adresse(\"Nice\", \"Valrose\", 28)",["Avec le toString classique de Adresse (exemple.Adresse@…), car la profondeur tombe à 0","Adresse { ville=\"Nice\", rue=\"Valrose\", numero=28 }","null","Le programme boucle"],"buildString(p,1) → champs à profondeur 0 → cas « profondeur ≤ 0 » → o.toString(). Les String à profondeur 0 s'affichent aussi sans guillemets.");
 M('java','j7',"Quelles affirmations sur GenericToString sont vraies ?",["Elle utilise java.lang.reflect.Array pour les tableaux","Elle remonte les super-classes pour les champs hérités","Elle utilise setAccessible(true)","Elle utilise getFields() pour avoir les champs private"],[0,1,2],"getFields ne donne que les champs publics.");
 
+// Programmation avancée (Java) : annotations, persistance, contrôle 2025 corrigé, contrôle 2024 (fiche), contrôles d'entraînement
+(function(){
+const S = SUBJECTS.find(s => s.id === 'java');
+const esc = c => c.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const J = c => '<pre>' + esc(c.replace(/^\n/, '')) + '</pre>';
+
+const ANNEXE25 = `package miage.controleTerminal;
+public class LangageOrienteObjet extends Langage {
+    private int NbParentsPossible;
+    private FileWriter trace;
+
+    public LangageOrienteObjet() { NbParentsPossible = 1; trace = new FileWriter("f"); }
+    public int getNbParentsPossible() { return NbParentsPossible; }
+    public void setNbParentsPossible(int nbParentsPossible) { NbParentsPossible = nbParentsPossible; }
+
+    public void sauverInstance() {...}
+    public void question2(LangageOrienteObjet l) {...}
+    public void question3(LangageOrienteObjet l) {}
+
+    public static void main(String[] args) {
+        LangageOrienteObjet l1 = new LangageOrienteObjet();
+        l1.question2(l1); l1.question3(l1);
+        l1.trace.write("trace1");
+        l1.sauverInstance();
+    }
+}
+public class Langage {
+    private String nom;
+    private Universite universites[];
+    private Boolean AccepteLesAnnotations;
+
+    public Langage() { universites = new Universite[5]; AccepteLesAnnotations = false; }
+    public String getNom() { return nom; }
+    public void setNom(String nom) { this.nom = nom; }
+    public Universite getUniversites(int i) { return universites[i]; }
+    public void setUniversites(Universite u, int i) { universites[i] = u; }
+    public Boolean getAccepteLesAnnotations() { return AccepteLesAnnotations; }
+    public void setAccepteLesAnnotations(Boolean accepteLesAnnotations) { AccepteLesAnnotations = accepteLesAnnotations; }
+}
+public class Universite {
+    private String nom;
+    private int nombrePersonnel;
+    private int nombreEtudiants;
+    public Universite() {...}
+    // getters / setters publics
+}`;
+const ANNEXE_A = `package miage.entrainement;
+public class Vehicule {
+    private String marque;
+    private Moteur moteurs[];
+    private Integer annee;
+
+    public Vehicule() { moteurs = new Moteur[2]; annee = 2026; }
+    public String getMarque() { return marque; }
+    public void setMarque(String marque) { this.marque = marque; }
+    public Moteur getMoteur(int i) { return moteurs[i]; }
+    public void setMoteur(Moteur m, int i) { moteurs[i] = m; }
+    public Integer getAnnee() { return annee; }
+    public void setAnnee(Integer annee) { this.annee = annee; }
+}
+public class VoitureElectrique extends Vehicule {
+    private int autonomie;
+    private Thread chargeur;          // Thread n'est pas Serializable
+
+    public VoitureElectrique() { autonomie = 400; chargeur = new Thread(); }
+    public int getAutonomie() { return autonomie; }
+    public void sauver() {...}        // ObjectOutputStream.writeObject(this)
+    public void question2(VoitureElectrique v) {...}
+    public void question3(VoitureElectrique v) {}
+}
+public class Moteur {
+    private String type;
+    private int puissance;
+    public Moteur() {...}
+    // getters / setters publics
+}`;
+const ANNEXE_B = `package miage.biblio;
+public class Document {
+    private String titre;
+    private Auteur auteurs[];
+    private static int compteur;
+    protected ArrayList<String> motsCles;
+
+    public Document() { auteurs = new Auteur[3]; motsCles = new ArrayList<>(); compteur++; }
+    public String getTitre() { return titre; }
+    public void setTitre(String titre) { this.titre = titre; }
+    public Auteur getAuteur(int i) { return auteurs[i]; }
+    public void setAuteur(Auteur a, int i) { auteurs[i] = a; }
+}
+public class Livre extends Document implements Serializable {
+    private int nbPages;
+    private Object verrou;             // new Object() : pas Serializable
+    private transient String cache;
+
+    public Livre() { nbPages = 100; verrou = new Object(); }
+    public void sauver() {...}
+}
+public class Auteur {
+    private String nom;
+    private int naissance;
+    // getters / setters publics
+}`;
+S.ANNEXES = { y2025:ANNEXE25, a:ANNEXE_A, b:ANNEXE_B };
+
+const CH = [
+{ id:'j8', title:'Les annotations', sub:'@interface, @Target, @Retention, @Repeatable, lire une annotation', html:`
+<p class="lead">Une <b>annotation</b> est une <b>étiquette</b> qu'on colle sur un élément du code (classe, champ, méthode…) pour lui ajouter des <b>informations</b>. Elle ne change pas le code : c'est un programme (le compilateur, un framework, ou ton code par introspection) qui la <b>lit</b> et agit en fonction.</p>
+<h3>1. Déclarer une annotation</h3>
+${J(`import java.lang.annotation.*;
+
+@Target(ElementType.METHOD)              // où on a le droit de la mettre
+@Retention(RetentionPolicy.RUNTIME)      // jusqu'où elle est conservée
+public @interface DescMethode {
+    String auteur();                      // élément obligatoire
+    int nbParametres() default 0;         // élément avec valeur par défaut
+    boolean estUneFonction() default true;
+}`)}
+<ul><li>On écrit <code>@interface</code> (et non <code>interface</code>).</li><li>Chaque <b>élément</b> s'écrit comme une méthode sans paramètre : <code>String auteur();</code></li><li>Types autorisés : <b>types primitifs, String, Class, enum, annotation</b>, et <b>tableaux</b> de ces types. Pas d'Object, pas de List.</li><li><code>default</code> donne une valeur par défaut : on n'est plus obligé de l'écrire en l'utilisant.</li><li>Un seul élément nommé <code>value</code> → on peut écrire <code>@Nom("x")</code> au lieu de <code>@Nom(value="x")</code>.</li><li>Annotation sans élément = <b>annotation marqueur</b> (ex. <code>@Override</code>).</li></ul>
+<h3>2. Utiliser une annotation</h3>
+${J(`@DescMethode(auteur = "Lahire", nbParametres = 1, estUneFonction = false)
+public void setNom(String nom) { this.nom = nom; }
+
+@DescMethode(auteur = "Lahire")   // les autres éléments prennent leur valeur par défaut
+public String getNom() { return nom; }`)}
+<h3>3. Les méta-annotations (annotations d'annotations)</h3>
+<div class="tablewrap"><table><tr><th>Méta-annotation</th><th>Rôle</th></tr>
+<tr><td><b>@Target</b></td><td>Sur quels éléments on peut poser l'annotation : <code>TYPE</code> (classe, interface, enum), <code>FIELD</code>, <code>METHOD</code>, <code>PARAMETER</code>, <code>CONSTRUCTOR</code>, <code>LOCAL_VARIABLE</code>, <code>ANNOTATION_TYPE</code> (seulement sur une autre annotation), <code>PACKAGE</code>… Sans @Target : presque partout.</td></tr>
+<tr><td><b>@Retention</b></td><td><code>SOURCE</code> : effacée à la compilation (ex. @Override) ; <code>CLASS</code> (<b>par défaut</b>) : dans le .class mais <b>pas lisible à l'exécution</b> ; <code>RUNTIME</code> : <b>lisible par introspection</b>.</td></tr>
+<tr><td><b>@Repeatable</b></td><td>Permet de mettre <b>plusieurs fois</b> la même annotation. Il faut une annotation <b>conteneur</b> qui a un élément <code>value()</code> tableau.</td></tr>
+<tr><td><b>@Inherited</b></td><td>Une annotation de <b>classe</b> est héritée par les sous-classes.</td></tr>
+<tr><td><b>@Documented</b></td><td>L'annotation apparaît dans la Javadoc.</td></tr></table></div>
+<div class="key"><b>Le piège n° 1 des contrôles</b> : pour lire une annotation avec l'introspection, il faut <b>@Retention(RetentionPolicy.RUNTIME)</b>. Sinon <code>getAnnotation(...)</code> renvoie <b>null</b> (la rétention par défaut est CLASS).</div>
+<div class="key"><b>Le piège n° 2</b> : <code>@Target(ElementType.ANNOTATION_TYPE)</code> veut dire « cette annotation ne peut annoter <b>que d'autres annotations</b> ». Exemples : @Target, @Retention, @Documented, @Inherited, @Repeatable. Et @Target lui-même ne peut être mis que sur une déclaration <code>@interface</code>, <b>jamais sur une classe</b>.</div>
+<h3>4. Annotation répétable</h3>
+${J(`@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+@Repeatable(DescMethodes.class)
+public @interface DescMethode { String auteur(); int nbParametres() default 0; }
+
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface DescMethodes { DescMethode[] value(); }   // le conteneur
+
+@DescMethode(auteur = "Lahire")
+@DescMethode(auteur = "Martin", nbParametres = 1)
+public void setNom(String n) {...}`)}
+<p>Pour lire toutes les répétitions : <code>m.getAnnotationsByType(DescMethode.class)</code> (renvoie un tableau). <code>getAnnotation(DescMethode.class)</code> renverrait <b>null</b> quand il y en a plusieurs (elles sont rangées dans le conteneur).</p>
+<h3>5. Lire une annotation par introspection</h3>
+${J(`Class<?> c = obj.getClass();
+if (c.isAnnotationPresent(InitAvec.class)) {          // sur la classe
+    InitAvec a = c.getAnnotation(InitAvec.class);
+    int v1 = a.value1();                                // on appelle l'élément comme une méthode
+}
+Method m = c.getDeclaredMethod("setNom", String.class); // sur une méthode
+DescMethode d = m.getAnnotation(DescMethode.class);
+m.invoke(obj, d.auteur());                              // ex. : appeler setNom avec la valeur de l'annotation`)}
+<ul><li><code>getAnnotation(X.class)</code> : l'annotation X, ou null.</li><li><code>getAnnotations()</code> : toutes (y compris héritées avec @Inherited) ; <code>getDeclaredAnnotations()</code> : seulement celles posées directement.</li><li>Ces méthodes existent sur <b>Class, Field, Method, Constructor</b>.</li></ul>
+<h3>6. Annotations prédéfinies</h3>
+<p><code>@Override</code> (vérifie qu'on redéfinit bien une méthode), <code>@Deprecated</code> (obsolète), <code>@SuppressWarnings("unchecked")</code> (masque un avertissement), <code>@FunctionalInterface</code> (une seule méthode abstraite), <code>@SafeVarargs</code>.</p>
+` },
+{ id:'j9', title:'Persistance et sérialisation', sub:'Serializable, transient, static, héritage, writeObject / readObject', html:`
+<p class="lead">Rendre un objet <b>persistant</b>, c'est le faire <b>survivre</b> à la fin du programme : on l'écrit dans un fichier, puis on le relit plus tard. En Java : la <b>sérialisation</b> transforme un <b>graphe d'objets</b> en octets ; la <b>désérialisation</b> le reconstruit.</p>
+<h3>1. Le squelette à connaître par cœur</h3>
+${J(`// Sauvegarder
+ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("fichier1"));
+oos.writeObject(x);
+oos.close();
+
+// Relire
+ObjectInputStream ois = new ObjectInputStream(new FileInputStream("fichier1"));
+Personne x2 = (Personne) ois.readObject();   // cast obligatoire
+ois.close();`)}
+<h3>2. Rendre une classe sérialisable</h3>
+${J(`public class Personne implements Serializable {
+    private static final long serialVersionUID = 1L;
+    ...
+}`)}
+<ul><li><b>Serializable</b> est une interface <b>marqueur</b> : aucune méthode à écrire.</li><li><b>serialVersionUID</b> : numéro de version de la classe. S'il change entre l'écriture et la lecture → <b>InvalidClassException</b>.</li><li>Si un objet du graphe n'est pas Serializable → <b>NotSerializableException</b> (à l'écriture).</li></ul>
+<h3>3. Quels champs sont sérialisés ?</h3>
+<div class="tablewrap"><table><tr><th>Champ</th><th>Sérialisé ?</th></tr>
+<tr><td>Type primitif (int, boolean…)</td><td>Oui</td></tr>
+<tr><td>String, Integer, Boolean, Date, ArrayList, HashMap, tableaux…</td><td>Oui (ils sont Serializable) <i>si leur contenu l'est aussi</i></td></tr>
+<tr><td>Objet d'une classe qui n'implémente pas Serializable (FileWriter, Thread, Socket, Object, une classe à toi non Serializable…)</td><td><b>Erreur</b> : NotSerializableException (sauf si le champ vaut null)</td></tr>
+<tr><td>Champ <b>static</b></td><td>Non : il appartient à la classe, pas à l'objet</td></tr>
+<tr><td>Champ <b>transient</b></td><td>Non : il est ignoré ; à la lecture il vaut la valeur par défaut (null, 0, false)</td></tr>
+<tr><td>Champ hérité d'une super-classe <b>non</b> Serializable</td><td><b>Non</b> (voir l'héritage)</td></tr></table></div>
+<div class="key"><b>Méthode pour les contrôles</b> : pour chaque champ, demande-toi : 1) est-il static ou transient ? → pas sérialisé ; 2) est-il déclaré dans une classe non Serializable ? → pas sérialisé ; 3) son type est-il Serializable ? (regarde la hiérarchie de types en annexe : ArrayList a Serializable, <b>FileWriter non</b>) → sinon NotSerializableException.</div>
+<h3>4. Sérialisation et héritage</h3>
+<ul><li>Si la <b>super-classe est Serializable</b>, la sous-classe l'est automatiquement (pas besoin de le réécrire).</li><li>Si la <b>super-classe n'est pas Serializable</b> mais la sous-classe oui :<ul><li>les champs de la super-classe <b>ne sont pas sérialisés</b> ;</li><li>à la désérialisation, Java appelle le <b>constructeur sans paramètre</b> de la super-classe pour les initialiser ; il doit <b>exister et être accessible</b>, sinon <b>InvalidClassException</b>.</li></ul></li><li>« Une instance de la classe X ne peut pas être rendue persistante » = X <b>ne doit pas</b> implémenter Serializable.</li></ul>
+<h3>5. Personnaliser : writeObject / readObject</h3>
+<p>Pour écrire des données en plus (ex. des champs d'une super-classe non sérialisable, ou seulement la 1ʳᵉ case d'un tableau), on ajoute dans la classe Serializable ces deux méthodes <b>private</b>, avec exactement cette signature :</p>
+${J(`private void writeObject(ObjectOutputStream oos) throws IOException {
+    oos.defaultWriteObject();          // les champs « normaux » (ni static ni transient)
+    oos.writeObject(getNom());         // données en plus
+    oos.writeObject(universites[0]);
+}
+private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+    ois.defaultReadObject();
+    setNom((String) ois.readObject());                 // même ORDRE qu'à l'écriture
+    universites = new Universite[5];
+    universites[0] = (Universite) ois.readObject();
+}`)}
+<ul><li>Elles sont appelées <b>automatiquement</b> par writeObject / readObject du flot (on ne les appelle jamais soi-même).</li><li>On relit <b>dans le même ordre</b> qu'on a écrit.</li><li>Pour un int : <code>oos.writeInt(n)</code> / <code>ois.readInt()</code>.</li></ul>
+<h3>6. Sérialiser sans modifier la classe : un DTO</h3>
+<p>Si on n'a pas le droit de modifier la classe, on copie les valeurs utiles dans un objet sérialisable (une <b>Map</b>), éventuellement par introspection, et on sérialise la Map :</p>
+${J(`Map<String, Object> dto = new HashMap<>();
+for (Field f : x.getClass().getDeclaredFields()) {
+    f.setAccessible(true);
+    Object v = f.get(x);
+    if (v == null || v instanceof Serializable) dto.put(f.getName(), v);   // on ignore FileWriter, Thread...
+}
+oos.writeObject(dto);`)}
+<h3>7. Pourquoi Object n'est pas Serializable ?</h3>
+<p>Si Object l'était, <b>toutes</b> les classes le deviendraient par héritage : on pourrait sérialiser des objets qui contiennent des <b>ressources système</b> (fichiers ouverts, threads, connexions) impossibles à reconstruire, et cela poserait des problèmes de <b>sécurité</b> (données privées écrites sur disque) et de <b>compatibilité</b> entre versions. Sérialiser doit être un <b>choix explicite</b> du développeur.</p>
+<p class="sub">Bonus : <b>Externalizable</b> (writeExternal / readExternal) donne le contrôle total, mais impose un constructeur public sans paramètre.</p>
+` },
+{ id:'j10', title:'Contrôle 2025 · sujet et corrigé', sub:'LangageOrienteObjet : introspection, annotations, persistance', html:`
+<p class="lead">Contrôle terminal du 18 décembre 2025, 2 h, Ph. Lahire. On ne demande pas de traiter les exceptions : on peut écrire <code>throws Exception</code>. Refais-le d'abord avec la tuile <b>« Refaire le contrôle 2025 »</b>, puis lis la correction.</p>
+<h3>Annexe 1 (classes utilisées)</h3>${J(ANNEXE25)}
+<p class="sub">Annexe 2 : FileWriter hérite de OutputStreamWriter → Writer → Object et implémente Appendable, Closeable, Flushable : <b>pas Serializable</b>. ArrayList implémente Serializable.</p>
+
+<h3>Q1.1 « La description de tous les champs d'un objet se trouve dans une seule classe » (1 pt)</h3>
+<p><b>Faux.</b> Les champs d'un objet sont déclarés dans sa classe <b>et dans toutes ses super-classes</b>. Un objet LangageOrienteObjet a NbParentsPossible et trace (déclarés dans LangageOrienteObjet) <b>et</b> nom, universites, AccepteLesAnnotations (déclarés dans Langage). Par introspection, <code>getDeclaredFields()</code> ne donne que les champs de la classe elle-même : pour tout avoir, il faut <b>remonter</b> avec <code>getSuperclass()</code> jusqu'à Object. (<code>getFields()</code> donne aussi les hérités, mais seulement les <b>public</b>.)</p>
+${J(`for (Class<?> c = obj.getClass(); c != null; c = c.getSuperclass())
+    for (Field f : c.getDeclaredFields()) System.out.println(f.getName());`)}
+
+<h3>Q1.2 @Target({ElementType.ANNOTATION_TYPE}) sur une classe (1 pt)</h3>
+${J(`@Target({ElementType.ANNOTATION_TYPE})
+public class LangageOrienteObjet extends Langage {...}`)}
+<p><b>Erreur de compilation.</b> @Target est une <b>méta-annotation</b> : elle ne peut être posée que sur la déclaration d'une <b>annotation</b> (<code>@interface</code>), pas sur une classe. De plus, ANNOTATION_TYPE signifie « l'annotation déclarée ne pourra annoter que d'autres annotations » : cela n'a de sens que pour définir une méta-annotation, par exemple :</p>
+${J(`@Target(ElementType.ANNOTATION_TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface MaMetaAnnotation {}`)}
+
+<h3>Q1.3 Avec l'introspection : modifier le 1ᵉʳ élément de caracteristiques et obtenir le nom (2 pts)</h3>
+${J(`public class ResumeLangage {
+    private String nom;
+    private String caracteristiques[];
+    public Langage() { caracteristiques = new String[5]; }
+    public String getNom() { return nom; }
+    public void setCar(String f, int i) { caracteristiques[i] = f; }
+    ...
+}`)}
+<p>On ne doit pas écrire <code>l.getNom()</code> ni <code>l.setCar(...)</code> directement : on passe par Field ou Method. Attention, le 1ᵉʳ élément est l'<b>indice 0</b> (le sujet piège avec 1).</p>
+${J(`Class<?> c = l.getClass();
+
+// i) 1er élément de caracteristiques = "langage OO"
+// Solution 1 : par le champ (private → getDeclaredField + setAccessible)
+Field fc = c.getDeclaredField("caracteristiques");
+fc.setAccessible(true);
+String[] tab = (String[]) fc.get(l);   // on récupère le tableau (une référence)
+tab[0] = "langage OO";                 // ou : Array.set(fc.get(l), 0, "langage OO");
+
+// Solution 2 : par la méthode publique setCar
+Method m = c.getMethod("setCar", String.class, int.class);
+m.invoke(l, "langage OO", 0);
+
+// ii) obtenir le nom
+Field fn = c.getDeclaredField("nom");
+fn.setAccessible(true);
+String nom = (String) fn.get(l);
+// ou : String nom = (String) c.getMethod("getNom").invoke(l);`)}
+<p class="sub">Remarque : dans l'extrait, le constructeur s'appelle <code>Langage()</code> au lieu de <code>ResumeLangage()</code>. Tel quel, ça ne compile pas (une méthode sans type de retour). Le signaler sur la copie montre que tu as compris.</p>
+
+<h3>Q2 Introspection : la méthode question2 (5 pts)</h3>
+<p>Afficher la classe dont l'objet est une instance directe, initialiser NbParentsPossible à 1 et nom à « java », puis les afficher, <b>uniquement par introspection</b>. (Le sujet écrit « NombreParentsPossible » mais le champ de l'annexe s'appelle <b>NbParentsPossible</b> : on utilise le nom exact du champ.)</p>
+${J(`public void question2(LangageOrienteObjet l) throws Exception {
+    Class<?> c = l.getClass();
+    System.out.println("Classe : " + c.getName());       // miage.controleTerminal.LangageOrienteObjet
+
+    Field fNb = c.getDeclaredField("NbParentsPossible");  // private, déclaré dans LangageOrienteObjet
+    fNb.setAccessible(true);
+    fNb.setInt(l, 1);                                      // ou fNb.set(l, 1)
+
+    Field fNom = c.getSuperclass().getDeclaredField("nom"); // private, déclaré dans Langage !
+    fNom.setAccessible(true);
+    fNom.set(l, "java");
+
+    System.out.println("NbParentsPossible = " + fNb.getInt(l));
+    System.out.println("nom = " + fNom.get(l));
+}`)}
+<p><b>Influence de la visibilité :</b></p>
+<ul><li>Les deux champs sont <b>private</b> : <code>getField</code> ne les trouve pas (il ne donne que les public) → il faut <code>getDeclaredField</code> <b>et</b> <code>setAccessible(true)</code>, sinon <b>IllegalAccessException</b>.</li><li><code>getDeclaredField</code> ne cherche que dans la classe elle-même : <code>nom</code> est déclaré dans <b>Langage</b>, donc <code>c.getDeclaredField("nom")</code> lève <b>NoSuchFieldException</b> → on passe par <code>c.getSuperclass()</code>.</li><li>Autre solution : utiliser les <b>méthodes publiques</b> (getters / setters) avec <code>getMethod</code>, qui trouve aussi les méthodes <b>héritées</b>, sans setAccessible :</li></ul>
+${J(`c.getMethod("setNom", String.class).invoke(l, "java");
+c.getMethod("setNbParentsPossible", int.class).invoke(l, 1);
+System.out.println(c.getMethod("getNom").invoke(l));`)}
+
+<h3>Q3.1 Compléter l'annotation initAvec (2 pts)</h3>
+${J(`import java.lang.annotation.*;
+
+@Target(ElementType.TYPE)               // elle annote une CLASSE
+@Retention(RetentionPolicy.RUNTIME)     // pour la lire par introspection dans question3
+public @interface initAvec {
+    int value1();      // NbParentsPossible
+    String value2();   // nom
+}
+
+// utilisation :
+@initAvec(value1 = 1, value2 = "Java")
+public class LangageOrienteObjet extends Langage {...}`)}
+<p>Sans <code>RUNTIME</code>, la rétention par défaut est CLASS : <code>getAnnotation</code> renverrait <b>null</b> à l'exécution. <code>TYPE</code> car on annote une classe.</p>
+
+<h3>Q3.2 La méthode question3 (3 pts)</h3>
+${J(`public void question3(LangageOrienteObjet l) throws Exception {
+    Class<?> c = l.getClass();
+    if (c.isAnnotationPresent(initAvec.class)) {
+        initAvec a = c.getAnnotation(initAvec.class);
+
+        Field fNb = c.getDeclaredField("NbParentsPossible");
+        fNb.setAccessible(true);
+        fNb.setInt(l, a.value1());
+
+        Field fNom = c.getSuperclass().getDeclaredField("nom");
+        fNom.setAccessible(true);
+        fNom.set(l, a.value2());
+    }
+}`)}
+
+<h3>Q4.1 Sérialiser uniquement les champs éligibles de LangageOrienteObjet (2 pts)</h3>
+<p>Contraintes : aucune erreur, ne pas sérialiser les champs de Langage, et <b>Langage ne peut pas être persistante</b>.</p>
+<ul><li><b>LangageOrienteObjet implements Serializable</b> (+ <code>private static final long serialVersionUID = 1L;</code>) : sinon writeObject(this) lève NotSerializableException.</li><li><b>trace</b> est un FileWriter, qui n'est pas Serializable (annexe 2) → <code>private <b>transient</b> FileWriter trace;</code></li><li><b>Langage</b> ne change pas (elle n'implémente pas Serializable) : ses champs ne seront pas sérialisés. Elle a bien un <b>constructeur public sans paramètre</b>, nécessaire à la désérialisation.</li><li>Résultat : seul <b>NbParentsPossible</b> est sérialisé.</li></ul>
+${J(`public class LangageOrienteObjet extends Langage implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private int NbParentsPossible;
+    private transient FileWriter trace;
+    ...
+}`)}
+
+<h3>Q4.2 Ajouter nom et AccepteLesAnnotations de Langage (2 pts)</h3>
+<p>Langage ne peut toujours pas être persistante, donc ses champs ne sont pas sérialisés automatiquement : on les écrit <b>nous-mêmes</b> dans un <b>writeObject privé</b> de LangageOrienteObjet (String et Boolean sont Serializable). universites n'est pas demandé.</p>
+${J(`public class LangageOrienteObjet extends Langage implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private int NbParentsPossible;
+    private transient FileWriter trace;
+
+    private void writeObject(ObjectOutputStream oos) throws IOException {
+        oos.defaultWriteObject();                      // NbParentsPossible
+        oos.writeObject(getNom());                     // champ de Langage
+        oos.writeObject(getAccepteLesAnnotations());   // champ de Langage
+    }
+    // (pour relire, non demandé)
+    private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+        ois.defaultReadObject();
+        setNom((String) ois.readObject());
+        setAccepteLesAnnotations((Boolean) ois.readObject());
+    }
+}`)}
+
+<h3>Q4.3 Langage peut être persistante : nom + 1ᵉʳ élément de universites (2 pts)</h3>
+<ul><li><b>Langage implements Serializable</b> → LangageOrienteObjet l'est automatiquement.</li><li>On ne veut pas AccepteLesAnnotations → <b>transient</b>.</li><li>On ne veut que la 1ʳᵉ case de universites → le tableau devient <b>transient</b> et on écrit universites[0] dans un writeObject de Langage.</li><li>Universite doit être <b>Serializable</b> (ses champs String et int le sont), sinon NotSerializableException quand universites[0] n'est pas null.</li><li>trace reste <b>transient</b> dans LangageOrienteObjet.</li></ul>
+${J(`public class Langage implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private String nom;                                 // sérialisé normalement
+    private transient Universite universites[];
+    private transient Boolean AccepteLesAnnotations;
+
+    private void writeObject(ObjectOutputStream oos) throws IOException {
+        oos.defaultWriteObject();          // nom
+        oos.writeObject(universites[0]);   // seulement la 1re université
+    }
+}
+public class Universite implements Serializable {
+    private static final long serialVersionUID = 1L;
+    ...
+}
+public class LangageOrienteObjet extends Langage {     // Serializable par héritage
+    private int NbParentsPossible;
+    private transient FileWriter trace;
+}`)}
+<p class="sub">Variante sans modifier Universite : dans writeObject, écrire ses valeurs une par une : <code>oos.writeObject(u.getNom()); oos.writeInt(u.getNombrePersonnel()); oos.writeInt(u.getNombreEtudiants());</code></p>
+` },
+{ id:'j11', title:'Contrôle 2024 · les questions de la fiche', sub:'Object pas Serializable, Field vs JavaBeans, DescMethode, DTO', html:`
+<p class="lead">Ces questions viennent du contrôle 2024 (d'après la fiche de révision). La classe s'appelait <b>ClasseAIntrospecter</b> (nom, prenoms, numero) et héritait de <b>ClasseMere</b> (tab : ArrayList, nomFichier : FileWriter).</p>
+<h3>Q1.1 Pourquoi Object n'est pas Serializable ?</h3>
+<p>Si Object était Serializable, <b>toutes</b> les classes le deviendraient par héritage. On pourrait alors sérialiser des objets contenant des <b>ressources système</b> (fichiers ouverts, threads, sockets) impossibles à reconstruire, avec des risques de <b>sécurité</b> (données privées écrites) et de <b>compatibilité</b> entre versions. La sérialisation doit être un <b>choix explicite</b>.</p>
+<h3>Q1.2 @Target(ElementType.ANNOTATION_TYPE)</h3>
+<p>Une annotation qui a <code>@Target(ElementType.ANNOTATION_TYPE)</code> ne peut s'appliquer qu'à des <b>annotations</b> : c'est une <b>méta-annotation</b>. Exemples : @Target, @Retention, @Documented, @Inherited, @Repeatable.</p>
+<h3>Q1.3 Deux façons d'obtenir la valeur d'un champ</h3>
+${J(`// A) Par le champ (Field)
+Field f = Exemple.class.getDeclaredField("nom");
+f.setAccessible(true);
+String val = (String) f.get(r);
+
+// B) Par le getter, avec les JavaBeans (PropertyDescriptor)
+import java.beans.*;
+PropertyDescriptor pd = new PropertyDescriptor("nom", Exemple.class);
+Method getter = pd.getReadMethod();          // trouve getNom()
+String val2 = (String) getter.invoke(r);`)}
+<div class="key"><b>Erreur fréquente</b> : <code>getDeclaredField("getNom")</code> n'existe pas (getNom est une <b>méthode</b>, pas un champ), et un Field n'a <b>pas</b> de méthode invoke. Field → <code>get</code> / <code>set</code> ; Method → <code>invoke</code>.</div>
+<h3>Q3.1 Définir l'annotation DescMethode</h3>
+${J(`@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface DescMethode {
+    String auteur();
+    int nbParametres();
+    boolean estUneFonction();
+}`)}
+<h3>Q3.2 DescMethode répétable + solution optimale</h3>
+${J(`@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+@Repeatable(DescMethodes.class)
+public @interface DescMethode {
+    String auteur();
+    int nbParametres() default 0;
+    boolean estUneFonction() default true;
+}
+
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface DescMethodes { DescMethode[] value(); }`)}
+<p>Optimisation : les valeurs <b>par défaut</b> permettent de n'écrire souvent que l'auteur.</p>
+<h3>Lire l'annotation et s'en servir</h3>
+${J(`Method m = c.getDeclaredMethod("setNom", String.class);
+DescMethode d = m.getAnnotation(DescMethode.class);
+m.invoke(obj, d.auteur());     // appelle setNom avec la valeur « auteur » de l'annotation`)}
+<h3>Q4.1 Quels champs seront sérialisés ?</h3>
+<div class="tablewrap"><table><tr><th>Champ</th><th>Type</th><th>Sérialisé ?</th><th>Pourquoi</th></tr>
+<tr><td>nom</td><td>String</td><td>Oui</td><td>String est Serializable</td></tr>
+<tr><td>prenoms</td><td>String[]</td><td>Oui</td><td>Tableau de String</td></tr>
+<tr><td>numero</td><td>int</td><td>Oui</td><td>Type primitif</td></tr>
+<tr><td>tab (classe mère)</td><td>ArrayList</td><td><b>Non</b></td><td>ArrayList est Serializable, mais <b>ClasseMere ne l'est pas</b> : ses champs ne sont pas sérialisés</td></tr>
+<tr><td>nomFichier (classe mère)</td><td>FileWriter</td><td>Non</td><td>Champ d'une classe non Serializable (et FileWriter n'est pas Serializable : NotSerializableException s'il était dans une classe sérialisée)</td></tr></table></div>
+<h3>Q4.2 Modifications pour une sérialisation complète</h3>
+${J(`public class ClasseMere implements Serializable {
+    private static final long serialVersionUID = 1L;
+    transient FileWriter nomFichier;   // exclu : FileWriter n'est pas Serializable
+    ArrayList<String> tab;             // sérialisable
+}
+public class ClasseAIntrospecter extends ClasseMere {   // Serializable par héritage
+    private static final long serialVersionUID = 1L;
+}`)}
+<h3>Q4.3 Sérialiser sans modifier ClasseAIntrospecter : un DTO</h3>
+${J(`Map<String, Object> dto = new HashMap<>();
+dto.put("nom", x.getNom());
+dto.put("prenoms", x.getPrenoms());
+dto.put("numero", x.getNumero());
+dto.put("tab", x.tab);                 // selon l'accessibilité
+dto.put("nomFichier", "fichier1");     // FileWriter : on garde une info reconstituable (le chemin)
+oos.writeObject(dto);
+
+// Version « propre » par introspection
+for (Field f : x.getClass().getDeclaredFields()) { f.setAccessible(true); dto.put(f.getName(), f.get(x)); }
+for (Field f : x.getClass().getSuperclass().getDeclaredFields()) {
+    f.setAccessible(true);
+    Object v = f.get(x);
+    if (!(v instanceof FileWriter)) dto.put(f.getName(), v);
+}
+oos.writeObject(dto);`)}
+<h3>Bonus : writeObject / readObject personnalisés</h3>
+${J(`private void writeObject(ObjectOutputStream oos) throws IOException {
+    oos.defaultWriteObject();
+    oos.writeObject(tab);                    // champ de la classe mère non Serializable
+}
+private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+    ois.defaultReadObject();                 // nom, prenoms, numero
+    tab = (ArrayList<String>) ois.readObject();
+}`)}
+` },
+{ id:'j12', title:'Contrôle d\'entraînement A · corrigé', sub:'VoitureElectrique : même structure que le contrôle 2025', html:`
+<p class="lead">Un contrôle inventé sur le modèle de celui de 2025. Fais-le d'abord avec la tuile <b>« Contrôle d'entraînement A »</b>, puis compare.</p>
+<h3>Annexe</h3>${J(ANNEXE_A)}
+<h3>Q1.1 « Un objet Field contient la valeur du champ » (1 pt)</h3>
+<p><b>Faux.</b> Un Field décrit la <b>structure</b> du champ (nom, type, modificateurs, classe qui le déclare). La valeur est dans <b>l'objet</b> : on la lit avec <code>f.get(obj)</code>. Le même Field sert pour toutes les instances de la classe.</p>
+<h3>Q1.2 Peut-on lire cette annotation par introspection ? (1 pt)</h3>
+${J(`@Retention(RetentionPolicy.SOURCE)
+@Target(ElementType.TYPE)
+public @interface Auteur { String nom(); }`)}
+<p><b>Non.</b> Avec SOURCE, l'annotation est <b>effacée à la compilation</b> : elle n'est pas dans le .class, donc <code>getAnnotation(Auteur.class)</code> renvoie <b>null</b>. Il faut <b>RetentionPolicy.RUNTIME</b>.</p>
+<h3>Q1.3 Par introspection sur v : ajouter 50 à l'autonomie et appeler setMarque("Renault") (2 pts)</h3>
+${J(`Class<?> c = v.getClass();
+Field fa = c.getDeclaredField("autonomie");   // private dans VoitureElectrique
+fa.setAccessible(true);
+fa.setInt(v, fa.getInt(v) + 50);
+
+Method m = c.getMethod("setMarque", String.class);   // public, héritée de Vehicule : getMethod la trouve
+m.invoke(v, "Renault");`)}
+<p class="sub">Piège : <code>c.getDeclaredMethod("setMarque", ...)</code> lève NoSuchMethodException, car setMarque est déclarée dans Vehicule.</p>
+<h3>Q2 question2 (5 pts)</h3>
+<p>Afficher la classe de v et sa super-classe, mettre autonomie à 500 et marque à « Tesla », puis les afficher, uniquement par introspection.</p>
+${J(`public void question2(VoitureElectrique v) throws Exception {
+    Class<?> c = v.getClass();
+    System.out.println(c.getName() + " hérite de " + c.getSuperclass().getName());
+
+    Field fa = c.getDeclaredField("autonomie");
+    fa.setAccessible(true);
+    fa.setInt(v, 500);
+
+    Field fm = c.getSuperclass().getDeclaredField("marque");
+    fm.setAccessible(true);
+    fm.set(v, "Tesla");
+
+    System.out.println("autonomie = " + fa.getInt(v) + ", marque = " + fm.get(v));
+}`)}
+<p>Visibilité : les deux champs sont private → getDeclaredField + setAccessible ; marque est dans la <b>super-classe</b> → getSuperclass(). Avec les setters publics, getMethod suffirait (méthodes héritées comprises).</p>
+<h3>Q3.1 Annotation Config (2 pts)</h3>
+<p>On veut écrire <code>@Config(autonomie = 500, marque = "Tesla")</code> sur VoitureElectrique, avec une autonomie de 300 par défaut.</p>
+${J(`@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Config {
+    int autonomie() default 300;
+    String marque();
+}`)}
+<h3>Q3.2 question3 (3 pts)</h3>
+${J(`public void question3(VoitureElectrique v) throws Exception {
+    Config cfg = v.getClass().getAnnotation(Config.class);
+    if (cfg == null) return;
+    Field fa = v.getClass().getDeclaredField("autonomie");
+    fa.setAccessible(true);
+    fa.setInt(v, cfg.autonomie());
+    v.getClass().getMethod("setMarque", String.class).invoke(v, cfg.marque());
+}`)}
+<h3>Q4.1 Sérialiser seulement les champs éligibles de VoitureElectrique ; Vehicule ne peut pas être persistante (2 pts)</h3>
+${J(`public class VoitureElectrique extends Vehicule implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private int autonomie;               // sérialisé
+    private transient Thread chargeur;   // Thread n'est pas Serializable
+}`)}
+<p>Vehicule ne change pas (pas Serializable) : marque, moteurs et annee ne sont pas sérialisés. Elle a un constructeur sans paramètre public : la désérialisation fonctionnera.</p>
+<h3>Q4.2 Ajouter marque et annee (Vehicule toujours non persistante) (2 pts)</h3>
+${J(`private void writeObject(ObjectOutputStream oos) throws IOException {
+    oos.defaultWriteObject();          // autonomie
+    oos.writeObject(getMarque());      // String
+    oos.writeObject(getAnnee());       // Integer : Serializable
+}
+private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+    ois.defaultReadObject();
+    setMarque((String) ois.readObject());
+    setAnnee((Integer) ois.readObject());
+}`)}
+<h3>Q4.3 Vehicule peut être persistante : marque + 1ᵉʳ moteur seulement (2 pts)</h3>
+${J(`public class Vehicule implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private String marque;                 // sérialisé
+    private transient Moteur moteurs[];    // on n'écrit que moteurs[0]
+    private transient Integer annee;       // non demandé
+
+    private void writeObject(ObjectOutputStream oos) throws IOException {
+        oos.defaultWriteObject();
+        oos.writeObject(moteurs[0]);
+    }
+    private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+        ois.defaultReadObject();
+        moteurs = new Moteur[2];
+        moteurs[0] = (Moteur) ois.readObject();
+    }
+}
+public class Moteur implements Serializable { private static final long serialVersionUID = 1L; ... }
+public class VoitureElectrique extends Vehicule {     // Serializable par héritage
+    private int autonomie;
+    private transient Thread chargeur;
+}`)}
+` },
+{ id:'j13', title:'Contrôle d\'entraînement B · corrigé', sub:'Livre / Document : getFields, @Repeatable, static, DTO', html:`
+<p class="lead">Deuxième contrôle inventé, avec d'autres pièges : champ static, champ Object, annotation répétable, sérialisation sans modifier la classe.</p>
+<h3>Annexe</h3>${J(ANNEXE_B)}
+<h3>Q1.1 Différence entre getFields() et getDeclaredFields() sur Livre.class (1 pt)</h3>
+<p><code>getFields()</code> : les champs <b>public</b>, y compris <b>hérités</b> → ici <b>aucun</b> (motsCles est protected). <code>getDeclaredFields()</code> : <b>tous</b> les champs déclarés <b>dans Livre</b>, quelle que soit leur visibilité, mais <b>pas</b> les hérités → nbPages, verrou, cache.</p>
+<h3>Q1.2 Que pensez-vous de cette affirmation : « un champ static est sérialisé avec l'objet » ? (1 pt)</h3>
+<p><b>Faux.</b> Un champ static appartient à la <b>classe</b>, pas à l'objet : il n'est pas sérialisé. Ici <code>compteur</code> ne serait pas sauvegardé ; à la relecture, il a la valeur courante de la classe dans la JVM qui relit.</p>
+<h3>Q1.3 @Inherited (1 pt)</h3>
+<p>Si une annotation de <b>classe</b> porte @Inherited, et qu'on annote Document avec, alors <code>Livre.class.getAnnotation(...)</code> la trouve aussi. Ça ne marche <b>que pour les classes</b> (pas pour les méthodes, ni les interfaces).</p>
+<h3>Q2 Afficher tous les champs d'un Livre avec leur valeur, y compris ceux de Document (5 pts)</h3>
+${J(`public static void afficher(Object o) throws Exception {
+    for (Class<?> c = o.getClass(); c != Object.class; c = c.getSuperclass()) {
+        for (Field f : c.getDeclaredFields()) {
+            if (Modifier.isStatic(f.getModifiers())) continue;   // pas une donnée de l'objet
+            f.setAccessible(true);
+            System.out.println(c.getSimpleName() + "." + f.getName() + " = " + f.get(o));
+        }
+    }
+}`)}
+<h3>Q3 Annotation répétable @Emprunt (5 pts)</h3>
+<p>On veut écrire sur Livre : <code>@Emprunt(lecteur = "Ana") @Emprunt(lecteur = "Léo", jours = 7)</code>, avec 14 jours par défaut, puis afficher tous les emprunts.</p>
+${J(`@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+@Repeatable(Emprunts.class)
+public @interface Emprunt {
+    String lecteur();
+    int jours() default 14;
+}
+
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Emprunts { Emprunt[] value(); }
+
+// lecture
+for (Emprunt e : Livre.class.getAnnotationsByType(Emprunt.class))
+    System.out.println(e.lecteur() + " : " + e.jours() + " jours");`)}
+<p class="sub">Livre.class.getAnnotation(Emprunt.class) renverrait null : les deux annotations sont rangées dans le conteneur Emprunts.</p>
+<h3>Q4.1 Que se passe-t-il à l'appel de sauver() (writeObject(this)) ? Quels champs sont sérialisés ? (2 pts)</h3>
+<div class="tablewrap"><table><tr><th>Champ</th><th>Sérialisé ?</th><th>Pourquoi</th></tr>
+<tr><td>nbPages</td><td>Oui</td><td>int, déclaré dans Livre (Serializable)</td></tr>
+<tr><td>verrou</td><td><b>Erreur</b></td><td><b>Object n'est pas Serializable</b> → NotSerializableException</td></tr>
+<tr><td>cache</td><td>Non</td><td>transient</td></tr>
+<tr><td>titre, auteurs, motsCles</td><td>Non</td><td>Déclarés dans Document, qui n'est pas Serializable</td></tr>
+<tr><td>compteur</td><td>Non</td><td>static</td></tr></table></div>
+<p>Correction minimale : <code>private transient Object verrou;</code></p>
+<h3>Q4.2 Sérialiser aussi titre et motsCles sans rendre Document persistante (2 pts)</h3>
+${J(`// dans Livre (verrou devenu transient)
+private void writeObject(ObjectOutputStream oos) throws IOException {
+    oos.defaultWriteObject();       // nbPages
+    oos.writeObject(getTitre());
+    oos.writeObject(motsCles);      // protected : accessible dans la sous-classe ; ArrayList<String> est Serializable
+}
+private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+    ois.defaultReadObject();
+    setTitre((String) ois.readObject());
+    motsCles = (ArrayList<String>) ois.readObject();
+    verrou = new Object();          // on recrée la ressource non sérialisée
+}`)}
+<h3>Q4.3 Sans modifier Livre ni Document : sauvegarder titre, nbPages et le nom du 1ᵉʳ auteur (2 pts)</h3>
+${J(`public static void sauverDTO(Livre l) throws Exception {
+    Map<String, Object> dto = new HashMap<>();
+    dto.put("titre", l.getTitre());
+    Field fp = Livre.class.getDeclaredField("nbPages");
+    fp.setAccessible(true);
+    dto.put("nbPages", fp.getInt(l));
+    Auteur a = l.getAuteur(0);
+    dto.put("auteur0", a == null ? null : a.getNom());   // Auteur n'est pas Serializable : on garde le nom
+    ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("livre.ser"));
+    oos.writeObject(dto);           // HashMap, String, Integer : tout est Serializable
+    oos.close();
+}`)}
+` },
+];
+S.chapters.push(...CH);
+S.parts = [
+  { id:'cours', label:'Cours et TD', chapters:['j1','j2','j3','j4','j5','j6','j7','j8','j9'] },
+  { id:'ctrl', label:'Contrôles corrigés', chapters:['j10','j11','j12','j13'] },
+];
+
+SIMPLE.j8 = `<p class="lead">Une annotation, c'est une <b>étiquette</b> sur du code : <code>@Config(marque="Tesla")</code>. Le code ne change pas ; un programme peut la <b>lire</b> et agir.</p><ul><li><b>@Target</b> : <b>où</b> on peut la coller (TYPE = classe, FIELD, METHOD…).</li><li><b>@Retention</b> : <b>jusqu'à quand</b> elle existe. Pour la lire avec l'introspection : <b>RUNTIME</b>.</li><li><b>@Repeatable</b> : on peut la mettre plusieurs fois.</li></ul><p>On la lit avec <code>c.getAnnotation(Config.class)</code>, puis on appelle ses éléments comme des méthodes : <code>cfg.marque()</code>.</p>`;
+SIMPLE.j9 = `<p class="lead">Sérialiser = <b>écrire un objet dans un fichier</b> pour le relire plus tard.</p><ul><li>La classe doit faire <code>implements Serializable</code>.</li><li>Tout ce qu'elle contient doit être sérialisable aussi, sinon <b>NotSerializableException</b> (FileWriter, Thread, Object ne le sont pas).</li><li><b>transient</b> = « ne pas sauvegarder ce champ ». <b>static</b> n'est jamais sauvegardé.</li><li>Les champs d'une <b>super-classe non Serializable</b> ne sont pas sauvegardés.</li><li>Pour sauvegarder des choses en plus : <code>private void writeObject(ObjectOutputStream oos)</code> avec <code>oos.defaultWriteObject()</code> puis tes <code>oos.writeObject(...)</code>.</li></ul>`;
+SIMPLE.j10 = `<p class="lead">Le vrai contrôle de l'an dernier, question par question, avec la correction complète.</p><p>Les 4 parties reviennent chaque année : <b>compréhension</b>, <b>introspection</b> (getDeclaredField, setAccessible, getSuperclass), <b>annotation</b> (TYPE + RUNTIME, getAnnotation) et <b>sérialisation</b> (Serializable, transient, writeObject).</p>`;
+SIMPLE.j11 = `<p class="lead">Les questions de 2024 qui sont sur la fiche : pourquoi Object n'est pas Serializable, ANNOTATION_TYPE, Field ou getter, annotation répétable, et le DTO.</p>`;
+SIMPLE.j12 = `<p class="lead">Un contrôle inventé, construit exactement comme celui de 2025, avec une VoitureElectrique.</p>`;
+SIMPLE.j13 = `<p class="lead">Un deuxième contrôle inventé avec d'autres pièges : static, Object, @Repeatable, DTO.</p>`;
+})();
+
+// Programmation avancée (Java) : contrôles à refaire (questions rédigées avec correction) + exercices interactifs annotations / sérialisation
+(function(){
+const S = SUBJECTS.find(s => s.id === 'java');
+const A = S.ANNEXES;
+// X = question de contrôle : énoncé + code + barème + éléments attendus + correction (~~~ = bloc de code)
+function X(tag, sec, c, q, pts, code, items, model) {
+  const o = E('java', c, q, items, Math.max(1, Math.ceil(items.length * 0.6)), model.replace(/~~~/g, '```'), '');
+  o.tag = tag; o.sec = sec; o.pts = pts; if (code) o.code = code; o.id = 'java:' + tag + ':' + o.id.split(':').pop();
+  return o;
+}
+const T = (s, extra) => { const o = s; o.tag = 'drill'; return o; };
+
+S.blancs = [
+  { icon:'clock', label:'Refaire le contrôle 2025', sub:'Le vrai sujet, question par question, avec la correction', opts:{ tag:'c2025', ordered:true } },
+  { icon:'clock', label:'Contrôle d\'entraînement A', sub:'Même structure que 2025 (VoitureElectrique)', opts:{ tag:'cA', ordered:true } },
+  { icon:'clock', label:'Contrôle d\'entraînement B', sub:'D\'autres pièges (static, Object, @Repeatable, DTO)', opts:{ tag:'cB', ordered:true } },
+  { icon:'quiz', label:'Questions du contrôle 2024', sub:'D\'après la fiche de révision', opts:{ tag:'c2024', ordered:true } },
+  { icon:'shuffle', label:'Contrôle généré', sub:'8 questions tirées des 4 sujets, dans l\'ordre du contrôle', opts:{ type:'essay', n:8, ordered:'sec' } },
+  { icon:'shuffle', label:'Exercices de code', sub:'Annotations, sérialisation, introspection : compléter, ordonner, écrire', opts:{ tag:'drill', n:15 } },
+];
+
+// ================= Contrôle 2025 =================
+X('c2025',1,'j10',"Q1.1 · Que pensez-vous de l'affirmation « la description de tous les champs d'un objet se trouve dans une seule classe » ? Justifier.",1,'',
+ ["Faux","Les champs sont déclarés dans la classe ET dans ses super-classes","Exemple : nom, universites, AccepteLesAnnotations sont déclarés dans Langage","getDeclaredFields ne donne que la classe elle-même → remonter avec getSuperclass()","getFields : seulement les public (hérités compris)"],
+ `Faux. Les champs d'un objet sont déclarés dans sa classe et dans toutes ses super-classes. Un LangageOrienteObjet a NbParentsPossible et trace (déclarés dans LangageOrienteObjet), mais aussi nom, universites et AccepteLesAnnotations, déclarés dans Langage.
+
+Par introspection, getDeclaredFields() ne renvoie que les champs déclarés dans la classe elle-même : pour obtenir tous les champs il faut remonter la hiérarchie avec getSuperclass(). getFields() renvoie aussi les champs hérités, mais seulement les public.
+~~~
+for (Class<?> c = obj.getClass(); c != null; c = c.getSuperclass())
+    for (Field f : c.getDeclaredFields()) System.out.println(f.getName());
+~~~`);
+X('c2025',1,'j10',"Q1.2 · Que pouvez-vous dire à propos de la déclaration ci-dessous ? Justifier.",1,`@Target({ElementType.ANNOTATION_TYPE})
+public class LangageOrienteObjet extends Langage {...}`,
+ ["Ne compile pas","@Target est une méta-annotation : seulement sur une déclaration @interface","ANNOTATION_TYPE = l'annotation déclarée ne peut annoter que des annotations","Exemple correct : @Target(ANNOTATION_TYPE) public @interface MaMeta {}"],
+ `Cette déclaration ne compile pas. @Target est une méta-annotation : elle ne peut être placée que sur la déclaration d'une annotation (@interface), pas sur une classe.
+
+De plus, ElementType.ANNOTATION_TYPE signifie que l'annotation ainsi déclarée ne pourra être posée que sur d'autres annotations (comme @Retention, @Documented, @Inherited). Usage correct :
+~~~
+@Target(ElementType.ANNOTATION_TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface MaMetaAnnotation {}
+~~~`);
+X('c2025',1,'j10',"Q1.3 · Avec l'introspection, sur l'objet référencé par l : i) mettre à jour le 1er élément du tableau caracteristiques avec « langage OO », ii) obtenir le nom. La réponse n'est pas l.getNom() ou l.setCar(« langage OO », 1) !",2,`public class ResumeLangage {
+    private String nom;
+    private String caracteristiques[];
+    public Langage() { caracteristiques = new String[5]; }
+    public String getNom() { return nom; }
+    public void setCar(String f, int i) { caracteristiques[i] = f; }
+    ...
+    public static void main(String[] args) {
+        ResumeLangage l = new ResumeLangage();
+        l.setNom("Java");
+    }
+}`,
+ ["Class<?> c = l.getClass()","getDeclaredField(\"caracteristiques\") + setAccessible(true)","Récupérer le tableau avec get, puis tab[0] = \"langage OO\" (indice 0 !)","Ou getMethod(\"setCar\", String.class, int.class).invoke(l, \"langage OO\", 0)","getDeclaredField(\"nom\") + setAccessible + (String) f.get(l)  (ou getMethod(\"getNom\").invoke(l))"],
+ `On passe par l'objet Class et les objets Field / Method. Le premier élément est à l'indice 0.
+~~~
+Class<?> c = l.getClass();
+// i) solution par le champ
+Field fc = c.getDeclaredField("caracteristiques");   // private
+fc.setAccessible(true);
+String[] tab = (String[]) fc.get(l);
+tab[0] = "langage OO";
+// i) autre solution : par la méthode
+c.getMethod("setCar", String.class, int.class).invoke(l, "langage OO", 0);
+
+// ii) le nom
+Field fn = c.getDeclaredField("nom");
+fn.setAccessible(true);
+String nom = (String) fn.get(l);
+// ou : String nom = (String) c.getMethod("getNom").invoke(l);
+~~~
+Remarque : le constructeur de l'extrait s'appelle Langage() au lieu de ResumeLangage() : tel quel, il ne compile pas.`);
+X('c2025',2,'j10',"Q2 · Écrire question2(LangageOrienteObjet l) qui, uniquement par introspection : affiche la classe dont l'objet est une instance directe ; initialise NbParentsPossible à 1 et nom à « java » ; affiche ces deux champs. En quoi la visibilité des attributs influe-t-elle sur vos choix ?",5,`public class LangageOrienteObjet extends Langage {
+    private int NbParentsPossible;
+    private FileWriter trace;
+    ...
+}
+public class Langage {
+    private String nom;
+    private Universite universites[];
+    private Boolean AccepteLesAnnotations;
+    public String getNom() {...}  public void setNom(String nom) {...}
+    ...
+}`,
+ ["l.getClass().getName() pour la classe directe","getDeclaredField(\"NbParentsPossible\") + setAccessible(true) + setInt(l, 1)","nom est dans la super-classe : getSuperclass().getDeclaredField(\"nom\")","setAccessible(true) puis set(l, \"java\")","Affichage avec get / getInt","Visibilité : private → getDeclaredField + setAccessible (sinon IllegalAccessException) ; getField ne trouve que les public","Alternative : getMethod sur les setters publics (trouve les méthodes héritées)"],
+ `~~~
+public void question2(LangageOrienteObjet l) throws Exception {
+    Class<?> c = l.getClass();
+    System.out.println("Classe : " + c.getName());
+
+    Field fNb = c.getDeclaredField("NbParentsPossible");
+    fNb.setAccessible(true);
+    fNb.setInt(l, 1);
+
+    Field fNom = c.getSuperclass().getDeclaredField("nom");
+    fNom.setAccessible(true);
+    fNom.set(l, "java");
+
+    System.out.println("NbParentsPossible = " + fNb.getInt(l));
+    System.out.println("nom = " + fNom.get(l));
+}
+~~~
+Visibilité : les deux champs sont private. getField ne trouve que les champs public : il faut getDeclaredField, puis setAccessible(true), sinon IllegalAccessException. getDeclaredField ne cherche que dans la classe elle-même : nom est déclaré dans Langage, donc on passe par getSuperclass() (sinon NoSuchFieldException).
+
+Si on utilise les setters / getters publics, getMethod suffit (il trouve aussi les méthodes héritées) et setAccessible est inutile :
+~~~
+c.getMethod("setNom", String.class).invoke(l, "java");
+~~~`);
+X('c2025',3,'j10',"Q3.1 · Compléter la description de l'annotation initAvec pour pouvoir annoter LangageOrienteObjet avec @initAvec(value1=1, value2=\"Java\") et implémenter question3.",2,`public @interface initAvec { int value1(); String value2(); }`,
+ ["@Target(ElementType.TYPE) : elle annote une classe","@Retention(RetentionPolicy.RUNTIME) : lisible par introspection","Sans RUNTIME, getAnnotation renvoie null (rétention par défaut CLASS)","Poser @initAvec(value1 = 1, value2 = \"Java\") sur la classe"],
+ `~~~
+import java.lang.annotation.*;
+
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface initAvec {
+    int value1();      // NbParentsPossible
+    String value2();   // nom
+}
+
+@initAvec(value1 = 1, value2 = "Java")
+public class LangageOrienteObjet extends Langage {...}
+~~~
+TYPE, car on annote une classe. RUNTIME, car question3 lit l'annotation à l'exécution : avec la rétention par défaut (CLASS), getAnnotation renverrait null.`);
+X('c2025',3,'j10',"Q3.2 · Écrire question3(LangageOrienteObjet l) qui réalise les initialisations de question2 à partir des valeurs de l'annotation initAvec, en utilisant l'introspection.",3,'',
+ ["getClass().getAnnotation(initAvec.class) (ou isAnnotationPresent)","Tester null / présence","a.value1() et a.value2() : on appelle les éléments comme des méthodes","Même accès aux champs que question2 (getDeclaredField, getSuperclass, setAccessible, set)"],
+ `~~~
+public void question3(LangageOrienteObjet l) throws Exception {
+    Class<?> c = l.getClass();
+    if (c.isAnnotationPresent(initAvec.class)) {
+        initAvec a = c.getAnnotation(initAvec.class);
+
+        Field fNb = c.getDeclaredField("NbParentsPossible");
+        fNb.setAccessible(true);
+        fNb.setInt(l, a.value1());
+
+        Field fNom = c.getSuperclass().getDeclaredField("nom");
+        fNom.setAccessible(true);
+        fNom.set(l, a.value2());
+    }
+}
+~~~`);
+X('c2025',4,'j10',"Q4.1 · sauverInstance() fait writeObject(this). Indiquer les modifications pour que l'exécution se déroule sans erreur, ne sérialise pas les champs de Langage et uniquement les champs éligibles de LangageOrienteObjet. Une instance de Langage ne peut pas être rendue persistante.",2,`public void sauverInstance() {
+    FileOutputStream support = new FileOutputStream("fichier1");
+    ObjectOutputStream poSupport = new ObjectOutputStream(support);
+    poSupport.writeObject(this);
+    ...
+}`,
+ ["LangageOrienteObjet implements Serializable (+ serialVersionUID)","trace devient transient : FileWriter n'est pas Serializable (annexe 2)","Langage reste non Serializable : ses champs ne sont pas sérialisés","Langage a un constructeur sans paramètre (nécessaire à la désérialisation)","Seul NbParentsPossible est sérialisé"],
+ `~~~
+public class LangageOrienteObjet extends Langage implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private int NbParentsPossible;
+    private transient FileWriter trace;
+    ...
+}
+~~~
+LangageOrienteObjet doit implémenter Serializable, sinon NotSerializableException. Le champ trace est un FileWriter : d'après l'annexe 2, il n'implémente pas Serializable, donc on le déclare transient pour l'exclure.
+
+Langage n'est pas modifiée : comme elle n'est pas Serializable, ses champs (nom, universites, AccepteLesAnnotations) ne sont pas sérialisés. Elle a un constructeur public sans paramètre, qui sera appelé à la désérialisation. Résultat : seul NbParentsPossible est écrit.`);
+X('c2025',4,'j10',"Q4.2 · Même question, mais il faut aussi sérialiser les champs nom et AccepteLesAnnotations de Langage. Une instance de Langage ne peut toujours pas être rendue persistante.",2,'',
+ ["Langage reste non Serializable","Méthode private void writeObject(ObjectOutputStream oos) dans LangageOrienteObjet","oos.defaultWriteObject() d'abord","oos.writeObject(getNom()) et oos.writeObject(getAccepteLesAnnotations()) : String et Boolean sont Serializable","trace toujours transient","(readObject symétrique, dans le même ordre)"],
+ `~~~
+public class LangageOrienteObjet extends Langage implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private int NbParentsPossible;
+    private transient FileWriter trace;
+
+    private void writeObject(ObjectOutputStream oos) throws IOException {
+        oos.defaultWriteObject();                      // NbParentsPossible
+        oos.writeObject(getNom());
+        oos.writeObject(getAccepteLesAnnotations());
+    }
+    private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+        ois.defaultReadObject();
+        setNom((String) ois.readObject());
+        setAccepteLesAnnotations((Boolean) ois.readObject());
+    }
+}
+~~~
+Langage ne peut pas devenir Serializable : on écrit donc ses champs nous-mêmes, dans writeObject, qui est appelée automatiquement par writeObject(this).`);
+X('c2025',4,'j10',"Q4.3 · Indiquer les modifications pour sérialiser les champs éligibles de LangageOrienteObjet, le champ nom et le 1er élément du tableau universites de Langage. Une instance de Langage peut être rendue persistante.",2,'',
+ ["Langage implements Serializable (LangageOrienteObjet l'est alors par héritage)","AccepteLesAnnotations transient","universites transient + writeObject dans Langage qui écrit universites[0]","Universite implements Serializable (ou écrire ses champs un par un)","trace toujours transient"],
+ `~~~
+public class Langage implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private String nom;
+    private transient Universite universites[];
+    private transient Boolean AccepteLesAnnotations;
+
+    private void writeObject(ObjectOutputStream oos) throws IOException {
+        oos.defaultWriteObject();          // nom
+        oos.writeObject(universites[0]);
+    }
+}
+public class Universite implements Serializable { private static final long serialVersionUID = 1L; ... }
+public class LangageOrienteObjet extends Langage {     // Serializable par héritage
+    private int NbParentsPossible;
+    private transient FileWriter trace;
+}
+~~~
+On rend Langage Serializable. On exclut AccepteLesAnnotations et le tableau entier avec transient, puis on écrit seulement universites[0] dans writeObject. Universite doit être Serializable (sinon NotSerializableException dès que la case n'est pas null) ; variante : écrire u.getNom(), u.getNombrePersonnel() et u.getNombreEtudiants() avec writeObject / writeInt.`);
+
+// ================= Contrôle 2024 (fiche) =================
+X('c2024',1,'j11',"Q1.1 · Pourquoi la classe Object n'implémente-t-elle pas Serializable ?",1,'',
+ ["Sinon toutes les classes seraient Serializable par héritage","Des objets contenant des ressources système (fichiers, threads, sockets) seraient sérialisables","Risques de sécurité (données privées écrites)","Problèmes de compatibilité entre versions","La sérialisation doit être un choix explicite"],
+ `Si Object implémentait Serializable, toutes les classes Java le deviendraient par héritage. On pourrait alors sérialiser des objets qui contiennent des ressources système (fichiers ouverts, threads, connexions réseau) impossibles à reconstruire, avec des risques de sécurité (des données privées écrites sur disque) et de compatibilité entre versions de classes. Rendre une classe sérialisable doit rester un choix explicite du développeur.`);
+X('c2024',1,'j11',"Q1.2 · Que signifie @Target(ElementType.ANNOTATION_TYPE) sur une annotation ?",1,'',
+ ["L'annotation ne peut s'appliquer qu'à d'autres annotations","C'est une méta-annotation","Exemples : @Target, @Retention, @Documented, @Inherited, @Repeatable"],
+ `Une annotation déclarée avec @Target(ElementType.ANNOTATION_TYPE) ne peut être posée que sur la déclaration d'autres annotations : c'est une méta-annotation. Exemples : @Target, @Retention, @Documented, @Inherited, @Repeatable.`);
+X('c2024',1,'j11',"Q1.3 · Donner deux façons d'obtenir par introspection la valeur du champ private nom d'un objet r de la classe Exemple (qui a un getter getNom).",2,'',
+ ["A) Field : getDeclaredField(\"nom\") + setAccessible(true) + (String) f.get(r)","B) JavaBeans : new PropertyDescriptor(\"nom\", Exemple.class)","pd.getReadMethod() donne le getter","(String) getter.invoke(r)","Un Field n'a pas de invoke ; getNom n'est pas un champ"],
+ `~~~
+// A) par le champ
+Field f = Exemple.class.getDeclaredField("nom");
+f.setAccessible(true);
+String val = (String) f.get(r);
+
+// B) par le getter, avec les JavaBeans
+PropertyDescriptor pd = new PropertyDescriptor("nom", Exemple.class);
+Method getter = pd.getReadMethod();
+String val2 = (String) getter.invoke(r);
+~~~
+Attention : getDeclaredField("getNom") ne marche pas (getNom est une méthode), et on n'appelle pas invoke sur un Field : Field → get / set, Method → invoke. On peut aussi écrire Exemple.class.getMethod("getNom").invoke(r).`);
+X('c2024',3,'j11',"Q3.1 · Définir l'annotation DescMethode, qui décrit une méthode par son auteur, son nombre de paramètres et si c'est une fonction, et qu'on doit pouvoir lire à l'exécution.",2,'',
+ ["@Target(ElementType.METHOD)","@Retention(RetentionPolicy.RUNTIME)","public @interface DescMethode","String auteur(); int nbParametres(); boolean estUneFonction();"],
+ `~~~
+import java.lang.annotation.*;
+
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface DescMethode {
+    String auteur();
+    int nbParametres();
+    boolean estUneFonction();
+}
+~~~`);
+X('c2024',3,'j11',"Q3.2 · Rendre DescMethode répétable et proposer une solution optimale (pour écrire le moins possible en l'utilisant).",3,'',
+ ["@Repeatable(DescMethodes.class) sur DescMethode","Annotation conteneur DescMethodes avec DescMethode[] value()","Le conteneur a les mêmes @Target / @Retention","Valeurs par défaut (default 0, default true) : on n'écrit souvent que l'auteur","Lecture : getAnnotationsByType(DescMethode.class)"],
+ `~~~
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+@Repeatable(DescMethodes.class)
+public @interface DescMethode {
+    String auteur();
+    int nbParametres() default 0;
+    boolean estUneFonction() default true;
+}
+
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface DescMethodes { DescMethode[] value(); }
+~~~
+Optimisation : grâce aux valeurs par défaut, on écrit souvent seulement @DescMethode(auteur = "Lahire"). Pour lire toutes les répétitions : m.getAnnotationsByType(DescMethode.class).`);
+X('c2024',4,'j11',"Q4.1 · ClasseAIntrospecter (nom : String, prenoms : String[], numero : int) implémente Serializable et hérite de ClasseMere (tab : ArrayList<String>, nomFichier : FileWriter), qui ne l'implémente pas. Quels champs seront sérialisés ?",2,'',
+ ["nom : oui (String)","prenoms : oui (tableau de String)","numero : oui (primitif)","tab : NON, car ClasseMere n'est pas Serializable (même si ArrayList l'est)","nomFichier : non (champ de ClasseMere ; FileWriter pas Serializable)"],
+ `nom, prenoms et numero sont sérialisés : ils sont déclarés dans ClasseAIntrospecter, qui est Serializable, et leurs types le sont (String, tableau de String, int).
+
+tab et nomFichier ne sont pas sérialisés : ils sont déclarés dans ClasseMere, qui n'implémente pas Serializable. Peu importe qu'ArrayList soit Serializable : c'est la classe qui déclare le champ qui compte. À la désérialisation, ils seront initialisés par le constructeur sans paramètre de ClasseMere.`);
+X('c2024',4,'j11',"Q4.2 · Quelles modifications pour sérialiser aussi les champs de la classe mère (sérialisation complète) ?",2,'',
+ ["ClasseMere implements Serializable (+ serialVersionUID)","nomFichier transient (FileWriter pas Serializable)","tab est alors sérialisé (ArrayList<String> Serializable)","ClasseAIntrospecter est Serializable par héritage"],
+ `~~~
+public class ClasseMere implements Serializable {
+    private static final long serialVersionUID = 1L;
+    transient FileWriter nomFichier;
+    ArrayList<String> tab;
+}
+public class ClasseAIntrospecter extends ClasseMere {
+    private static final long serialVersionUID = 1L;
+    ...
+}
+~~~`);
+X('c2024',4,'j11',"Q4.3 · Sérialiser les données d'un objet x sans modifier la classe ClasseAIntrospecter.",2,'',
+ ["Construire un DTO : Map<String, Object> dto = new HashMap<>()","Y mettre les valeurs (getters ou introspection avec setAccessible)","Ignorer / remplacer le FileWriter (ex. garder le nom du fichier)","oos.writeObject(dto) : HashMap est Serializable"],
+ `~~~
+Map<String, Object> dto = new HashMap<>();
+for (Field f : x.getClass().getDeclaredFields()) {
+    f.setAccessible(true);
+    dto.put(f.getName(), f.get(x));
+}
+for (Field f : x.getClass().getSuperclass().getDeclaredFields()) {
+    f.setAccessible(true);
+    Object v = f.get(x);
+    if (!(v instanceof FileWriter)) dto.put(f.getName(), v);
+}
+dto.put("nomFichier", "fichier1");     // info reconstituable
+oos.writeObject(dto);
+~~~`);
+
+// ================= Contrôle d'entraînement A =================
+X('cA',1,'j12',"Q1.1 · Que pensez-vous de l'affirmation « un objet Field contient la valeur du champ » ?",1,'',
+ ["Faux","Field décrit la structure : nom, type, modificateurs, classe déclarante","La valeur est dans l'objet : f.get(obj)","Le même Field sert pour toutes les instances"],
+ `Faux. Un Field décrit la structure du champ (son nom, son type, ses modificateurs, la classe qui le déclare). La valeur est stockée dans l'objet : on la lit avec f.get(obj) et on la modifie avec f.set(obj, valeur). Le même objet Field sert pour toutes les instances de la classe.`);
+X('cA',1,'j12',"Q1.2 · Peut-on lire cette annotation par introspection sur une classe annotée ? Justifier.",1,`@Retention(RetentionPolicy.SOURCE)
+@Target(ElementType.TYPE)
+public @interface Auteur { String nom(); }`,
+ ["Non","SOURCE : effacée à la compilation, absente du .class","getAnnotation(Auteur.class) renvoie null","Il faut RetentionPolicy.RUNTIME"],
+ `Non. Avec RetentionPolicy.SOURCE, l'annotation n'existe que dans le code source : le compilateur l'efface, elle n'est pas dans le .class. getAnnotation(Auteur.class) renvoie donc null. Pour la lire à l'exécution, il faut @Retention(RetentionPolicy.RUNTIME).`);
+X('cA',1,'j12',"Q1.3 · Par introspection sur un objet v de type VoitureElectrique : ajouter 50 à l'autonomie et appeler setMarque(\"Renault\").",2,A.a,
+ ["getDeclaredField(\"autonomie\") + setAccessible(true)","setInt(v, getInt(v) + 50)","getMethod(\"setMarque\", String.class) : méthode publique héritée","getDeclaredMethod échouerait (déclarée dans Vehicule)","invoke(v, \"Renault\")"],
+ `~~~
+Class<?> c = v.getClass();
+Field fa = c.getDeclaredField("autonomie");
+fa.setAccessible(true);
+fa.setInt(v, fa.getInt(v) + 50);
+
+Method m = c.getMethod("setMarque", String.class);
+m.invoke(v, "Renault");
+~~~
+setMarque est public mais déclarée dans Vehicule : getMethod la trouve (méthodes publiques héritées comprises), alors que getDeclaredMethod lèverait NoSuchMethodException.`);
+X('cA',2,'j12',"Q2 · Écrire question2(VoitureElectrique v) qui, uniquement par introspection : affiche la classe de v et sa super-classe, met autonomie à 500 et marque à « Tesla », puis affiche ces deux valeurs. Expliquer l'influence de la visibilité.",5,'',
+ ["getClass().getName() et getSuperclass().getName()","getDeclaredField(\"autonomie\") + setAccessible + setInt(v, 500)","getSuperclass().getDeclaredField(\"marque\") + setAccessible + set(v, \"Tesla\")","Affichage avec getInt / get","Visibilité : private → getDeclaredField + setAccessible ; champ hérité → getSuperclass ; ou setters publics avec getMethod"],
+ `~~~
+public void question2(VoitureElectrique v) throws Exception {
+    Class<?> c = v.getClass();
+    System.out.println(c.getName() + " hérite de " + c.getSuperclass().getName());
+
+    Field fa = c.getDeclaredField("autonomie");
+    fa.setAccessible(true);
+    fa.setInt(v, 500);
+
+    Field fm = c.getSuperclass().getDeclaredField("marque");
+    fm.setAccessible(true);
+    fm.set(v, "Tesla");
+
+    System.out.println("autonomie = " + fa.getInt(v) + ", marque = " + fm.get(v));
+}
+~~~
+Les deux champs sont private : getDeclaredField puis setAccessible(true). marque est déclaré dans Vehicule : il faut passer par getSuperclass(). Avec le setter public setMarque, getMethod suffirait.`);
+X('cA',3,'j12',"Q3.1 · Définir l'annotation Config pour écrire @Config(autonomie = 500, marque = \"Tesla\") sur la classe VoitureElectrique, avec une autonomie de 300 par défaut, lisible à l'exécution.",2,'',
+ ["@Target(ElementType.TYPE)","@Retention(RetentionPolicy.RUNTIME)","int autonomie() default 300;","String marque();"],
+ `~~~
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Config {
+    int autonomie() default 300;
+    String marque();
+}
+~~~`);
+X('cA',3,'j12',"Q3.2 · Écrire question3(VoitureElectrique v) qui initialise autonomie et marque à partir de l'annotation Config.",3,'',
+ ["getClass().getAnnotation(Config.class)","Tester null","cfg.autonomie() / cfg.marque()","setInt sur le champ autonomie (setAccessible)","setMarque par getMethod + invoke (ou le champ de la super-classe)"],
+ `~~~
+public void question3(VoitureElectrique v) throws Exception {
+    Config cfg = v.getClass().getAnnotation(Config.class);
+    if (cfg == null) return;
+    Field fa = v.getClass().getDeclaredField("autonomie");
+    fa.setAccessible(true);
+    fa.setInt(v, cfg.autonomie());
+    v.getClass().getMethod("setMarque", String.class).invoke(v, cfg.marque());
+}
+~~~`);
+X('cA',4,'j12',"Q4.1 · sauver() fait writeObject(this). Modifications pour sérialiser uniquement les champs éligibles de VoitureElectrique, sans erreur. Vehicule ne peut pas être persistante.",2,'',
+ ["VoitureElectrique implements Serializable","chargeur transient (Thread n'est pas Serializable)","Vehicule inchangée : ses champs ne sont pas sérialisés","Vehicule a un constructeur sans paramètre","Seule autonomie est sérialisée"],
+ `~~~
+public class VoitureElectrique extends Vehicule implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private int autonomie;
+    private transient Thread chargeur;
+}
+~~~
+Vehicule n'est pas modifiée : marque, moteurs et annee ne sont pas sérialisés ; son constructeur sans paramètre public sera appelé à la désérialisation.`);
+X('cA',4,'j12',"Q4.2 · Sérialiser aussi marque et annee de Vehicule (Vehicule toujours non persistante). Écrire aussi la relecture.",2,'',
+ ["private void writeObject(ObjectOutputStream oos) dans VoitureElectrique","defaultWriteObject puis writeObject(getMarque()) et writeObject(getAnnee())","private void readObject(ObjectInputStream ois)","defaultReadObject puis relire dans le même ordre avec cast","setMarque / setAnnee"],
+ `~~~
+private void writeObject(ObjectOutputStream oos) throws IOException {
+    oos.defaultWriteObject();
+    oos.writeObject(getMarque());
+    oos.writeObject(getAnnee());
+}
+private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+    ois.defaultReadObject();
+    setMarque((String) ois.readObject());
+    setAnnee((Integer) ois.readObject());
+}
+~~~`);
+X('cA',4,'j12',"Q4.3 · Vehicule peut être persistante. Sérialiser les champs éligibles de VoitureElectrique, marque, et seulement le 1er moteur.",2,'',
+ ["Vehicule implements Serializable","moteurs transient + writeObject(moteurs[0])","annee transient (non demandé)","Moteur implements Serializable","readObject : recréer le tableau puis moteurs[0] = (Moteur) ois.readObject()"],
+ `~~~
+public class Vehicule implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private String marque;
+    private transient Moteur moteurs[];
+    private transient Integer annee;
+
+    private void writeObject(ObjectOutputStream oos) throws IOException {
+        oos.defaultWriteObject();
+        oos.writeObject(moteurs[0]);
+    }
+    private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+        ois.defaultReadObject();
+        moteurs = new Moteur[2];
+        moteurs[0] = (Moteur) ois.readObject();
+    }
+}
+public class Moteur implements Serializable { ... }
+public class VoitureElectrique extends Vehicule { private int autonomie; private transient Thread chargeur; }
+~~~`);
+
+// ================= Contrôle d'entraînement B =================
+X('cB',1,'j13',"Q1.1 · Quelle différence entre Livre.class.getFields() et Livre.class.getDeclaredFields() ? Que renvoie chacune ici ?",1,A.b,
+ ["getFields : public, hérités compris → aucun ici","getDeclaredFields : tous les champs déclarés dans Livre, toute visibilité","Pas les hérités → nbPages, verrou, cache"],
+ `getFields() renvoie les champs public, y compris hérités : ici aucun (motsCles est protected). getDeclaredFields() renvoie tous les champs déclarés dans Livre, quelle que soit leur visibilité, mais pas les champs hérités : nbPages, verrou et cache.`);
+X('cB',1,'j13',"Q1.2 · « Un champ static est sérialisé avec l'objet. » Vrai ou faux ? Justifier.",1,'',
+ ["Faux","static appartient à la classe, pas à l'objet","compteur n'est pas sauvegardé","À la relecture : valeur courante de la classe dans la JVM"],
+ `Faux. Un champ static appartient à la classe, pas à l'instance : il n'est pas écrit lors de la sérialisation. Ici compteur n'est pas sauvegardé ; après relecture, il a la valeur courante de la classe dans la JVM qui relit.`);
+X('cB',1,'j13',"Q1.3 · À quoi sert la méta-annotation @Inherited ?",1,'',
+ ["Une annotation de classe est héritée par les sous-classes","getAnnotation sur la sous-classe la trouve","Seulement pour les classes (pas méthodes, pas interfaces)"],
+ `@Inherited indique qu'une annotation posée sur une classe est aussi visible sur ses sous-classes : si Document est annotée, Livre.class.getAnnotation(...) la trouve. Cela ne fonctionne que pour les annotations de classe, pas pour les méthodes, les champs ou les interfaces.`);
+X('cB',2,'j13',"Q2 · Écrire afficher(Object o) qui affiche tous les champs non static de o avec leur valeur, y compris ceux des super-classes.",5,'',
+ ["Boucle sur c = o.getClass() puis c.getSuperclass() jusqu'à Object","getDeclaredFields() à chaque niveau","Ignorer les static : Modifier.isStatic(f.getModifiers())","setAccessible(true)","f.getName() + f.get(o)"],
+ `~~~
+public static void afficher(Object o) throws Exception {
+    for (Class<?> c = o.getClass(); c != Object.class; c = c.getSuperclass()) {
+        for (Field f : c.getDeclaredFields()) {
+            if (Modifier.isStatic(f.getModifiers())) continue;
+            f.setAccessible(true);
+            System.out.println(c.getSimpleName() + "." + f.getName() + " = " + f.get(o));
+        }
+    }
+}
+~~~`);
+X('cB',3,'j13',"Q3 · Définir une annotation répétable Emprunt (lecteur, jours = 14 par défaut) à poser sur la classe Livre, puis afficher tous les emprunts par introspection.",5,'',
+ ["@Target(TYPE) + @Retention(RUNTIME)","@Repeatable(Emprunts.class)","String lecteur(); int jours() default 14;","Conteneur Emprunts avec Emprunt[] value()","Lecture : getAnnotationsByType(Emprunt.class)","getAnnotation(Emprunt.class) renverrait null s'il y en a plusieurs"],
+ `~~~
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+@Repeatable(Emprunts.class)
+public @interface Emprunt {
+    String lecteur();
+    int jours() default 14;
+}
+
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Emprunts { Emprunt[] value(); }
+
+@Emprunt(lecteur = "Ana")
+@Emprunt(lecteur = "Léo", jours = 7)
+public class Livre extends Document implements Serializable {...}
+
+for (Emprunt e : Livre.class.getAnnotationsByType(Emprunt.class))
+    System.out.println(e.lecteur() + " : " + e.jours() + " jours");
+~~~`);
+X('cB',4,'j13',"Q4.1 · Que se passe-t-il à l'appel de sauver() (writeObject(this)) ? Quels champs seraient sérialisés ? Quelle correction minimale ?",2,'',
+ ["verrou (Object) : NotSerializableException","Correction : transient Object verrou","nbPages : oui","cache : non (transient)","titre, auteurs, motsCles : non (Document pas Serializable)","compteur : non (static)"],
+ `L'exécution lève NotSerializableException : le champ verrou contient un Object, et Object n'est pas Serializable. Correction minimale : private transient Object verrou;
+
+Ensuite : nbPages est sérialisé ; cache ne l'est pas (transient) ; titre, auteurs et motsCles ne le sont pas, car ils sont déclarés dans Document, qui n'est pas Serializable ; compteur ne l'est pas (static).`);
+X('cB',4,'j13',"Q4.2 · Sérialiser aussi titre et motsCles sans rendre Document persistante. Écrire aussi la relecture (et recréer le verrou).",2,'',
+ ["writeObject privé dans Livre : defaultWriteObject + writeObject(getTitre()) + writeObject(motsCles)","motsCles est protected : accessible dans la sous-classe","readObject : même ordre, casts","verrou = new Object() à la relecture"],
+ `~~~
+private void writeObject(ObjectOutputStream oos) throws IOException {
+    oos.defaultWriteObject();
+    oos.writeObject(getTitre());
+    oos.writeObject(motsCles);
+}
+private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
+    ois.defaultReadObject();
+    setTitre((String) ois.readObject());
+    motsCles = (ArrayList<String>) ois.readObject();
+    verrou = new Object();
+}
+~~~`);
+X('cB',4,'j13',"Q4.3 · Sans modifier Livre ni Document, sauvegarder dans « livre.ser » le titre, le nombre de pages et le nom du 1er auteur d'un livre l.",2,'',
+ ["Map<String, Object> dto = new HashMap<>()","getTitre() ; nbPages par introspection (private) ","Auteur pas Serializable : garder seulement son nom","new ObjectOutputStream(new FileOutputStream(\"livre.ser\")).writeObject(dto)"],
+ `~~~
+Map<String, Object> dto = new HashMap<>();
+dto.put("titre", l.getTitre());
+Field fp = Livre.class.getDeclaredField("nbPages");
+fp.setAccessible(true);
+dto.put("nbPages", fp.getInt(l));
+Auteur a = l.getAuteur(0);
+dto.put("auteur0", a == null ? null : a.getNom());
+ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("livre.ser"));
+oos.writeObject(dto);
+oos.close();
+~~~`);
+
+// ================= Exercices interactifs : annotations (j8) =================
+const a = [
+T(Q('java','j8',"Tu veux lire une annotation par introspection à l'exécution. Quelle rétention ?",["RetentionPolicy.RUNTIME","RetentionPolicy.CLASS","RetentionPolicy.SOURCE","Aucune, c'est automatique"],"CLASS est la valeur par défaut : l'annotation est dans le .class mais pas lisible à l'exécution.")),
+T(Q('java','j8',"Quelle est la rétention par défaut d'une annotation sans @Retention ?",["CLASS","RUNTIME","SOURCE","TYPE"],"Piège classique : sans @Retention(RUNTIME), getAnnotation renvoie null.")),
+T(Q('java','j8',"Ton annotation doit être posée sur une classe. Quel @Target ?",["ElementType.TYPE","ElementType.CLASS","ElementType.FIELD","ElementType.ANNOTATION_TYPE"],"TYPE = classe, interface, enum (et annotation). ElementType.CLASS n'existe pas.")),
+T(Q('java','j8',"Que veut dire @Target(ElementType.ANNOTATION_TYPE) ?",["L'annotation ne peut annoter que d'autres annotations","L'annotation peut annoter tout type","L'annotation est répétable","L'annotation est héritée"],"C'est une méta-annotation, comme @Retention.")),
+T(CODE('java','j8',"Que se passe-t-il ?",`@Target(ElementType.ANNOTATION_TYPE)
+public class Langage {...}`,["Erreur de compilation","La classe devient une annotation","Rien, c'est ignoré","Erreur à l'exécution"],"@Target ne peut être posé que sur une déclaration @interface.")),
+T(CODE('java','j8',"Qu'affiche ce code ?",`@Target(ElementType.TYPE)
+public @interface Info { String v(); }
+
+@Info(v = "x")
+class A {}
+
+System.out.println(A.class.getAnnotation(Info.class));`,["null","@Info(v=\"x\")","x","Erreur de compilation"],"Pas de @Retention(RUNTIME) → rétention CLASS → invisible à l'exécution.")),
+T(Q('java','j8',"Quel type n'est PAS autorisé pour un élément d'annotation ?",["List<String>","String[]","Class<?>","un enum"],"Autorisés : primitifs, String, Class, enum, annotation, et tableaux de ces types.")),
+T(Q('java','j8',"On a écrit @DescMethode deux fois sur une méthode m. Que renvoie m.getAnnotation(DescMethode.class) ?",["null : il faut getAnnotationsByType","La première","La dernière","Un tableau"],"Les répétitions sont rangées dans l'annotation conteneur.")),
+T(Q('java','j8',"Une annotation a un seul élément. Comment l'appeler pour écrire @Nom(\"x\") au lieu de @Nom(v = \"x\") ?",["value","name","default","get"],"Seul l'élément nommé value peut être omis à l'utilisation.")),
+T(Q('java','j8',"À quoi sert @Inherited ?",["Une annotation de classe est aussi trouvée sur les sous-classes","Une méthode annotée est héritée","Rendre l'annotation répétable","Lire l'annotation à l'exécution"],"Uniquement pour les annotations de classe.")),
+T(FILL('java','j8',"Complète la déclaration d'une annotation lisible à l'exécution, à poser sur une classe.",`@⟨1⟩(ElementType.⟨2⟩)
+@Retention(RetentionPolicy.⟨3⟩)
+public ⟨4⟩ initAvec {
+    int value1();
+    String value2() ⟨5⟩ "Java";
+}`,[["Target","Retention","Type"],["TYPE","CLASS","FIELD"],["RUNTIME","SOURCE","CLASS"],["@interface","interface","class"],["default","=","value"]],"TYPE pour une classe, RUNTIME pour l'introspection, default pour une valeur par défaut.")),
+T(FILL('java','j8',"Complète pour lire l'annotation de la classe et utiliser ses valeurs.",`Class<?> c = l.getClass();
+if (c.⟨1⟩(initAvec.class)) {
+    initAvec a = c.⟨2⟩(initAvec.class);
+    f.setInt(l, a.⟨3⟩);
+}`,[["isAnnotationPresent","hasAnnotation","contains"],["getAnnotation","getDeclaredField","annotation"],["value1()","value1","get(\"value1\")"]],"Les éléments d'une annotation s'appellent comme des méthodes : a.value1().")),
+T(FILL('java','j8',"Complète l'annotation répétable et son conteneur.",`@Repeatable(⟨1⟩.class)
+public @interface DescMethode { String auteur(); }
+
+public @interface DescMethodes { DescMethode⟨2⟩ ⟨3⟩(); }`,[["DescMethodes","DescMethode","Repeatable"],["[]","<>","..."],["value","auteur","list"]],"Le conteneur a un élément value() de type tableau.")),
+T(TYPE('java','j8',"Écris l'appel qui récupère TOUTES les annotations DescMethode (répétées) de la méthode m.","DescMethode[] tab = ⟨1⟩;",["m.getAnnotationsByType(DescMethode.class)"],"getAnnotationsByType gère les annotations répétées.","m.getAnnotations…(…)")),
+T(ORDER('java','j8',"Remets dans l'ordre la déclaration de l'annotation Config.",["@Target(ElementType.TYPE)","@Retention(RetentionPolicy.RUNTIME)","public @interface Config {","    int autonomie() default 300;","    String marque();","}"],"Les méta-annotations avant @interface.")),
+T(ORDER('java','j8',"Remets dans l'ordre : appeler setNom avec la valeur « auteur » de l'annotation posée sur setNom.",["Class<?> c = obj.getClass();","Method m = c.getDeclaredMethod(\"setNom\", String.class);","DescMethode d = m.getAnnotation(DescMethode.class);","m.invoke(obj, d.auteur());"],"Class → Method → annotation → invoke.")),
+T(SORT('java','j8',"Quelle rétention ?",["SOURCE","CLASS","RUNTIME"],[["@Override",0],["Effacée par le compilateur",0],["Valeur par défaut",1],["Dans le .class mais invisible à l'exécution",1],["Lisible par getAnnotation",2],["Nécessaire pour question3",2]],"Pour l'introspection : RUNTIME.")),
+T(SORT('java','j8',"Quel @Target ?",["TYPE","FIELD","METHOD","ANNOTATION_TYPE"],[["@initAvec sur LangageOrienteObjet",0],["Une annotation sur private int age",1],["@DescMethode sur setNom",2],["@Retention elle-même",3]],"ANNOTATION_TYPE = méta-annotation.")),
+];
+// ================= Exercices interactifs : sérialisation (j9) =================
+const s = [
+T(Q('java','j9',"Un objet contient un champ FileWriter non transient. Que se passe-t-il à writeObject ?",["NotSerializableException","Le champ est ignoré","InvalidClassException","Il est écrit comme une chaîne"],"FileWriter n'implémente pas Serializable (Writer, Appendable, Closeable, Flushable).")),
+T(Q('java','j9',"Quels champs ne sont JAMAIS sérialisés ?",["static et transient","private et protected","final et static","les tableaux"],"static = de la classe ; transient = exclu volontairement.")),
+T(Q('java','j9',"B extends A ; B implements Serializable ; A non. Les champs déclarés dans A sont-ils sérialisés ?",["Non","Oui","Seulement s'ils sont public","Seulement les String"],"Ils seront initialisés par le constructeur sans paramètre de A à la relecture.")),
+T(Q('java','j9',"Dans le cas précédent, que doit avoir A pour que la désérialisation fonctionne ?",["Un constructeur sans paramètre accessible","Un serialVersionUID","Une méthode writeObject","Des champs transient"],"Sinon InvalidClassException à la lecture.")),
+T(Q('java','j9',"A implements Serializable. B extends A. B est-elle Serializable ?",["Oui, par héritage","Non, il faut le redire","Seulement si B a un serialVersionUID","Seulement ses champs public"],"Serializable se transmet par héritage.")),
+T(Q('java','j9',"« Une instance de Langage ne peut pas être rendue persistante. » Qu'est-ce que ça implique ?",["Langage ne doit pas implémenter Serializable","Tous les champs de Langage sont transient","Langage doit être abstraite","Langage doit avoir writeObject"],"Pour quand même sauvegarder certains champs : writeObject dans la sous-classe.")),
+T(Q('java','j9',"Un champ ArrayList<String> est déclaré dans une classe Serializable. Est-il sérialisé ?",["Oui : ArrayList implémente Serializable et String aussi","Non, les collections ne le sont jamais","Seulement s'il est transient","Seulement s'il est vide"],"Annexe 2 du contrôle : ArrayList implémente Serializable.")),
+T(Q('java','j9',"Un champ Universite[] tab est sérialisé ; Universite n'est pas Serializable mais toutes les cases valent null. Que se passe-t-il ?",["Ça fonctionne (les null s'écrivent sans problème)","NotSerializableException","Le tableau est ignoré","InvalidClassException"],"L'erreur n'arrive que si une case contient réellement un objet Universite.")),
+T(Q('java','j9',"À quoi sert serialVersionUID ?",["Vérifier que la classe qui relit est compatible avec celle qui a écrit","Numéroter les objets écrits","Rendre la classe Serializable","Chiffrer le fichier"],"S'il diffère : InvalidClassException.")),
+T(Q('java','j9',"Qui appelle la méthode private void writeObject(ObjectOutputStream oos) d'une classe ?",["Le flot ObjectOutputStream, automatiquement","Le programmeur, explicitement","Le constructeur","Personne, elle est private"],"Elle est appelée par oos.writeObject(objet).")),
+T(Q('java','j9',"Dans readObject, dans quel ordre relit-on les données écrites en plus ?",["Le même ordre que dans writeObject","L'ordre inverse","Par ordre alphabétique","N'importe lequel"],"Le flux est séquentiel.")),
+T(CODE('java','j9',"Quels champs d'un Livre sont écrits par writeObject ?",`public class Doc { String titre; }               // pas Serializable
+public class Livre extends Doc implements Serializable {
+    static int compteur;
+    int nbPages;
+    transient String cache;
+}`,["nbPages seulement","nbPages et titre","nbPages, cache et compteur","Tous"],"titre : classe non Serializable ; compteur : static ; cache : transient.")),
+T(FILL('java','j9',"Complète pour que LangageOrienteObjet soit sérialisable sans erreur (trace est un FileWriter).",`public class LangageOrienteObjet extends Langage implements ⟨1⟩ {
+    private static final long ⟨2⟩ = 1L;
+    private int NbParentsPossible;
+    private ⟨3⟩ FileWriter trace;
+}`,[["Serializable","Cloneable","Persistent"],["serialVersionUID","serialID","version"],["transient","static","final"]],"FileWriter n'est pas Serializable → transient.")),
+T(FILL('java','j9',"Complète le writeObject personnalisé.",`private void writeObject(⟨1⟩ oos) throws IOException {
+    oos.⟨2⟩();
+    oos.writeObject(getNom());
+}`,[["ObjectOutputStream","FileOutputStream","ObjectInputStream"],["defaultWriteObject","writeDefault","flush"]],"defaultWriteObject écrit les champs normaux, puis on ajoute les nôtres.")),
+T(FILL('java','j9',"Complète le readObject symétrique.",`private void readObject(ObjectInputStream ois) throws IOException, ⟨1⟩ {
+    ois.⟨2⟩();
+    setNom((⟨3⟩) ois.readObject());
+}`,[["ClassNotFoundException","NotSerializableException","IllegalAccessException"],["defaultReadObject","readDefault","read"],["String","Object","Langage"]],"readObject renvoie un Object : il faut caster.")),
+T(FILL('java','j9',"Complète la sauvegarde dans un fichier.",`ObjectOutputStream oos = new ⟨1⟩(new ⟨2⟩("fichier1"));
+oos.⟨3⟩(x);
+oos.close();`,[["ObjectOutputStream","FileOutputStream","PrintWriter"],["FileOutputStream","FileWriter","File"],["writeObject","write","save"]],"ObjectOutputStream enveloppe un FileOutputStream.")),
+T(TYPE('java','j9',"Écris la ligne qui relit l'objet (de type Personne) depuis le flot ois.","Personne p = ⟨1⟩;",["(Personne) ois.readObject()"],"readObject renvoie Object : cast obligatoire.","(…) ois.read…()")),
+T(TYPE('java','j9',"Écris la déclaration du champ trace (FileWriter) pour qu'il ne soit pas sérialisé.","private ⟨1⟩ trace;",["transient FileWriter"],"transient exclut le champ.","Un mot-clé, puis le type")),
+T(ORDER('java','j9',"Remets dans l'ordre la méthode qui sérialise nom et AccepteLesAnnotations de la super-classe.",["private void writeObject(ObjectOutputStream oos) throws IOException {","    oos.defaultWriteObject();","    oos.writeObject(getNom());","    oos.writeObject(getAccepteLesAnnotations());","}"],"defaultWriteObject d'abord, puis les données en plus.")),
+T(ORDER('java','j9',"Remets dans l'ordre le readObject qui ne relit que le 1er élément du tableau.",["private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {","    ois.defaultReadObject();","    universites = new Universite[5];","    universites[0] = (Universite) ois.readObject();","}"],"On recrée le tableau avant de remplir sa case.")),
+T(SORT('java','j9',"Serializable ou pas ?",["Serializable","Pas Serializable"],[["String",0],["Integer / Boolean",0],["ArrayList<String>",0],["int[]",0],["FileWriter",1],["Thread",1],["Object",1],["Une classe à toi sans implements",1]],"Regarde toujours la hiérarchie de types donnée en annexe.")),
+T(SORT('java','j9',"LangageOrienteObjet implements Serializable, Langage non. Quels champs sont sérialisés (trace transient) ?",["Sérialisé","Pas sérialisé"],[["NbParentsPossible",0],["trace",1],["nom (de Langage)",1],["universites (de Langage)",1],["AccepteLesAnnotations (de Langage)",1]],"Les champs de Langage ne le sont pas, car Langage n'est pas Serializable.")),
+];
+// ================= Exercices interactifs : introspection façon contrôle (j10) =================
+const c = [
+T(CODE('java','j10',"nom est private et déclaré dans Langage. l est un LangageOrienteObjet. Que fait cette ligne ?",`Field f = l.getClass().getDeclaredField("nom");`,["NoSuchFieldException","Elle renvoie le champ nom","IllegalAccessException","Elle renvoie null"],"getDeclaredField ne cherche que dans la classe elle-même : passer par getSuperclass().")),
+T(CODE('java','j10',"Que se passe-t-il ?",`Field f = l.getClass().getSuperclass().getDeclaredField("nom");   // private
+f.set(l, "java");`,["IllegalAccessException (il manque setAccessible(true))","Ça fonctionne","NoSuchFieldException","NullPointerException"],"Un champ private doit être rendu accessible.")),
+T(CODE('java','j10',"setNom est public et déclarée dans Langage. Laquelle fonctionne sur l (un LangageOrienteObjet) ?",`Method m1 = l.getClass().getMethod("setNom", String.class);
+Method m2 = l.getClass().getDeclaredMethod("setNom", String.class);`,["m1 seulement","m2 seulement","les deux","aucune"],"getMethod : public, héritées comprises ; getDeclaredMethod : seulement la classe elle-même.")),
+T(Q('java','j10',"Le sujet demande le « 1er élément » du tableau caracteristiques. Quel indice ?",["0","1","-1","length"],"Le sujet piège avec setCar(..., 1).")),
+T(Q('java','j10',"Pour afficher la classe dont l'objet est une instance DIRECTE :",["l.getClass().getName()","LangageOrienteObjet.class.getSuperclass()","l.getClass().getSuperclass().getName()","l.toString()"],"getClass donne le type dynamique.")),
+T(FILL('java','j10',"Complète question2 : NbParentsPossible = 1 et nom = « java ».",`Class<?> c = l.getClass();
+Field fNb = c.⟨1⟩("NbParentsPossible");
+fNb.⟨2⟩(true);
+fNb.setInt(l, 1);
+Field fNom = c.⟨3⟩().getDeclaredField("nom");
+fNom.setAccessible(true);
+fNom.⟨4⟩(l, "java");`,[["getDeclaredField","getField","getMethod"],["setAccessible","setVisible","setPublic"],["getSuperclass","getParent","getClass"],["set","put","invoke"]],"private → getDeclaredField + setAccessible ; nom est dans la super-classe.")),
+T(FILL('java','j10',"Complète : mettre « langage OO » dans la 1re case de caracteristiques avec la méthode setCar.",`Method m = l.getClass().getMethod("setCar", String.class, ⟨1⟩);
+m.⟨2⟩(l, "langage OO", ⟨3⟩);`,[["int.class","Integer.class","int"],["invoke","call","set"],["0","1","5"]],"Paramètre primitif : int.class ; 1re case : indice 0.")),
+T(TYPE('java','j10',"Écris la ligne qui récupère le champ private nom déclaré dans la super-classe de l'objet l.","Field f = ⟨1⟩;",["l.getClass().getSuperclass().getDeclaredField(\"nom\")"],"getSuperclass puis getDeclaredField.","l.getClass().get…().get…(\"nom\")")),
+T(TYPE('java','j10',"Écris la ligne qui lit la valeur (String) du champ f dans l'objet l.","String nom = ⟨1⟩;",["(String) f.get(l)"],"Field.get renvoie Object : cast.","(String) f.…(l)")),
+T(ORDER('java','j10',"Remets question3 dans l'ordre.",["Class<?> c = l.getClass();","initAvec a = c.getAnnotation(initAvec.class);","Field fNb = c.getDeclaredField(\"NbParentsPossible\");","fNb.setAccessible(true);","fNb.setInt(l, a.value1());"],"Annotation d'abord, puis le champ.")),
+T(ORDER('java','j10',"Remets dans l'ordre la boucle qui affiche tous les champs, super-classes comprises.",["for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass())","    for (Field f : c.getDeclaredFields())","        System.out.println(f.getName());"],"On remonte la hiérarchie.")),
+T(SORT('java','j10',"Quelle méthode utiliser ?",["getDeclaredField","getField","getMethod","getDeclaredMethod"],[["Champ private de la classe elle-même",0],["Champ public hérité",1],["Setter public hérité",2],["Méthode private de la classe elle-même",3]],"Declared = toute visibilité, pas d'héritage ; sans Declared = public, avec héritage.")),
+T(Q('java','j11',"getDeclaredField(\"getNom\") est-il correct pour lire le nom ?",["Non : getNom est une méthode, pas un champ","Oui","Seulement si nom est public","Oui avec setAccessible"],"Field → get/set ; Method → invoke.")),
+T(Q('java','j11',"Avec les JavaBeans, quelle méthode de PropertyDescriptor donne le getter ?",["getReadMethod()","getGetter()","getWriteMethod()","getMethod()"],"getWriteMethod donne le setter.")),
+];
+const all = a.concat(s, c);
+
+// ================= Leçons =================
+LESSON('j8', 'Les annotations en 10 étapes', [
+  INFO('Une étiquette sur le code', `<p>Une annotation ajoute une <b>information</b> au code sans le changer. On la <b>déclare</b> avec <code>@interface</code>, puis on la <b>pose</b> sur une classe, un champ, une méthode…</p><code-block>public @interface Config {
+    int autonomie() default 300;
+    String marque();
+}
+@Config(marque = "Tesla")
+public class VoitureElectrique {...}</code-block>`), a[6], a[8],
+  INFO('@Target et @Retention', `<ul><li><b>@Target</b> = <b>où</b> : TYPE (classe), FIELD, METHOD, ANNOTATION_TYPE (sur une annotation)…</li><li><b>@Retention</b> = <b>jusqu'à quand</b> : SOURCE, CLASS (défaut), <b>RUNTIME</b> (lisible par introspection).</li></ul>`), a[0], a[1], a[2], a[5], a[16], a[17],
+  INFO('Les pièges du contrôle', `<p><b>ANNOTATION_TYPE</b> = l'annotation ne peut annoter que des annotations. Et @Target sur une <b>classe</b> → erreur de compilation.</p>`), a[3], a[4],
+  INFO('Lire une annotation', `<code-block>initAvec a = l.getClass().getAnnotation(initAvec.class);
+int v = a.value1();   // on appelle l'élément comme une méthode</code-block>`), a[10], a[11], a[15],
+  INFO('Annotation répétable', `<p><code>@Repeatable(Conteneur.class)</code> + un conteneur avec <code>X[] value()</code>. Lecture : <code>getAnnotationsByType</code>.</p>`), a[12], a[13], a[7],
+]);
+LESSON('j9', 'La sérialisation en 10 étapes', [
+  INFO('Sauver un objet', `<code-block>ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("fichier1"));
+oos.writeObject(x);</code-block><p>La classe de x doit faire <code>implements Serializable</code>, et tout ce qu'elle contient doit l'être aussi.</p>`), s[15], s[16], s[0], s[20],
+  INFO('Ce qui n\'est pas sauvé', `<ul><li><b>static</b> (appartient à la classe)</li><li><b>transient</b> (exclu exprès)</li><li>les champs d'une <b>super-classe non Serializable</b></li></ul>`), s[1], s[11], s[2], s[3], s[12], s[21],
+  INFO('Sauver des choses en plus', `<code-block>private void writeObject(ObjectOutputStream oos) throws IOException {
+    oos.defaultWriteObject();
+    oos.writeObject(getNom());
+}</code-block><p>Appelée automatiquement. Relire dans le <b>même ordre</b> avec readObject.</p>`), s[13], s[18], s[14], s[10], s[19],
+]);
+LESSON('j10', 'Les réflexes du contrôle', [
+  INFO('Trouver un champ', `<ul><li>Champ <b>private</b> → <code>getDeclaredField</code> + <code>setAccessible(true)</code></li><li>Champ déclaré dans la <b>super-classe</b> → <code>getClass().getSuperclass().getDeclaredField(...)</code></li><li>Méthode <b>publique héritée</b> → <code>getMethod</code></li></ul>`), c[0], c[1], c[2], c[11],
+  INFO('Écrire question2', `<p>Classe directe : <code>l.getClass().getName()</code>. Puis pour chaque champ : trouver, rendre accessible, <code>set</code>, puis <code>get</code> pour afficher.</p>`), c[4], c[5], c[7], c[8],
+  INFO('Le piège de l\'indice', `<p>« 1ᵉʳ élément » = indice <b>0</b>. Paramètre int → <code>int.class</code>.</p>`), c[3], c[6], c[9],
+]);
+})();
+
+var FICHE_PAGES = {"fiches/Fiche_diagrammes_UML_chapitre3.pdf": {"dir": "fiches/img/Fiche_diagrammes_UML_chapitre3", "pages": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg"]}, "fiches/Fiche_revision_Communication_4_Business.pdf": {"dir": "fiches/img/Fiche_revision_Communication_4_Business", "pages": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"]}, "fiches/Fiche_revision_Outils_ingenierie_besoins.pdf": {"dir": "fiches/img/Fiche_revision_Outils_ingenierie_besoins", "pages": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}};
+
 QUESTIONS.forEach(function(q){ if (q.prof && !q.notes && NOTES[q.src]) q.notes = NOTES[q.src]; });
 
 (function(){
@@ -7431,15 +8696,15 @@ function paintSubject() {
 function render() {
   if (store.subject !== subj().id) store.subject = subj().id;
   paintSubject();
-  const subjViews = ['subject','courses','chapter','quizsetup','quiz','result','errors'];
+  const subjViews = ['subject','courses','chapter','quizsetup','quiz','result','errors','pdf'];
   const chip = $('#subjchip');
   chip.hidden = !subjViews.includes(view.name);
   chip.querySelector('span').textContent = subj().short;
-  const tabFor = { home:'home', subject:'home', courses:'courses', chapter:'courses', quizsetup:'quizsetup', quiz:'quizsetup', result:'quizsetup', errors:'errors', account:'account', admin:'account' };
+  const tabFor = { home:'home', subject:'home', courses:'courses', chapter:'courses', quizsetup:'quizsetup', quiz:'quizsetup', result:'quizsetup', errors:'errors', account:'account', admin:'account', pdf:'home' };
   $('.tabs').hidden = view.name === 'auth';
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === tabFor[view.name]));
   const m = $('#main'); m.innerHTML = '';
-  ({ auth:vAuth, home:vHome, subject:vSubject, courses:vCourses, chapter:vChapter, quizsetup:vSetup, quiz:vQuiz, result:vResult, errors:vErrors, account:vAccount, admin:vAdmin })[view.name](m);
+  ({ auth:vAuth, home:vHome, subject:vSubject, courses:vCourses, chapter:vChapter, quizsetup:vSetup, quiz:vQuiz, result:vResult, errors:vErrors, account:vAccount, admin:vAdmin, pdf:vPdf })[view.name](m);
 }
 
 // ---------- Accueil : choix de la matière + examens à venir ----------
@@ -7544,9 +8809,9 @@ function vSubject(m) {
     tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')),
     tile('clock', 'Examen blanc', '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true }, 'Examen blanc')),
   );
-  const openPdf = u => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
-  if (S.fiche) g.append(tile('book', 'Fiche de révision (PDF)', 'À télécharger ou imprimer', () => openPdf(S.fiche)));
-  (S.fichesPlus || []).forEach(F => g.append(tile('book', F.label, F.sub || 'PDF à télécharger ou imprimer', () => openPdf(F.href))));
+  const openPdf = (u, t) => go({ name:'pdf', href:u, title:t });
+  if (S.fiche) g.append(tile('book', 'Fiche de révision (PDF)', 'À lire, enregistrer ou imprimer', () => openPdf(S.fiche, 'Fiche de révision')));
+  (S.fichesPlus || []).forEach(F => g.append(tile('book', F.label, F.sub || 'PDF à lire ou enregistrer', () => openPdf(F.href, F.label.replace(' (PDF)', '')))));
   m.append(g);
   const r = el('button', 'row'); r.style.marginTop = '12px';
   r.innerHTML = '<div class="n">' + wrong + '</div><div class="t"><b>Mes erreurs</b><span></span></div><div class="chev">›</div>';
@@ -7703,6 +8968,7 @@ function filterPool(o) {
   if (o.prof === 'only') p = p.filter(q => q.prof);
   if (o.prof === 'new') p = p.filter(q => !q.prof);
   if (o.ids) p = p.filter(q => o.ids.includes(q.id));
+  if (o.tag) p = p.filter(q => q.tag === o.tag);
   if (o.type === 'qcm') p = p.filter(q => !q.t);
   if (o.type === 'essay') p = p.filter(q => q.essay);
   if (o.fig) p = p.filter(q => q.fig);
@@ -7719,6 +8985,7 @@ function startQuiz(o, title) {
   pool = shuffle(pool).sort((a, b) => (isMastered(a.id) ? 1 : 0) - (isMastered(b.id) ? 1 : 0));
   if (o.prof === 'only' && !o.n) pool = pool.slice().sort((a, b) => a.order - b.order);
   pool = pool.slice(0, o.n || pool.length);
+  if (o.ordered) pool = pool.slice().sort((a, b) => o.ordered === 'sec' ? ((a.sec || 0) - (b.sec || 0) || a.order - b.order) : a.order - b.order);
   quiz = { title, exam:!!o.exam, items:pool.map(q => ({ q, order: (q.prof || (q.t && q.t !== 'multi')) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), pick:null })), i:0 };
   go({ name:'quiz' });
 }
@@ -7788,7 +9055,8 @@ function vCard(m) {
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
   m.append(el('div', 'qtext', q.q)); figOf(m, q);
-  if (q.essay) m.append(el('p', 'sub', 'Question ouverte sur 4 points : rédige une réponse structurée (définir, expliquer, illustrer, conclure), puis compare avec les éléments attendus.'));
+  if (q.t === 'list' && q.code) m.append(codeBlock(q.code, q));
+  if (q.essay) m.append(el('p', 'sub', q.s === 'java' ? 'Question de contrôle' + (q.pts ? ' (' + q.pts + ' pt' + (q.pts > 1 ? 's' : '') + ')' : '') + ' : écris ta réponse (sur papier ou ici), puis compare avec la correction et coche ce que tu avais.' : 'Question ouverte sur 4 points : rédige une réponse structurée (définir, expliquer, illustrer, conclure), puis compare avec les éléments attendus.'));
   else if (q.t === 'list') m.append(el('p', 'sub', q.need >= q.o.length ? 'Il faut tout citer (' + q.need + ').' : 'Il faut en citer ' + q.need + ' (sur ' + q.o.length + ' possibles).'));
   const ta = el('textarea', 'answer'); ta.id = 'answer-' + quiz.i; ta.rows = 4;
   ta.placeholder = q.essay ? 'Rédige ta réponse ici (ou sur papier), en utilisant le vocabulaire du cours.' : 'Écris ta réponse ici (facultatif), ou réponds dans ta tête / sur papier.';
@@ -7818,7 +9086,7 @@ function vCard(m) {
     box.append(score);
     if (it.typed && it.typed.trim()) box.append(el('p', 'sub', 'J\'ai pré-coché ce qui ressemble à ta réponse. Corrige si besoin.'));
     if (it.ok === undefined) { it.ok = got >= q.need; record(q, it.ok); }
-    if (q.essay && q.model) { const md = el('div', 'model'); md.append(el('h4', null, 'Exemple de réponse rédigée (4/4)')); md.append(el('p', null, q.model)); box.append(md); }
+    if (q.essay && q.model) { const md = el('div', 'model'); md.append(el('h4', null, q.s === 'java' ? 'Correction' : 'Exemple de réponse rédigée (4/4)')); richText(md, q.model, q); box.append(md); }
   } else {
     box.append(el('b', null, 'Réponse attendue :'));
     box.append(el('p', null, q.o[0]));
@@ -8305,6 +9573,7 @@ function hlCode(src) {
 }
 function isTxt(q) { return q && q.s !== 'java'; }
 function hlQ(q, src) { return isTxt(q) ? src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : hlCode(src); }
+function richText(box, txt, q) { txt.split(/```\n?([\s\S]*?)```/).forEach((part, i) => { if (i % 2) box.append(codeBlock(part.replace(/\n$/, ''), { s:'java' })); else part.split(/\n\n+/).forEach(par => { if (par.trim()) { const p = el('p', null, par.trim()); p.style.whiteSpace = 'pre-line'; box.append(p); } }); }); }
 function codeBlock(src, q) { const t = q && isTxt(q); const pre = el('pre', 'code' + (t ? ' txt' : '')); pre.innerHTML = t ? hlQ(q, src) : hlCode(src); return pre; }
 function qHeader(m, q, label) {
   setTop(quiz.title, true);
@@ -8521,6 +9790,34 @@ function vSort(m) {
   } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
   if (reveal) { const n = q.items.filter((x, i) => it.pickb[i] === x.b).length; verdictBox(m, it.ok, it.ok ? 'Tout est bien classé !' : n + ' / ' + q.items.length + ' bien classés (la bonne catégorie est entourée en vert)', q, null); }
   const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
+
+// ---------- Fiche PDF : lecture dans l'app (pages en images) + enregistrement via la feuille de partage ----------
+async function savePdf(href, btn) {
+  const name = href.split('/').pop();
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Préparation…';
+  try {
+    const r = await fetch(href); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const b = await r.blob(); const f = new File([b], name, { type:'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files:[f] })) { await navigator.share({ files:[f], title:name }); }
+    else { const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+  } catch (e) { if (!(e && e.name === 'AbortError')) alertBox('Impossible de préparer le fichier. Vérifie ta connexion et réessaie.'); }
+  btn.disabled = false; btn.textContent = old;
+}
+function alertBox(t) { const d = el('div', 'toast', t); document.body.append(d); setTimeout(() => d.remove(), 3500); }
+function vPdf(m) {
+  setTop(view.title || 'Fiche de révision', true);
+  const P = (typeof FICHE_PAGES !== 'undefined') && FICHE_PAGES[view.href];
+  const bar = el('div', 'pdfbar');
+  const sv = el('button', 'btn', 'Enregistrer ou imprimer'); sv.onclick = () => savePdf(view.href, sv);
+  const bk = el('button', 'btn ghost', '‹ Retour'); bk.onclick = back;
+  bar.append(bk, sv); m.append(bar);
+  m.append(el('p', 'sub', 'Le bouton ouvre le menu de partage : choisis « Enregistrer dans Fichiers », « Imprimer » ou « Livres ».'));
+  if (!P) { m.append(el('p', null, 'Aperçu indisponible : utilise le bouton ci-dessus.')); return; }
+  const pages = el('div', 'pdfpages');
+  P.pages.forEach((f, i) => { const im = el('img'); im.loading = i < 2 ? 'eager' : 'lazy'; im.decoding = 'async'; im.alt = 'Page ' + (i + 1); im.src = P.dir + '/' + f; pages.append(im); });
+  m.append(pages);
+  const sv2 = el('button', 'btn', 'Enregistrer ou imprimer'); sv2.onclick = () => savePdf(view.href, sv2); m.append(sv2);
 }
 })();
 </script>

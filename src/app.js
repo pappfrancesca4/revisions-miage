@@ -59,15 +59,15 @@ function paintSubject() {
 function render() {
   if (store.subject !== subj().id) store.subject = subj().id;
   paintSubject();
-  const subjViews = ['subject','courses','chapter','quizsetup','quiz','result','errors'];
+  const subjViews = ['subject','courses','chapter','quizsetup','quiz','result','errors','pdf'];
   const chip = $('#subjchip');
   chip.hidden = !subjViews.includes(view.name);
   chip.querySelector('span').textContent = subj().short;
-  const tabFor = { home:'home', subject:'home', courses:'courses', chapter:'courses', quizsetup:'quizsetup', quiz:'quizsetup', result:'quizsetup', errors:'errors', account:'account', admin:'account' };
+  const tabFor = { home:'home', subject:'home', courses:'courses', chapter:'courses', quizsetup:'quizsetup', quiz:'quizsetup', result:'quizsetup', errors:'errors', account:'account', admin:'account', pdf:'home' };
   $('.tabs').hidden = view.name === 'auth';
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === tabFor[view.name]));
   const m = $('#main'); m.innerHTML = '';
-  ({ auth:vAuth, home:vHome, subject:vSubject, courses:vCourses, chapter:vChapter, quizsetup:vSetup, quiz:vQuiz, result:vResult, errors:vErrors, account:vAccount, admin:vAdmin })[view.name](m);
+  ({ auth:vAuth, home:vHome, subject:vSubject, courses:vCourses, chapter:vChapter, quizsetup:vSetup, quiz:vQuiz, result:vResult, errors:vErrors, account:vAccount, admin:vAdmin, pdf:vPdf })[view.name](m);
 }
 
 // ---------- Accueil : choix de la matière + examens à venir ----------
@@ -172,9 +172,9 @@ function vSubject(m) {
     tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')),
     tile('clock', 'Examen blanc', '20 questions, correction à la fin', () => startQuiz({ n:20, exam:true }, 'Examen blanc')),
   );
-  const openPdf = u => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
-  if (S.fiche) g.append(tile('book', 'Fiche de révision (PDF)', 'À télécharger ou imprimer', () => openPdf(S.fiche)));
-  (S.fichesPlus || []).forEach(F => g.append(tile('book', F.label, F.sub || 'PDF à télécharger ou imprimer', () => openPdf(F.href))));
+  const openPdf = (u, t) => go({ name:'pdf', href:u, title:t });
+  if (S.fiche) g.append(tile('book', 'Fiche de révision (PDF)', 'À lire, enregistrer ou imprimer', () => openPdf(S.fiche, 'Fiche de révision')));
+  (S.fichesPlus || []).forEach(F => g.append(tile('book', F.label, F.sub || 'PDF à lire ou enregistrer', () => openPdf(F.href, F.label.replace(' (PDF)', '')))));
   m.append(g);
   const r = el('button', 'row'); r.style.marginTop = '12px';
   r.innerHTML = '<div class="n">' + wrong + '</div><div class="t"><b>Mes erreurs</b><span></span></div><div class="chev">›</div>';
@@ -331,6 +331,7 @@ function filterPool(o) {
   if (o.prof === 'only') p = p.filter(q => q.prof);
   if (o.prof === 'new') p = p.filter(q => !q.prof);
   if (o.ids) p = p.filter(q => o.ids.includes(q.id));
+  if (o.tag) p = p.filter(q => q.tag === o.tag);
   if (o.type === 'qcm') p = p.filter(q => !q.t);
   if (o.type === 'essay') p = p.filter(q => q.essay);
   if (o.fig) p = p.filter(q => q.fig);
@@ -347,6 +348,7 @@ function startQuiz(o, title) {
   pool = shuffle(pool).sort((a, b) => (isMastered(a.id) ? 1 : 0) - (isMastered(b.id) ? 1 : 0));
   if (o.prof === 'only' && !o.n) pool = pool.slice().sort((a, b) => a.order - b.order);
   pool = pool.slice(0, o.n || pool.length);
+  if (o.ordered) pool = pool.slice().sort((a, b) => o.ordered === 'sec' ? ((a.sec || 0) - (b.sec || 0) || a.order - b.order) : a.order - b.order);
   quiz = { title, exam:!!o.exam, items:pool.map(q => ({ q, order: (q.prof || (q.t && q.t !== 'multi')) ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), pick:null })), i:0 };
   go({ name:'quiz' });
 }
@@ -416,7 +418,8 @@ function vCard(m) {
   head.append(el('span', 'count', (quiz.i + 1) + ' / ' + quiz.items.length));
   m.append(head);
   m.append(el('div', 'qtext', q.q)); figOf(m, q);
-  if (q.essay) m.append(el('p', 'sub', 'Question ouverte sur 4 points : rédige une réponse structurée (définir, expliquer, illustrer, conclure), puis compare avec les éléments attendus.'));
+  if (q.t === 'list' && q.code) m.append(codeBlock(q.code, q));
+  if (q.essay) m.append(el('p', 'sub', q.s === 'java' ? 'Question de contrôle' + (q.pts ? ' (' + q.pts + ' pt' + (q.pts > 1 ? 's' : '') + ')' : '') + ' : écris ta réponse (sur papier ou ici), puis compare avec la correction et coche ce que tu avais.' : 'Question ouverte sur 4 points : rédige une réponse structurée (définir, expliquer, illustrer, conclure), puis compare avec les éléments attendus.'));
   else if (q.t === 'list') m.append(el('p', 'sub', q.need >= q.o.length ? 'Il faut tout citer (' + q.need + ').' : 'Il faut en citer ' + q.need + ' (sur ' + q.o.length + ' possibles).'));
   const ta = el('textarea', 'answer'); ta.id = 'answer-' + quiz.i; ta.rows = 4;
   ta.placeholder = q.essay ? 'Rédige ta réponse ici (ou sur papier), en utilisant le vocabulaire du cours.' : 'Écris ta réponse ici (facultatif), ou réponds dans ta tête / sur papier.';
@@ -446,7 +449,7 @@ function vCard(m) {
     box.append(score);
     if (it.typed && it.typed.trim()) box.append(el('p', 'sub', 'J\'ai pré-coché ce qui ressemble à ta réponse. Corrige si besoin.'));
     if (it.ok === undefined) { it.ok = got >= q.need; record(q, it.ok); }
-    if (q.essay && q.model) { const md = el('div', 'model'); md.append(el('h4', null, 'Exemple de réponse rédigée (4/4)')); md.append(el('p', null, q.model)); box.append(md); }
+    if (q.essay && q.model) { const md = el('div', 'model'); md.append(el('h4', null, q.s === 'java' ? 'Correction' : 'Exemple de réponse rédigée (4/4)')); richText(md, q.model, q); box.append(md); }
   } else {
     box.append(el('b', null, 'Réponse attendue :'));
     box.append(el('p', null, q.o[0]));
@@ -933,6 +936,7 @@ function hlCode(src) {
 }
 function isTxt(q) { return q && q.s !== 'java'; }
 function hlQ(q, src) { return isTxt(q) ? src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : hlCode(src); }
+function richText(box, txt, q) { txt.split(/```\n?([\s\S]*?)```/).forEach((part, i) => { if (i % 2) box.append(codeBlock(part.replace(/\n$/, ''), { s:'java' })); else part.split(/\n\n+/).forEach(par => { if (par.trim()) { const p = el('p', null, par.trim()); p.style.whiteSpace = 'pre-line'; box.append(p); } }); }); }
 function codeBlock(src, q) { const t = q && isTxt(q); const pre = el('pre', 'code' + (t ? ' txt' : '')); pre.innerHTML = t ? hlQ(q, src) : hlCode(src); return pre; }
 function qHeader(m, q, label) {
   setTop(quiz.title, true);
@@ -1149,5 +1153,33 @@ function vSort(m) {
   } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
   if (reveal) { const n = q.items.filter((x, i) => it.pickb[i] === x.b).length; verdictBox(m, it.ok, it.ok ? 'Tout est bien classé !' : n + ' / ' + q.items.length + ' bien classés (la bonne catégorie est entourée en vert)', q, null); }
   const nav = el('div', 'qnav'); backBtn(nav); quizNav(m, nav, done);
+}
+
+// ---------- Fiche PDF : lecture dans l'app (pages en images) + enregistrement via la feuille de partage ----------
+async function savePdf(href, btn) {
+  const name = href.split('/').pop();
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Préparation…';
+  try {
+    const r = await fetch(href); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const b = await r.blob(); const f = new File([b], name, { type:'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files:[f] })) { await navigator.share({ files:[f], title:name }); }
+    else { const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+  } catch (e) { if (!(e && e.name === 'AbortError')) alertBox('Impossible de préparer le fichier. Vérifie ta connexion et réessaie.'); }
+  btn.disabled = false; btn.textContent = old;
+}
+function alertBox(t) { const d = el('div', 'toast', t); document.body.append(d); setTimeout(() => d.remove(), 3500); }
+function vPdf(m) {
+  setTop(view.title || 'Fiche de révision', true);
+  const P = (typeof FICHE_PAGES !== 'undefined') && FICHE_PAGES[view.href];
+  const bar = el('div', 'pdfbar');
+  const sv = el('button', 'btn', 'Enregistrer ou imprimer'); sv.onclick = () => savePdf(view.href, sv);
+  const bk = el('button', 'btn ghost', '‹ Retour'); bk.onclick = back;
+  bar.append(bk, sv); m.append(bar);
+  m.append(el('p', 'sub', 'Le bouton ouvre le menu de partage : choisis « Enregistrer dans Fichiers », « Imprimer » ou « Livres ».'));
+  if (!P) { m.append(el('p', null, 'Aperçu indisponible : utilise le bouton ci-dessus.')); return; }
+  const pages = el('div', 'pdfpages');
+  P.pages.forEach((f, i) => { const im = el('img'); im.loading = i < 2 ? 'eager' : 'lazy'; im.decoding = 'async'; im.alt = 'Page ' + (i + 1); im.src = P.dir + '/' + f; pages.append(im); });
+  m.append(pages);
+  const sv2 = el('button', 'btn', 'Enregistrer ou imprimer'); sv2.onclick = () => savePdf(view.href, sv2); m.append(sv2);
 }
 })();

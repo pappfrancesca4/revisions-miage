@@ -238,3 +238,8 @@ pre.code .slot.ok{border-color:#3ecf8e;background:rgba(62,207,142,.2)} pre.code 
 pre.code.txt{font-family:var(--f-body);font-size:15px;line-height:2.2;background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
 pre.code.txt .slot{min-width:64px;font-weight:600}
 .oline.txt{font-family:var(--f-body);font-size:14px;background:var(--surface2);color:var(--ink)}
+
+.pdfbar{display:flex;gap:8px;padding:4px 0 8px}.pdfbar .btn{flex:1}.pdfbar .btn.ghost{flex:0 0 auto;white-space:nowrap;padding-left:16px;padding-right:16px}
+.pdfpages{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}.pdfpages img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.toast{position:fixed;left:16px;right:16px;bottom:90px;z-index:50;background:var(--ink);color:var(--surface);padding:12px 14px;border-radius:12px;font-size:14px}
+.model p+p,.model pre+p{margin-top:8px} .model pre{margin:8px 0}
