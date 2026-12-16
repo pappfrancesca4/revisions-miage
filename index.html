@@ -8816,6 +8816,480 @@ SIMPLE.j22 = `<p class="lead">La liste des erreurs vues dans les TD et les contr
 SIMPLE.j23 = `<p class="lead">Les questions de cours probables, avec une réponse courte pour chacune.</p>`;
 })();
 
+// English · Final Test preparation (Final test G1)
+SUBJECTS.push({
+  id: 'anglais',
+  name: 'English',
+  short: 'Anglais',
+  code: 'Final Test',
+  color: '#2563eb',
+  blancs: [
+    { icon:'clock', label:'Test blanc QCM', sub:'20 questions : reading, vocabulary, grammar', opts:{ n:20, exam:true, type:'qcm' } },
+    { icon:'shuffle', label:'Grammar drill', sub:'Conditionals + gerund / infinitive à compléter et à écrire', opts:{ n:20, chapter:'part:gram', types:['fill','type','sort'] } },
+    { icon:'shuffle', label:'Vocabulary drill', sub:'Proverbs, collocations, linkers : QCM et textes à trous', opts:{ n:20, chapter:'part:voc' } },
+    { icon:'quiz', label:'Open questions', sub:'3 questions d\'opinion à rédiger (cooperation, AI), avec modèle', opts:{ n:3, type:'essay' } },
+  ],
+  parts: [
+    { id:'read', label:'Le test, reading et summary', chapters:['a0','a1'] },
+    { id:'voc', label:'Vocabulary', chapters:['a2','a3','a4'] },
+    { id:'gram', label:'Grammar', chapters:['a5','a6'] },
+    { id:'open', label:'Open questions', chapters:['a7'] },
+  ],
+  chapters: [
+{ id:'a0', title:'The Final Test : format et méthode', sub:'Les 4 parties, les 8 tasks à préparer', html:`
+<p class="lead">Le Final Test a <b>4 parties</b>. Les 8 « tasks » de la fiche de préparation disent exactement quoi apprendre.</p>
+<div class="tablewrap"><table><thead><tr><th>Partie</th><th>Ce qu'on te demande</th><th>Chapitre</th></tr></thead><tbody>
+<tr><td><b>1. Reading comprehension</b></td><td>QCM sur un texte + donner le <b>topic</b> et la <b>main idea</b> du texte entier</td><td>Reading, summary, paraphrasing</td></tr>
+<tr><td><b>2. Vocabulary</b></td><td><b>Collocations</b>, <b>proverbs</b>, <b>linkers</b>, <b>paraphrasing</b></td><td>Proverbs · Collocations · Linkers</td></tr>
+<tr><td><b>3. Grammar</b></td><td><b>Gerund / Infinitive</b> ; <b>Conditionals 1, 2, 3</b></td><td>Conditionals · Gerund and infinitive</td></tr>
+<tr><td><b>4. Open questions</b></td><td><b>3 questions</b> : donner et <b>justifier</b> ton opinion sur les thèmes vus (<b>Cooperation</b>, <b>AI</b>)</td><td>Open questions</td></tr>
+</tbody></table></div>
+<h3>Les 8 tasks de la fiche</h3>
+<ol>
+<li><b>Task 1</b> : expliquer et écrire les 6 <b>proverbes</b> sur le travail d'équipe.</li>
+<li><b>Task 2</b> : répondre aux 12 questions sur le <b>summary</b>.</li>
+<li><b>Task 3</b> : <b>paraphraser</b> une phrase.</li>
+<li><b>Task 4</b> : trouver le <b>topic</b> et la <b>main idea</b> d'un texte.</li>
+<li><b>Task 5</b> : écrire et comprendre les <b>collocations</b> du texte « One bad apple spoils the barrel ».</li>
+<li><b>Task 6</b> : écrire et comprendre les 12 <b>linkers</b>.</li>
+<li><b>Task 7</b> : exercices sur les <b>Conditionals 1, 2, 3</b>.</li>
+<li><b>Task 8</b> : exercices <b>gerund / infinitive</b> à partir de la liste de verbes.</li>
+</ol>
+<div class="def"><b>Méthode</b> : apprends par cœur les listes (proverbes, collocations, linkers, verbes) en les <b>écrivant</b> : la fiche dit « be ready to write them down ». Pour la grammaire, connais la <b>formule</b> de chaque conditionnel. Pour les open questions, prépare une structure : opinion → 2 arguments avec exemples → conclusion.</div>
+<p>La fiche se termine par un titre, « The Happy Ending », sans texte : c'est probablement le texte travaillé en cours pour la lecture. Relis-le si tu l'as.</p>
+`},
+{ id:'a1', title:'Reading : topic, main idea, summary, paraphrasing', sub:'Tasks 2, 3 et 4', html:`
+<p class="lead">Pour la partie lecture, il faut savoir dire <b>de quoi parle</b> le texte (topic) et <b>ce que l'auteur veut dire</b> (main idea), et savoir résumer et reformuler.</p>
+<h3>1. Topic ou main idea ? (Task 4)</h3>
+<div class="tablewrap"><table><thead><tr><th></th><th>TOPIC</th><th>MAIN IDEA</th></tr></thead><tbody>
+<tr><td>Question</td><td><b>What is the text about?</b></td><td><b>What is the author's main message?</b></td></tr>
+<tr><td>Forme</td><td>Quelques mots, un <b>groupe nominal</b> (pas une phrase)</td><td>Une <b>phrase complète</b>, avec un verbe : une affirmation</td></tr>
+<tr><td>Exemple de la fiche</td><td>The Titanic disaster.</td><td>Genuine love and self-sacrifice can transcend social barriers and survive even the most devastating circumstances.</td></tr>
+<tr><td>Texte « One bad apple »</td><td>Bad apples in teams / the impact of one negative member on a group.</td><td>A single negative member (a slacker, a naysayer or a bully) can seriously damage a team's dynamics and make it perform 30–40% worse.</td></tr>
+</tbody></table></div>
+<p><b>Astuce</b> : la main idea répond à « So what? » à propos du topic. Elle est souvent dans l'introduction ou la conclusion. Elle concerne <b>tout le texte</b>, pas un seul paragraphe ; un détail (un chiffre, un exemple) n'est pas la main idea.</p>
+
+<h3>2. Les 12 questions sur le summary (Task 2)</h3>
+<div class="tablewrap"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody>
+<tr><td>1. What is a summary?</td><td>A <b>short version</b> of a text that gives its <b>main ideas in your own words</b>.</td></tr>
+<tr><td>2. Does it include the main topic?</td><td><b>Yes</b>, the topic is stated at the beginning.</td></tr>
+<tr><td>3. What percentage of the original?</td><td>Usually about <b>a quarter to a third (25–30%)</b> of the original length. <i>Vérifie le chiffre donné par ta prof en cours.</i></td></tr>
+<tr><td>4. Main idea of the whole text?</td><td><b>Yes</b>, it is the heart of the summary.</td></tr>
+<tr><td>5. Main ideas of the paragraphs?</td><td><b>Yes</b>, the key idea of each paragraph, <b>without the details</b> (examples, figures, quotations).</td></tr>
+<tr><td>6. Copy the main ideas?</td><td><b>No</b>, you <b>paraphrase</b> them in your own words.</td></tr>
+<tr><td>7. Only the text, or your opinion too?</td><td><b>Only information from the text</b>, no personal opinion, no new information.</td></tr>
+<tr><td>8. Do you need linkers?</td><td><b>Yes</b>, to connect the ideas logically (however, therefore, furthermore…).</td></tr>
+<tr><td>9. Same order or another order?</td><td>Generally <b>the same logical order</b> as the original, so the reader follows the author's reasoning. You may group related ideas if it is clearer.</td></tr>
+<tr><td>10. Does it help your English?</td><td><b>Yes</b> : reading comprehension, vocabulary, paraphrasing, writing concisely.</td></tr>
+<tr><td>11. Most important skills?</td><td>Understanding the text, <b>identifying the main ideas</b> and separating them from details, <b>paraphrasing</b>, being <b>concise</b> and <b>objective</b>, linking ideas.</td></tr>
+<tr><td>12. What does it mean to paraphrase?</td><td>To express <b>the same meaning</b> with <b>different words and a different structure</b>.</td></tr>
+</tbody></table></div>
+
+<h3>3. Paraphraser (Task 3)</h3>
+<p>Garder le <b>sens</b>, changer les <b>mots</b> et la <b>structure</b>. Les outils :</p>
+<ul>
+<li><b>Synonymes</b> : tired → worn out, exhausted ; interesting → engaging, fascinating ; difficult → challenging.</li>
+<li><b>Changer la nature du mot</b> : decide → make a decision ; succeed → be successful.</li>
+<li><b>Actif ↔ passif</b> : The manager approved the project → The project was approved by the manager.</li>
+<li><b>Changer de point de vue / de structure</b> : The film was interesting → It kept me engaged from beginning to end.</li>
+</ul>
+<div class="tablewrap"><table><thead><tr><th>Phrase</th><th>Paraphrase possible</th></tr></thead><tbody>
+<tr><td>She's very tired.</td><td>She is completely worn out.</td></tr>
+<tr><td>The film was interesting.</td><td>It kept me engaged from beginning to end.</td></tr>
+<tr><td>The exam was very difficult.</td><td>The exam was extremely challenging.</td></tr>
+<tr><td>He works very hard.</td><td>He puts a lot of effort into his work.</td></tr>
+<tr><td>The team finished the project late.</td><td>The project was not completed on time.</td></tr>
+<tr><td>Many people use AI every day.</td><td>AI has become part of daily life for a large number of people.</td></tr>
+<tr><td>We must work together.</td><td>Cooperation is essential for us.</td></tr>
+<tr><td>The meeting was very boring.</td><td>The meeting dragged on and failed to hold anyone's attention.</td></tr>
+</tbody></table></div>
+`},
+{ id:'a2', title:'Proverbs : teamwork', sub:'Task 1 · les 6 proverbes et leur sens', html:`
+<p class="lead">Il faut savoir <b>écrire</b> chaque proverbe et <b>l'expliquer dans le contexte du travail en équipe</b>.</p>
+<div class="tablewrap"><table><thead><tr><th>Proverb</th><th>Meaning in teamwork</th><th>En français</th></tr></thead><tbody>
+<tr><td><b>1. When spiders unite, they can tie down a lion.</b></td><td>When individuals who are weak on their own work together, they can achieve something huge or defeat a much stronger opponent. <b>Unity is strength.</b></td><td>L'union fait la force.</td></tr>
+<tr><td><b>2. The nail that sticks out gets hammered down.</b></td><td>A person who is different or stands out from the group is pressured to conform. In a team, this can push people to stay quiet and discourage new ideas.</td><td>Celui qui se distingue est remis dans le rang.</td></tr>
+<tr><td><b>3. Rats do not dance together without bumping tails.</b></td><td>When people work closely together, small conflicts and frictions are inevitable. They are normal and must be managed.</td><td>On ne travaille pas ensemble sans frictions.</td></tr>
+<tr><td><b>4. When two elephants fight, it is the grass that suffers.</b></td><td>When powerful people (leaders, managers) are in conflict, it is the people below them (team members) who pay the price.</td><td>Les conflits des puissants retombent sur les petits.</td></tr>
+<tr><td><b>5. The best horse does not always make the best team.</b></td><td>The most talented individual is not necessarily the best team player. A team needs cooperation, not only stars.</td><td>Le meilleur individu ne fait pas forcément la meilleure équipe.</td></tr>
+<tr><td><b>6. A fish rots from the head down.</b></td><td>When an organisation or a team fails, the problem usually starts with its leadership. Bad leaders spread bad behaviour.</td><td>Le poisson pourrit par la tête.</td></tr>
+</tbody></table></div>
+<h3>Pour les retenir</h3>
+<ul>
+<li><b>Positif</b> (unité) : 1 spiders.</li>
+<li><b>Conflits</b> : 3 rats (conflits normaux entre membres), 4 elephants (conflits entre chefs).</li>
+<li><b>Leadership</b> : 6 fish (le chef est responsable).</li>
+<li><b>Individu ↔ groupe</b> : 2 nail (conformité), 5 horse (talent ≠ esprit d'équipe).</li>
+</ul>
+<p>Le titre du texte de la Task 5, <b>« One bad apple spoils the barrel »</b> (une pomme pourrie gâte tout le panier), est aussi un proverbe : un seul membre négatif peut nuire à toute l'équipe.</p>
+`},
+{ id:'a3', title:'Collocations : « One bad apple spoils the barrel »', sub:'Task 5 · le texte et ses 15 collocations', html:`
+<p class="lead">Les <b>collocations</b> sont des groupes de mots qui vont naturellement ensemble. Celles-ci sont en gras dans le texte de la fiche : il faut savoir les <b>écrire</b> et en connaître le <b>sens</b>.</p>
+<div class="tablewrap"><table><thead><tr><th>Collocation</th><th>Meaning</th><th>En français</th></tr></thead><tbody>
+<tr><td><b>an assigned task to complete</b></td><td>a job given to you that you must finish</td><td>une tâche attribuée à réaliser</td></tr>
+<tr><td><b>complete the assigned task</b></td><td>finish the job you were given</td><td>accomplir la tâche attribuée</td></tr>
+<tr><td><b>make decisions</b></td><td>decide, choose what to do</td><td>prendre des décisions</td></tr>
+<tr><td><b>be consistent with</b></td><td>be in agreement with, match</td><td>être cohérent avec, en accord avec</td></tr>
+<tr><td><b>be interested in arriving at a decision</b></td><td>want to reach a decision</td><td>tenir à parvenir à une décision</td></tr>
+<tr><td><b>consistently engage in</b></td><td>regularly, always take part in (a behaviour)</td><td>adopter systématiquement</td></tr>
+<tr><td><b>destructive behaviour</b></td><td>behaviour that damages the group</td><td>un comportement destructeur</td></tr>
+<tr><td><b>actively oppose</b></td><td>openly work against</td><td>s'opposer activement à</td></tr>
+<tr><td><b>refuse to contribute any effort</b></td><td>not want to do any work</td><td>refuser de fournir le moindre effort</td></tr>
+<tr><td><b>express (generally) negative feelings</b></td><td>show negative emotions or attitudes</td><td>exprimer des sentiments négatifs</td></tr>
+<tr><td><b>without proposing any constructive ideas</b></td><td>criticising but offering no useful solution</td><td>sans proposer d'idées constructives</td></tr>
+<tr><td><b>insist on doing (things their way)</b></td><td>demand firmly to do something</td><td>insister pour faire (à leur façon)</td></tr>
+<tr><td><b>make (that much of) a difference</b></td><td>have an important effect</td><td>faire (une grande) différence</td></tr>
+<tr><td><b>group dynamics</b></td><td>the way people in a group interact and influence each other</td><td>la dynamique de groupe</td></tr>
+<tr><td><b>interfere with</b></td><td>disturb, get in the way of</td><td>perturber, gêner</td></tr>
+<tr><td><b>prevent (it) from functioning</b></td><td>stop something from working</td><td>empêcher (de fonctionner)</td></tr>
+<tr><td><b>spoil the barrel</b></td><td>ruin the whole group</td><td>gâter tout le tonneau (tout le groupe)</td></tr>
+</tbody></table></div>
+<h3>Les 3 types de « bad apples »</h3>
+<ul>
+<li><b>Slackers</b> (les tire-au-flanc) : lack of interest, <b>refuse to contribute any effort</b>.</li>
+<li><b>Naysayers</b> (les éternels pessimistes) : <b>express negative feelings</b>, criticise others <b>without proposing any constructive ideas</b>.</li>
+<li><b>Bullies</b> (les tyrans) : aggressively <b>insist on doing</b> things their way.</li>
+</ul>
+<h3>Le texte</h3>
+<p><i>In general, teams have <b>an assigned task to complete</b>, a report, a project, or an assessment. <b>Completing the assigned task</b> requires making decisions. Of course, individual members of a group may also have their own goals, which may or may not <b>be consistent with</b> the group goals. And some individuals may not be <b>interested in arriving at a decision</b> or completing the project at all. What will you do if your team has a 'bad apple', a person who <b>consistently engages in</b> some sort of negative or <b>destructive behaviour</b>?</i></p>
+<p><i>Now 'bad apple' behaviour can take several forms. Some bad apples are slackers. Slackers express a lack of interest in the task. They may not <b>actively oppose</b> the actions or disagree with ideas of other members of the group; they simply <b>refuse to contribute any effort</b> or deal with the task. Other bad apples <b>express generally negative feelings</b> about the group, its task, and its chances of success. These naysayers criticize the ideas and opinions of others <b>without proposing any constructive ideas</b> of their own. Finally, some bad apples are simply bullies. They'll aggressively <b>insist on doing</b> things their way and only their way.</i></p>
+<p><i>You might think that in a group, especially in a large group, one person might not <b>make that much of a difference</b>, no matter how badly he or she behaves. But this is not how <b>group dynamics</b> work. Research suggests that it only takes one member of a group to act badly, one bad apple, <b>to interfere with</b> the group's dynamics and <b>prevent it from</b> functioning effectively. <b>One bad apple actually does "spoil the barrel."</b> Groups with a bad apple member generally performed 30–40% worse than groups with no negative members.</i></p>
+<div class="def"><b>Topic</b> : bad apples (negative members) in teams. <b>Main idea</b> : one negative member, whether a slacker, a naysayer or a bully, is enough to disrupt group dynamics and lower a team's performance by 30–40%.</div>
+`},
+{ id:'a4', title:'Linkers', sub:'Task 6 · les 12 mots de liaison et leur sens', html:`
+<p class="lead">Les <b>linkers</b> relient les idées. À l'écrit, ils se mettent souvent <b>en début de phrase, suivis d'une virgule</b>.</p>
+<div class="tablewrap"><table><thead><tr><th>Fonction</th><th>Linker</th><th>Sens</th><th>Exemple</th></tr></thead><tbody>
+<tr><td rowspan="3"><b>Ordre / temps</b></td><td><b>Initially</b></td><td>at first, at the beginning (d'abord, au départ)</td><td>Initially, the team worked well together.</td></tr>
+<tr><td><b>Subsequently</b></td><td>after that, later (par la suite)</td><td>Subsequently, conflicts appeared.</td></tr>
+<tr><td><b>Meanwhile</b></td><td>at the same time (pendant ce temps)</td><td>Meanwhile, the manager was on holiday.</td></tr>
+<tr><td rowspan="3"><b>Ajout</b></td><td><b>Furthermore</b></td><td>also, what is more (de plus)</td><td>Furthermore, AI saves time.</td></tr>
+<tr><td><b>Moreover</b></td><td>also, besides (en outre)</td><td>Moreover, it reduces errors.</td></tr>
+<tr><td><b>In addition</b></td><td>as well (en plus)</td><td>In addition, it is cheap.</td></tr>
+<tr><td><b>Similitude</b></td><td><b>Likewise</b></td><td>in the same way (de même)</td><td>Students need feedback. Likewise, employees need recognition.</td></tr>
+<tr><td rowspan="2"><b>Opposition</b></td><td><b>However</b></td><td>but (cependant)</td><td>AI is useful. However, it can make mistakes.</td></tr>
+<tr><td><b>In contrast</b></td><td>on the other hand, by comparison (en revanche)</td><td>Some members work hard. In contrast, slackers do nothing.</td></tr>
+<tr><td rowspan="2"><b>Conséquence</b></td><td><b>Therefore</b></td><td>for this reason (donc)</td><td>He was late. Therefore, he missed the meeting.</td></tr>
+<tr><td><b>Consequently</b></td><td>as a result (par conséquent)</td><td>The team ignored the problem. Consequently, the project failed.</td></tr>
+<tr><td><b>Conclusion</b></td><td><b>Overall</b></td><td>in general, taking everything into account (globalement)</td><td>Overall, cooperation brings more benefits than drawbacks.</td></tr>
+</tbody></table></div>
+<h3>Pièges</h3>
+<ul>
+<li><b>However</b> ≠ <b>but</b> : « However » commence en général une nouvelle phrase et prend une virgule : <i>It is useful. However, it is expensive.</i></li>
+<li><b>Furthermore / Moreover / In addition</b> ajoutent un argument <b>dans le même sens</b> ; <b>In contrast / However</b> introduisent une idée <b>opposée</b>.</li>
+<li><b>Therefore / Consequently</b> introduisent une <b>conséquence</b>, pas une cause (la cause : <i>because, since</i>).</li>
+<li><b>Meanwhile</b> = au même moment ; <b>Subsequently</b> = après.</li>
+</ul>
+`},
+{ id:'a5', title:'Conditionals 1, 2, 3', sub:'Task 7 · formules, sens, exemples, pièges', html:`
+<p class="lead">Trois conditionnels, trois formules à connaître par cœur. Exemple de la fiche : la pizza.</p>
+<div class="tablewrap"><table><thead><tr><th></th><th>Sens</th><th>If-clause</th><th>Main clause</th><th>Exemple de la fiche</th></tr></thead><tbody>
+<tr><td><b>Conditional 1</b></td><td><b>REAL present / future</b> : possible, probable</td><td>If + <b>present simple</b></td><td><b>will</b> + verb</td><td>If I <b>have</b> €20, I <b>will buy</b> a pizza.</td></tr>
+<tr><td><b>Conditional 2</b></td><td><b>UNREAL present</b> : imaginaire, peu probable</td><td>If + <b>past simple</b></td><td><b>would</b> + verb</td><td>If I <b>had</b> €20,000, I <b>would buy</b> a pizzeria.</td></tr>
+<tr><td><b>Conditional 3</b></td><td><b>UNREAL past</b> : passé qui n'a pas eu lieu, regret</td><td>If + <b>had + V3</b> (past participle)</td><td><b>would have + V3</b></td><td>If I <b>had had</b> €40,000 last year, I <b>would have bought</b> a pizza chain.</td></tr>
+</tbody></table></div>
+<h3>Exemples sur les thèmes du cours</h3>
+<ul>
+<li>C1 : If the team <b>cooperates</b>, it <b>will finish</b> the project on time.</li>
+<li>C1 : If you <b>use</b> AI wisely, it <b>will save</b> you a lot of time.</li>
+<li>C2 : If I <b>were</b> the manager, I <b>would talk</b> to the bad apple.</li>
+<li>C2 : If AI <b>replaced</b> all teachers, students <b>would lose</b> human contact.</li>
+<li>C3 : If the team <b>had communicated</b> better, the project <b>would not have failed</b>.</li>
+<li>C3 : If she <b>had studied</b> harder, she <b>would have passed</b> the test.</li>
+</ul>
+<h3>Transformer une situation (exercice classique)</h3>
+<ul>
+<li>Situation présente irréelle → C2 : <i>I don't have time, so I can't help you.</i> → <b>If I had time, I would help you.</b></li>
+<li>Situation passée → C3 : <i>He didn't listen, so he made a mistake.</i> → <b>If he had listened, he wouldn't have made a mistake.</b></li>
+<li>On <b>inverse</b> le positif et le négatif : didn't listen → had listened ; made → wouldn't have made.</li>
+</ul>
+<h3>Pièges</h3>
+<ul>
+<li><b>Jamais de will ou would dans la if-clause</b> : <s>If I will have</s> → If I have ; <s>If I would have known</s> → If I had known.</li>
+<li>C2 avec be : <b>If I were</b> (forme correcte à l'écrit, pour toutes les personnes) : If I were you, I would…</li>
+<li>C3 : V3 = participe passé : buy → bought, go → gone, see → seen, take → taken, make → made.</li>
+<li><b>had had</b> est correct en C3 (had + participe passé de have).</li>
+<li>L'ordre peut s'inverser : <i>I will buy a pizza if I have €20</i> (pas de virgule quand « if » est au milieu).</li>
+<li>Formes courtes : I'd buy = I would buy ; I'd have bought = I would have bought ; If I'd known = If I had known.</li>
+</ul>
+`},
+{ id:'a6', title:'Gerund and infinitive', sub:'Task 8 · la liste des verbes à connaître', html:`
+<p class="lead">Certains verbes sont suivis du <b>gerund</b> (verbe en <b>-ing</b>), d'autres de l'<b>infinitive</b> (<b>to</b> + verbe). Il faut apprendre la liste de la fiche.</p>
+<h3>1. VERB + GERUND (-ing)</h3>
+<div class="tablewrap"><table><thead><tr><th>Verbe</th><th>Sens</th><th>Exemple</th></tr></thead><tbody>
+<tr><td>admit <b>doing</b></td><td>avouer</td><td>He admitted <b>making</b> a mistake.</td></tr>
+<tr><td>appreciate <b>doing</b></td><td>apprécier</td><td>I appreciate <b>working</b> with you.</td></tr>
+<tr><td>avoid <b>doing</b></td><td>éviter</td><td>Avoid <b>interrupting</b> your colleagues.</td></tr>
+<tr><td>consider <b>doing</b></td><td>envisager</td><td>We are considering <b>using</b> AI tools.</td></tr>
+<tr><td>deny <b>doing</b></td><td>nier</td><td>She denied <b>copying</b> the report.</td></tr>
+<tr><td>involve <b>doing</b></td><td>impliquer</td><td>The job involves <b>travelling</b> a lot.</td></tr>
+<tr><td>mind <b>doing</b></td><td>voir un inconvénient à</td><td>Do you mind <b>helping</b> me?</td></tr>
+<tr><td>recollect <b>doing</b></td><td>se souvenir de</td><td>I don't recollect <b>signing</b> this.</td></tr>
+<tr><td>resent <b>doing</b></td><td>ne pas supporter, en vouloir de</td><td>He resents <b>doing</b> all the work.</td></tr>
+<tr><td>resist <b>doing</b></td><td>résister à</td><td>I couldn't resist <b>checking</b> my phone.</td></tr>
+<tr><td>suggest <b>doing</b></td><td>suggérer</td><td>She suggested <b>meeting</b> on Monday.</td></tr>
+</tbody></table></div>
+<h3>2. PREPOSITION / FIXED EXPRESSION + GERUND</h3>
+<div class="tablewrap"><table><thead><tr><th>Expression</th><th>Sens</th><th>Exemple</th></tr></thead><tbody>
+<tr><td>can't help <b>doing</b></td><td>ne pas pouvoir s'empêcher de</td><td>I can't help <b>laughing</b>.</td></tr>
+<tr><td>can't stand <b>doing</b></td><td>ne pas supporter</td><td>I can't stand <b>waiting</b>.</td></tr>
+<tr><td>feel like <b>doing</b></td><td>avoir envie de</td><td>I feel like <b>going</b> out.</td></tr>
+<tr><td>give up <b>doing</b></td><td>arrêter, renoncer à</td><td>He gave up <b>smoking</b>.</td></tr>
+<tr><td>carry on <b>doing</b></td><td>continuer à</td><td>Carry on <b>working</b>.</td></tr>
+<tr><td>look forward to <b>doing</b></td><td>avoir hâte de</td><td>I look forward to <b>hearing</b> from you.</td></tr>
+<tr><td>succeed in <b>doing</b></td><td>réussir à</td><td>They succeeded in <b>finishing</b> on time.</td></tr>
+<tr><td>insist on <b>doing</b></td><td>insister pour</td><td>He insists on <b>doing</b> it his way.</td></tr>
+<tr><td>be responsible for <b>doing</b></td><td>être chargé de</td><td>She is responsible for <b>organising</b> the meetings.</td></tr>
+</tbody></table></div>
+<div class="def"><b>Règle</b> : après une <b>préposition</b> (in, on, for, of, about, to dans « look forward to »), on met toujours le <b>gerund</b>. Piège n° 1 : <b>look forward to doing</b>, jamais <s>look forward to do</s>.</div>
+<h3>3. VERB + INFINITIVE (to do)</h3>
+<div class="tablewrap"><table><thead><tr><th>Verbe</th><th>Sens</th><th>Exemple</th></tr></thead><tbody>
+<tr><td>agree <b>to do</b></td><td>accepter de</td><td>They agreed <b>to help</b>.</td></tr>
+<tr><td>afford <b>to do</b></td><td>avoir les moyens de</td><td>We can't afford <b>to lose</b> this client.</td></tr>
+<tr><td>aim <b>to do</b></td><td>viser à</td><td>We aim <b>to finish</b> by Friday.</td></tr>
+<tr><td>choose <b>to do</b></td><td>choisir de</td><td>She chose <b>to work</b> alone.</td></tr>
+<tr><td>claim <b>to do</b></td><td>prétendre</td><td>He claims <b>to know</b> the answer.</td></tr>
+<tr><td>consent <b>to do</b></td><td>consentir à</td><td>She consented <b>to share</b> her data.</td></tr>
+<tr><td>decide <b>to do</b></td><td>décider de</td><td>We decided <b>to use</b> AI.</td></tr>
+<tr><td>decline <b>to do</b></td><td>refuser de</td><td>He declined <b>to comment</b>.</td></tr>
+<tr><td>demand <b>to do</b></td><td>exiger de</td><td>They demanded <b>to see</b> the manager.</td></tr>
+<tr><td>expect <b>to do</b></td><td>s'attendre à</td><td>I expect <b>to pass</b>.</td></tr>
+<tr><td>fail <b>to do</b></td><td>ne pas réussir à</td><td>The team failed <b>to meet</b> the deadline.</td></tr>
+<tr><td>pretend <b>to do</b></td><td>faire semblant de</td><td>He pretended <b>to work</b>.</td></tr>
+<tr><td>strive <b>to do</b></td><td>s'efforcer de</td><td>We strive <b>to improve</b>.</td></tr>
+</tbody></table></div>
+<h3>4. VERB + SOMEONE + INFINITIVE</h3>
+<div class="tablewrap"><table><thead><tr><th>Verbe</th><th>Sens</th><th>Exemple</th></tr></thead><tbody>
+<tr><td>allow someone <b>to do</b></td><td>permettre à qqn de</td><td>AI allows us <b>to save</b> time.</td></tr>
+<tr><td>encourage someone <b>to do</b></td><td>encourager qqn à</td><td>She encouraged me <b>to apply</b>.</td></tr>
+<tr><td>enable someone <b>to do</b></td><td>rendre qqn capable de</td><td>Teamwork enables us <b>to achieve</b> more.</td></tr>
+<tr><td>force someone <b>to do</b></td><td>forcer qqn à</td><td>They forced him <b>to leave</b>.</td></tr>
+<tr><td>permit someone <b>to do</b></td><td>autoriser qqn à</td><td>The rules permit students <b>to use</b> notes.</td></tr>
+<tr><td>persuade someone <b>to do</b></td><td>persuader qqn de</td><td>I persuaded him <b>to join</b> us.</td></tr>
+<tr><td>urge someone <b>to do</b></td><td>exhorter qqn à</td><td>The teacher urged us <b>to revise</b>.</td></tr>
+</tbody></table></div>
+<h3>Pièges fréquents</h3>
+<ul>
+<li><b>suggest</b> + <b>-ing</b> (suggest meeting) ou suggest <b>that</b> + sujet + verbe ; jamais <s>suggest someone to do</s>.</li>
+<li><b>mind</b>, <b>avoid</b>, <b>consider</b>, <b>deny</b>, <b>admit</b> : -ing (erreur classique : <s>avoid to do</s>).</li>
+<li><b>afford</b>, <b>fail</b>, <b>pretend</b>, <b>decline</b> : to + verbe.</li>
+<li><b>insist on</b>, <b>succeed in</b>, <b>be responsible for</b> : préposition → -ing.</li>
+<li>La négation se place avant : <i>He pretended <b>not to</b> see me</i> ; <i>I regret <b>not</b> studying</i>.</li>
+</ul>
+`},
+{ id:'a7', title:'Open questions : Cooperation et AI', sub:'Partie 4 · structure, vocabulaire, réponses modèles', html:`
+<p class="lead">Trois questions où tu dois <b>donner ton opinion et la justifier</b> sur les thèmes vus en cours : <b>Cooperation</b> (teamwork) et <b>AI</b>.</p>
+<h3>1. Structure d'une réponse (environ 100 à 150 mots)</h3>
+<ol>
+<li><b>Opinion claire</b> : <i>In my opinion, … / I strongly believe that … / From my point of view, …</i></li>
+<li><b>Argument 1 + exemple</b> : <i>Firstly, … For instance, …</i></li>
+<li><b>Argument 2 + exemple</b> : <i>Furthermore, … / Moreover, …</i></li>
+<li><b>Nuance</b> : <i>However, … / In contrast, …</i></li>
+<li><b>Conclusion</b> : <i>Overall, … / Therefore, …</i></li>
+</ol>
+<p>Réutilise ce que tu dois apprendre : <b>linkers</b>, <b>proverbes</b>, <b>collocations</b>, un <b>conditionnel</b> (If teams cooperated more, they would…), des verbes + <b>gerund / infinitive</b> (AI enables us to…, avoid relying on…).</p>
+<h3>2. Vocabulaire : Cooperation</h3>
+<ul>
+<li>teamwork, team player, cooperation, collaboration, team spirit, to work together, to share ideas / responsibilities</li>
+<li>to achieve a common goal, to meet a deadline, to divide the workload, to make decisions together</li>
+<li>conflict, to resolve a conflict, a bad apple, a slacker, a naysayer, a bully, group dynamics, leadership</li>
+<li>trust, communication, mutual respect, synergy, productivity, creativity</li>
+</ul>
+<h3>3. Vocabulaire : AI</h3>
+<ul>
+<li>artificial intelligence, an AI tool, a chatbot, machine learning, an algorithm, data, automation</li>
+<li>to save time, to boost productivity, to automate repetitive tasks, to make mistakes / « hallucinate »</li>
+<li>to replace jobs, to create new jobs, to rely on / depend on, critical thinking, creativity</li>
+<li>privacy, personal data, bias, cheating, plagiarism, ethics, regulation</li>
+</ul>
+<h3>4. Phrases utiles</h3>
+<ul>
+<li>Donner son avis : <i>In my opinion / I think that / I am convinced that / It seems to me that</i></li>
+<li>Être d'accord ou non : <i>I totally agree with the idea that… / I disagree with the statement that…</i></li>
+<li>Exemple : <i>For example / For instance / such as</i></li>
+<li>Nuancer : <i>On the one hand…, on the other hand… / It depends on…</i></li>
+</ul>
+<p>Des réponses modèles complètes sont dans les questions « Open questions » de l'app (rédaction avec corrigé).</p>
+`},
+  ]
+});
+
+// ===== English · Final Test : questions =====
+SIMPLE.a0 = `<p class="lead">Le Final Test a 4 parties : lecture (QCM + topic + main idea), vocabulaire (collocations, proverbes, linkers, paraphrase), grammaire (gerund / infinitive, conditionals 1-2-3) et 3 questions d'opinion (cooperation, AI).</p><p>Tout ce qu'il faut apprendre est dans les 8 tasks de la fiche.</p>`;
+SIMPLE.a1 = `<p class="lead"><b>Topic</b> = de quoi parle le texte, en quelques mots. <b>Main idea</b> = le message de l'auteur, en une phrase complète.</p><p>Un <b>summary</b> reprend le topic et les idées principales, <b>avec tes mots</b>, sans ton opinion, avec des linkers. <b>Paraphraser</b> = dire la même chose avec d'autres mots et une autre structure.</p>`;
+SIMPLE.a2 = `<p class="lead">Six proverbes sur le travail d'équipe : l'union fait la force (spiders), la pression du groupe (nail), les frictions normales (rats), les conflits des chefs qui retombent sur l'équipe (elephants), le talent ≠ l'esprit d'équipe (horse), le chef responsable (fish).</p>`;
+SIMPLE.a3 = `<p class="lead">Un seul membre négatif (« bad apple ») suffit à faire baisser les résultats d'une équipe de 30 à 40 %. Il en existe 3 sortes : slackers (ne font rien), naysayers (critiquent sans proposer), bullies (imposent leur façon de faire).</p><p>Apprends les collocations en gras : complete the assigned task, be consistent with, destructive behaviour, refuse to contribute any effort, group dynamics, interfere with…</p>`;
+SIMPLE.a4 = `<p class="lead">12 linkers rangés par fonction : <b>ordre</b> (initially, subsequently, meanwhile), <b>ajout</b> (furthermore, moreover, in addition), <b>similitude</b> (likewise), <b>opposition</b> (however, in contrast), <b>conséquence</b> (therefore, consequently), <b>conclusion</b> (overall).</p>`;
+SIMPLE.a5 = `<p class="lead"><b>C1</b> : If + présent, will + verbe (réel). <b>C2</b> : If + prétérit, would + verbe (imaginaire). <b>C3</b> : If + had + participe passé, would have + participe passé (passé qui n'a pas eu lieu).</p><p>Jamais de will ou would après if.</p>`;
+SIMPLE.a6 = `<p class="lead">Après certains verbes et après une préposition : <b>-ing</b> (avoid doing, look forward to doing). Après d'autres : <b>to + verbe</b> (decide to do). Après allow, persuade, urge… : <b>someone to do</b>.</p>`;
+SIMPLE.a7 = `<p class="lead">Une réponse d'opinion : ton avis clair, deux arguments avec un exemple chacun, une nuance, une conclusion. Utilise les linkers, un proverbe ou un conditionnel pour montrer ton niveau.</p>`;
+
+// ---------- Reading : topic, main idea, summary, paraphrasing ----------
+Q('anglais','a1',"What is the TOPIC of a text?",["What the text is about, in a few words","The author's main message, in a full sentence","The most important detail","The conclusion of the last paragraph"],"Topic = un groupe nominal (ex. « The Titanic disaster »).");
+Q('anglais','a1',"What is the MAIN IDEA of a text?",["The author's main message about the topic, in a complete sentence","The title of the text","A detail such as a number or an example","The first sentence of each paragraph"],"Main idea = une affirmation complète, valable pour tout le texte.");
+Q('anglais','a1',"Which one is a TOPIC (not a main idea)?",["The impact of AI on jobs","AI will change jobs but will not replace human creativity","Companies should train their employees to use AI","Most workers fear losing their jobs to AI"],"Un topic n'a pas de verbe conjugué : c'est un groupe nominal.");
+Q('anglais','a1',"Which one is a MAIN IDEA (not a topic)?",["One negative team member can seriously damage a team's performance","Bad apples in teams","Group dynamics","Slackers, naysayers and bullies"],"La main idea est une phrase qui affirme quelque chose sur le topic.");
+Q('anglais','a1',"Text « One bad apple spoils the barrel » : what is the main idea?",["A single negative member is enough to disrupt a team and lower its performance by 30–40%","Teams usually have an assigned task to complete","Some bad apples are bullies","Large groups are always more efficient than small ones"],"Les autres réponses sont des détails ou sont fausses.");
+Q('anglais','a1',"A summary should be about … of the original text.",["a quarter to a third (25–30%)","the same length","twice as long","exactly 50%"],"Réponse habituelle ; vérifie le chiffre donné par ta prof.");
+Q('anglais','a1',"Should a summary include your personal opinion?",["No, only information from the text","Yes, at the end","Yes, in every paragraph","Only if you disagree with the author"],"Un summary est objectif.");
+Q('anglais','a1',"Should you copy the main ideas from the original text?",["No, you paraphrase them in your own words","Yes, word for word","Yes, between quotation marks","Only the first sentence"],"Résumer = reformuler.");
+Q('anglais','a1',"Does a summary include the examples and figures of the text?",["No, only the main ideas, without the details","Yes, all of them","Only the figures","Only the quotations"],"Les détails (exemples, chiffres, citations) sont laissés de côté.");
+Q('anglais','a1',"Do you need linkers in a summary?",["Yes, to connect the ideas logically","No, never","Only at the end","Only in the title"],"However, therefore, furthermore… donnent la logique du texte.");
+Q('anglais','a1',"In which order should you present the information in a summary?",["Generally the same logical order as the original text","In reverse order","From the least to the most important","In any random order"],"On suit le raisonnement de l'auteur ; on peut regrouper des idées proches si c'est plus clair.");
+Q('anglais','a1',"What does it mean to paraphrase?",["To express the same meaning with different words and structure","To copy a sentence and add quotation marks","To translate a sentence into French","To summarise a whole text in one word"],"Paraphrase = même sens, autres mots.");
+Q('anglais','a1',"Best paraphrase of « She's very tired. »",["She is completely worn out.","She is very tired today.","She isn't tired.","She has a lot of energy."],"Exemple de la fiche.");
+Q('anglais','a1',"Best paraphrase of « The film was interesting. »",["It kept me engaged from beginning to end.","The film was very long.","I didn't like the film.","The film was interesting and long."],"Exemple de la fiche.");
+Q('anglais','a1',"Best paraphrase of « The exam was very difficult. »",["The exam was extremely challenging.","The exam was very easy.","The exam was difficult, very.","There was an exam."],"difficult → challenging ; very → extremely.");
+Q('anglais','a1',"Best paraphrase of « The team didn't finish the project on time. »",["The project was not completed by the deadline.","The team finished the project early.","The project was on time.","The team didn't start the project."],"Passif + synonymes : finish → complete, on time → by the deadline.");
+Q('anglais','a1',"Best paraphrase of « We must work together. »",["Cooperation is essential for us.","We must work alone.","We worked together yesterday.","Together is work."],"Changement de structure : le verbe devient un nom (cooperation).");
+Q('anglais','a1',"Best paraphrase of « He works very hard. »",["He puts a lot of effort into his work.","He doesn't work much.","His work is very hard.","He works very hard every day."],"Attention : « His work is very hard » change le sens (le travail est difficile).");
+Q('anglais','a1',"Read: « Many companies now use chatbots to answer customers. These tools work 24 hours a day and reply instantly. However, customers often complain that chatbots do not understand complex problems and that they miss talking to a real person. » What is the topic?",["The use of chatbots in customer service","The history of companies","How to become a customer","Working 24 hours a day"],"Le texte parle des chatbots au service client.");
+Q('anglais','a1',"Same text (chatbots in customer service). What is the main idea?",["Chatbots are fast and always available, but they cannot fully replace human contact for complex problems","Chatbots work 24 hours a day","Customers like complaining","Companies should stop using chatbots immediately"],"La main idea combine l'avantage et la limite : c'est le message global.");
+Q('anglais','a1',"Read: « In a famous experiment, students who studied in groups remembered more than those who studied alone. Explaining ideas to others helped them understand better, and the group kept them motivated. Yet groups that were too large were less effective, as some members stopped participating. » Main idea?",["Studying in small groups improves learning, but groups that are too large lose efficiency","Students like experiments","Some students stopped participating","Large groups are always the best"],"Les phrases 2 et 3 donnent l'avantage puis la limite.");
+Q('anglais','a1',"Same text (studying in groups). What does « Yet » mean here?",["However","Already","Therefore","In addition"],"Yet en début de phrase = however (opposition).");
+
+// ---------- Proverbs ----------
+Q('anglais','a2',"« When spiders unite, they can tie down a lion. » means…",["Weak individuals working together can achieve great things","Spiders are dangerous","Strong leaders always win","It is better to work alone"],"L'union fait la force.");
+Q('anglais','a2',"« The nail that sticks out gets hammered down. » means…",["People who stand out from the group are pressured to conform","Tools must be used carefully","Leaders always win","Hard work is always rewarded"],"Pression du groupe : celui qui est différent est remis dans le rang.");
+Q('anglais','a2',"« Rats do not dance together without bumping tails. » means…",["When people work closely together, small conflicts are inevitable","Rats are bad dancers","Teams should never have conflicts","Only leaders cause conflicts"],"Les frictions sont normales dans une équipe.");
+Q('anglais','a2',"« When two elephants fight, it is the grass that suffers. » means…",["When powerful people fight, the people below them suffer","Big teams are stronger","Elephants protect the grass","Conflicts are always useful"],"Les conflits entre chefs retombent sur l'équipe.");
+Q('anglais','a2',"« The best horse does not always make the best team. » means…",["The most talented individual is not necessarily the best team player","Horses work better alone","The best player should always lead","Teams need only one star"],"Talent individuel ≠ esprit d'équipe.");
+Q('anglais','a2',"« A fish rots from the head down. » means…",["Problems in a team usually start with its leadership","Fish must be eaten fresh","Team members are responsible for failure","The leader should not be blamed"],"Le chef donne l'exemple, bon ou mauvais.");
+Q('anglais','a2',"Which proverb fits: « The two directors argued for months and the employees lost their bonuses. »",["When two elephants fight, it is the grass that suffers.","When spiders unite, they can tie down a lion.","A fish rots from the head down.","The nail that sticks out gets hammered down."],"Conflit entre puissants, les « petits » en souffrent.");
+Q('anglais','a2',"Which proverb fits: « The company failed because the CEO was dishonest and everybody copied him. »",["A fish rots from the head down.","Rats do not dance together without bumping tails.","When spiders unite, they can tie down a lion.","The best horse does not always make the best team."],"Le problème vient de la tête.");
+Q('anglais','a2',"Which proverb fits: « Ten small start-ups joined forces and beat the market leader. »",["When spiders unite, they can tie down a lion.","When two elephants fight, it is the grass that suffers.","A fish rots from the head down.","The nail that sticks out gets hammered down."],"Des petits unis battent un géant.");
+Q('anglais','a2',"Which proverb fits: « The star player refused to pass the ball and the team lost. »",["The best horse does not always make the best team.","Rats do not dance together without bumping tails.","A fish rots from the head down.","When spiders unite, they can tie down a lion."],"Le meilleur individu n'a pas fait la meilleure équipe.");
+Q('anglais','a2',"Which proverb fits: « Working on the same project every day, the four friends had small arguments, but it was normal. »",["Rats do not dance together without bumping tails.","When two elephants fight, it is the grass that suffers.","The best horse does not always make the best team.","A fish rots from the head down."],"Frictions inévitables quand on travaille ensemble.");
+Q('anglais','a2',"Which proverb fits: « Nobody dared to propose new ideas because the last person who did was criticised. »",["The nail that sticks out gets hammered down.","When spiders unite, they can tie down a lion.","Rats do not dance together without bumping tails.","When two elephants fight, it is the grass that suffers."],"Celui qui se distingue est puni : tout le monde se conforme.");
+FILL('anglais','a2',"Complete the proverbs.","When spiders ⟨1⟩, they can tie down a lion.\nThe nail that sticks out gets ⟨2⟩ down.\nRats do not dance together without bumping ⟨3⟩.\nWhen two elephants fight, it is the ⟨4⟩ that suffers.\nThe best ⟨5⟩ does not always make the best team.\nA fish rots from the ⟨6⟩ down.",[["unite","fight","dance"],["hammered","pulled","pushed"],["tails","heads","feet"],["grass","forest","trees"],["horse","player","leader"],["head","tail","bottom"]],"Les 6 proverbes de la Task 1.");
+TYPE('anglais','a2',"Write the missing word.","When spiders unite, they can tie down a ⟨1⟩.",["lion"],"Ethiopian proverb : unity is strength.");
+TYPE('anglais','a2',"Write the missing word.","A fish rots from the ⟨1⟩ down.",["head"],"Leadership.");
+TYPE('anglais','a2',"Write the missing word.","When two elephants fight, it is the ⟨1⟩ that suffers.",["grass"],"Les « petits » subissent.");
+
+// ---------- Collocations ----------
+Q('anglais','a3',"In the text, a person who refuses to contribute any effort is called a…",["slacker","naysayer","bully","leader"],"Slackers : lack of interest, no effort.");
+Q('anglais','a3',"A person who criticises others' ideas without proposing any constructive ideas is a…",["naysayer","slacker","bully","team player"],"Naysayer = celui qui dit toujours non.");
+Q('anglais','a3',"A person who aggressively insists on doing things their way is a…",["bully","slacker","naysayer","manager"],"Bully = tyran.");
+Q('anglais','a3',"According to the text, groups with a bad apple performed…",["30–40% worse","10% better","the same","twice as well"],"Than groups with no negative members.");
+Q('anglais','a3',"« Group dynamics » means…",["the way people in a group interact and influence each other","the speed of a group","the size of a group","the group's budget"],"La dynamique de groupe.");
+Q('anglais','a3',"« To interfere with » means…",["to disturb, to get in the way of","to help","to finish","to organise"],"Perturber.");
+Q('anglais','a3',"« To be consistent with » means…",["to be in agreement with","to be different from","to be late for","to be angry with"],"Their goals may or may not be consistent with the group goals.");
+Q('anglais','a3',"« To make a difference » means…",["to have an important effect","to make a mistake","to change your clothes","to calculate"],"One person might not make that much of a difference…");
+Q('anglais','a3',"« Destructive behaviour » is behaviour that…",["damages the group","builds the team","is creative","is polite"],"Collocation : destructive + behaviour.");
+Q('anglais','a3',"Choose the correct collocation : to … decisions",["make","do","take on","build"],"make decisions (take a decision existe aussi, mais le texte dit making decisions).");
+Q('anglais','a3',"Choose the correct collocation : to … the assigned task",["complete","make","win","arrive"],"complete the assigned task.");
+Q('anglais','a3',"Choose the correct preposition : to prevent the group … functioning effectively",["from","to","of","for"],"prevent someone / something FROM doing.");
+Q('anglais','a3',"Choose the correct preposition : to insist … doing things their way",["on","to","in","at"],"insist ON doing.");
+Q('anglais','a3',"Choose the correct preposition : interested … arriving at a decision",["in","on","for","about"],"interested IN doing.");
+FILL('anglais','a3',"Complete with the collocations of the text.","Teams have an assigned task to ⟨1⟩.\nSome members' goals may not be consistent ⟨2⟩ the group goals.\nA bad apple consistently engages ⟨3⟩ destructive behaviour.\nSlackers refuse to ⟨4⟩ any effort.\nNaysayers criticise without ⟨5⟩ any constructive ideas.\nOne bad apple can interfere with the group's dynamics and prevent it ⟨6⟩ functioning effectively.",[["complete","make","do"],["with","to","from"],["in","on","with"],["contribute","give up","make"],["proposing","propose","to propose"],["from","to","of"]],"Collocations en gras dans le texte de la Task 5.");
+FILL('anglais','a3',"Complete with the collocations of the text.","Other bad apples ⟨1⟩ generally negative feelings.\nThey may not ⟨2⟩ oppose the actions of the group.\nOne person might not make that much of a ⟨3⟩.\nThis is not how group ⟨4⟩ work.\nOne bad apple spoils the ⟨5⟩.",[["express","say","tell"],["actively","active","activity"],["difference","different","differ"],["dynamics","dynamic","dynamism"],["barrel","basket","box"]],"Attention à la nature des mots : actively (adverbe), difference (nom).");
+SORT('anglais','a3',"Which type of bad apple?",["Slacker","Naysayer","Bully"],[["Shows a lack of interest in the task",0],["Refuses to contribute any effort",0],["Expresses negative feelings about the group",1],["Criticises others without constructive ideas",1],["Aggressively insists on doing things their way",2],["Wants things done only their way",2]],"Les trois formes de « bad apple » du texte.");
+
+// ---------- Linkers ----------
+Q('anglais','a4',"« Initially » means…",["at first","finally","however","at the same time"],"Initially = au départ.");
+Q('anglais','a4',"« Subsequently » means…",["after that, later","before that","at the same time","in contrast"],"Par la suite.");
+Q('anglais','a4',"« Meanwhile » means…",["at the same time","after that","in conclusion","for this reason"],"Pendant ce temps.");
+Q('anglais','a4',"Which linker introduces an OPPOSITE idea?",["In contrast","Moreover","Likewise","Furthermore"],"In contrast / however = opposition.");
+Q('anglais','a4',"Which linker introduces a CONSEQUENCE?",["Consequently","Likewise","Meanwhile","Initially"],"Consequently / therefore = conséquence.");
+Q('anglais','a4',"Which linker ADDS an idea in the same direction?",["Furthermore","However","In contrast","Overall"],"Furthermore, moreover, in addition.");
+Q('anglais','a4',"« Likewise » means…",["in the same way","on the contrary","as a result","at first"],"Similitude.");
+Q('anglais','a4',"Which linker is used to SUMMARISE or conclude?",["Overall","Meanwhile","Subsequently","Moreover"],"Overall = globalement.");
+Q('anglais','a4',"AI saves time. …, it can make serious mistakes.",["However","Moreover","Likewise","Therefore"],"Opposition.");
+Q('anglais','a4',"The team ignored the bad apple. …, the project failed.",["Consequently","However","Likewise","Initially"],"Conséquence.");
+Q('anglais','a4',"AI is cheap. …, it is available 24 hours a day.",["Moreover","However","In contrast","Meanwhile"],"Ajout dans le même sens.");
+Q('anglais','a4',"Some members worked very hard. …, the slackers did nothing.",["In contrast","Furthermore","Therefore","Likewise"],"Contraste entre deux groupes.");
+Q('anglais','a4',"…, the team got on well; subsequently, conflicts appeared.",["Initially","Overall","Consequently","Moreover"],"Initially … subsequently : la chronologie.");
+Q('anglais','a4',"Students need feedback to progress. …, employees need recognition to stay motivated.",["Likewise","However","Consequently","Meanwhile"],"Même idée appliquée à un autre cas.");
+Q('anglais','a4',"The manager was on holiday. …, the team made all the decisions alone.",["Meanwhile","Likewise","Initially","Moreover"],"Pendant ce temps.");
+SORT('anglais','a4',"Sort the linkers by function.",["Addition","Contrast","Result","Time / sequence"],[["Furthermore",0],["Moreover",0],["In addition",0],["However",1],["In contrast",1],["Therefore",2],["Consequently",2],["Initially",3],["Subsequently",3],["Meanwhile",3]],"Likewise = similitude ; overall = conclusion.");
+FILL('anglais','a4',"Complete the paragraph with linkers.","⟨1⟩, I was afraid of using AI for my studies. ⟨2⟩, I realised it could help me organise my work. ⟨3⟩, it helps me check my grammar. ⟨4⟩, it sometimes gives wrong information. ⟨5⟩, I always check its answers. ⟨6⟩, AI is a useful tool if you use it critically.",[["Initially","Overall","Likewise"],["Subsequently","However","Moreover"],["Furthermore","In contrast","Meanwhile"],["However","Therefore","Likewise"],["Therefore","Initially","Meanwhile"],["Overall","Subsequently","In addition"]],"Ordre → ajout → opposition → conséquence → conclusion.");
+TYPE('anglais','a4',"Write the linker that means « as a result » and starts with C.","⟨1⟩, the project was cancelled.",["Consequently"],"Consequently = therefore.");
+TYPE('anglais','a4',"Write the linker that means « in the same way ».","Teachers must listen to students. ⟨1⟩, managers must listen to employees.",["Likewise"],"Likewise.");
+
+// ---------- Conditionals ----------
+Q('anglais','a5',"Conditional 1 is used for…",["real, possible situations in the present or future","imaginary present situations","past situations that did not happen","general truths only"],"If + present, will + verb.");
+Q('anglais','a5',"Conditional 2 is used for…",["unreal or imaginary present situations","real future situations","past regrets","orders"],"If + past simple, would + verb.");
+Q('anglais','a5',"Conditional 3 is used for…",["unreal past situations (things that did not happen)","real present situations","future plans","habits"],"If + had + V3, would have + V3.");
+Q('anglais','a5',"If I … €20, I will buy a pizza.",["have","had","had had","will have"],"C1 : présent après if.");
+Q('anglais','a5',"If I had €20,000, I … a pizzeria.",["would buy","will buy","would have bought","buy"],"C2 : would + verbe.");
+Q('anglais','a5',"If I had had €40,000 last year, I … a pizza chain.",["would have bought","would buy","will buy","had bought"],"C3 : would have + participe passé.");
+Q('anglais','a5',"If the team … better, the project wouldn't have failed.",["had communicated","communicated","would communicate","communicates"],"C3 : had + V3 dans la if-clause.");
+Q('anglais','a5',"If I … you, I would talk to the manager.",["were","am","will be","had been"],"C2 : If I were you.");
+Q('anglais','a5',"If it rains tomorrow, we … the meeting online.",["will have","would have","had","would have had"],"C1 : événement possible.");
+Q('anglais','a5',"If AI replaced all teachers, students … human contact.",["would lose","will lose","lose","would have lost"],"C2 : situation imaginaire.");
+Q('anglais','a5',"Conditionals : which sentence is CORRECT?",["If I had known, I would have helped you.","If I would have known, I would have helped you.","If I knew, I would have help you.","If I will know, I will help you."],"Jamais would dans la if-clause.");
+Q('anglais','a5',"Conditional 1 : which sentence is CORRECT?",["If you study, you will pass.","If you will study, you will pass.","If you studied, you will pass.","If you study, you would have passed."],"C1 : présent + will.");
+Q('anglais','a5',"« She didn't study, so she failed. » → Conditional 3 :",["If she had studied, she wouldn't have failed.","If she studied, she wouldn't fail.","If she has studied, she won't fail.","If she had studied, she would have failed."],"On inverse le positif et le négatif.");
+Q('anglais','a5',"« I don't have time, so I can't help you. » → Conditional 2 :",["If I had time, I could help you.","If I have time, I will help you.","If I had had time, I would have helped you.","If I would have time, I could help you."],"Présent irréel → C2 (could = would be able to).");
+Q('anglais','a5',"What is the past participle (V3) of « buy »?",["bought","buyed","brought","buying"],"buy – bought – bought.");
+SORT('anglais','a5',"Which conditional?",["Conditional 1","Conditional 2","Conditional 3"],[["If I have €20, I will buy a pizza.",0],["If you use AI wisely, it will save you time.",0],["If I had €20,000, I would buy a pizzeria.",1],["If I were the manager, I would fire the bully.",1],["If I had had €40,000, I would have bought a pizza chain.",2],["If they had cooperated, they would have won.",2]],"C1 : present / will ; C2 : past / would ; C3 : had + V3 / would have + V3.");
+TYPE('anglais','a5',"Conditional 1 : put the verb in brackets in the correct form.","If the team ⟨1⟩ (work) together, it will finish on time.",["works"],"If + present simple (3ᵉ personne : -s).");
+TYPE('anglais','a5',"Conditional 1 : put the verb in brackets in the correct form.","If you ask him, he ⟨1⟩ (help) you.",["will help","'ll help"],"will + verbe.");
+TYPE('anglais','a5',"Conditional 2 : put the verb in brackets in the correct form.","If I ⟨1⟩ (have) more money, I would travel around the world.",["had"],"If + past simple.");
+TYPE('anglais','a5',"Conditional 2 : put the verb in brackets in the correct form.","If AI did all our homework, we ⟨1⟩ (not learn) anything.",["would not learn","wouldn't learn"],"would + verbe ; négatif : wouldn't.");
+TYPE('anglais','a5',"Conditional 3 : put the verb in brackets in the correct form.","If they ⟨1⟩ (listen) to the manager, they would have avoided the problem.",["had listened","'d listened"],"If + had + V3.");
+TYPE('anglais','a5',"Conditional 3 : put the verb in brackets in the correct form.","If she had left earlier, she ⟨1⟩ (not miss) the train.",["would not have missed","wouldn't have missed"],"would have + V3 ; négatif : wouldn't have.");
+TYPE('anglais','a5',"Conditional 3 : put the verb in brackets in the correct form.","If I ⟨1⟩ (know) about the meeting, I would have come.",["had known","'d known"],"know – knew – known.");
+TYPE('anglais','a5',"Conditional 2 : put the verb in brackets in the correct form.","If I ⟨1⟩ (be) you, I would accept the offer.",["were","was"],"If I were you (was est accepté à l'oral).");
+FILL('anglais','a5',"Complete the three formulas.","Conditional 1 : If + ⟨1⟩, WILL + verb\nConditional 2 : If + ⟨2⟩, WOULD + verb\nConditional 3 : If + HAD + V3, ⟨3⟩ + V3",[["present simple","past simple","had + V3"],["past simple","present simple","would"],["would have","will have","would"]],"Les formules de la Task 7.");
+
+// ---------- Gerund and infinitive ----------
+Q('anglais','a6',"He admitted … the money.",["taking","to take","take","to taking"],"admit + -ing.");
+Q('anglais','a6',"We can't afford … this client.",["to lose","losing","lose","to losing"],"afford + to.");
+Q('anglais','a6',"I look forward to … from you.",["hearing","hear","to hear","heard"],"look forward TO + -ing : « to » est une préposition.");
+Q('anglais','a6',"She avoided … the bad apple.",["criticising","to criticise","criticise","to criticising"],"avoid + -ing.");
+Q('anglais','a6',"They decided … AI in their project.",["to use","using","use","to using"],"decide + to.");
+Q('anglais','a6',"The manager persuaded him … the team.",["to join","joining","join","to joining"],"persuade someone + to.");
+Q('anglais','a6',"Do you mind … the window?",["opening","to open","open","to opening"],"mind + -ing.");
+Q('anglais','a6',"He insists on … everything his way.",["doing","to do","do","to doing"],"insist ON + -ing.");
+Q('anglais','a6',"The team failed … the deadline.",["to meet","meeting","meet","to meeting"],"fail + to.");
+Q('anglais','a6',"She suggested … a meeting on Monday.",["having","to have","have","to having"],"suggest + -ing.");
+Q('anglais','a6',"AI enables us … time.",["to save","saving","save","to saving"],"enable someone + to.");
+Q('anglais','a6',"I can't help … when he talks.",["laughing","to laugh","laugh","to laughing"],"can't help + -ing.");
+Q('anglais','a6',"He pretended … busy.",["to be","being","be","to being"],"pretend + to.");
+Q('anglais','a6',"They succeeded in … the project.",["finishing","to finish","finish","finished"],"succeed IN + -ing.");
+Q('anglais','a6',"« suggest » : which sentence is CORRECT?",["She suggested working together.","She suggested us to work together.","She suggested to work together.","She suggested work together."],"suggest + -ing (ou suggest that we work).");
+Q('anglais','a6',"« encourage » : which sentence is CORRECT?",["They encouraged me to apply.","They encouraged me applying.","They encouraged to me apply.","They encouraged me apply."],"encourage someone + to.");
+SORT('anglais','a6',"Gerund (-ing) or infinitive (to do)?",["+ gerund (doing)","+ infinitive (to do)"],[["admit",0],["avoid",0],["consider",0],["deny",0],["mind",0],["resist",0],["agree",1],["afford",1],["decide",1],["fail",1],["pretend",1],["strive",1]],"Liste de la Task 8.");
+SORT('anglais','a6',"Gerund (-ing) or infinitive (to do)?",["+ gerund (doing)","+ infinitive (to do)"],[["look forward to",0],["insist on",0],["give up",0],["feel like",0],["be responsible for",0],["claim",1],["decline",1],["demand",1],["expect",1],["aim",1]],"Après une préposition : toujours -ing.");
+FILL('anglais','a6',"Choose the correct form.","The job involves ⟨1⟩ a lot.\nWe aim ⟨2⟩ by Friday.\nI can't stand ⟨3⟩ for the bus.\nThe rules permit students ⟨4⟩ their notes.\nHe denied ⟨5⟩ the report.\nThe teacher urged us ⟨6⟩ every day.",[["travelling","to travel"],["to finish","finishing"],["waiting","to wait"],["to use","using"],["copying","to copy"],["to revise","revising"]],"involve, can't stand, deny + -ing ; aim, permit someone, urge someone + to.");
+FILL('anglais','a6',"Choose the correct form.","I appreciate ⟨1⟩ with you.\nThey agreed ⟨2⟩ us.\nShe is responsible for ⟨3⟩ the meetings.\nHe couldn't resist ⟨4⟩ his phone.\nThey forced him ⟨5⟩.\nCarry on ⟨6⟩, please.",[["working","to work"],["to help","helping"],["organising","to organise"],["checking","to check"],["to leave","leaving"],["working","to work"]],"Task 8.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","We are considering ⟨1⟩ (use) AI tools.",["using"],"consider + -ing.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","She chose ⟨1⟩ (work) alone.",["to work"],"choose + to.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","He gave up ⟨1⟩ (smoke).",["smoking"],"give up + -ing.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","I don't recollect ⟨1⟩ (sign) this contract.",["signing"],"recollect + -ing.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","They demanded ⟨1⟩ (see) the manager.",["to see"],"demand + to.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","I feel like ⟨1⟩ (go) out tonight.",["going"],"feel like + -ing.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","He declined ⟨1⟩ (comment).",["to comment"],"decline + to.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","She resents ⟨1⟩ (do) all the work.",["doing"],"resent + -ing.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","We strive ⟨1⟩ (improve) every day.",["to improve"],"strive + to.");
+TYPE('anglais','a6',"Put the verb in brackets in the correct form.","My parents allowed me ⟨1⟩ (study) abroad.",["to study"],"allow someone + to.");
+
+// ---------- Open questions (rédaction) ----------
+E('anglais','a7',"Do you think teamwork is always more effective than working alone? Justify your opinion.",
+ ["Opinion clairement donnée (In my opinion…)","Argument pour : plus d'idées, compétences complémentaires, motivation (exemple)","Nuance : conflits, bad apples, temps perdu, certaines tâches se font mieux seul","Utilisation de linkers (Firstly, Furthermore, However, Overall)","Conclusion qui répond à la question"],3,
+ "In my opinion, teamwork is usually more effective than working alone, but not always.\n\nFirstly, a team brings together different skills and ideas. For instance, in a university project, one student can do the research while another designs the presentation. As the proverb says, « When spiders unite, they can tie down a lion. » Furthermore, working with others keeps us motivated and helps us learn from each other.\n\nHowever, teamwork can also fail. If one member is a « bad apple », a slacker or a bully, the whole group can perform 30–40% worse. Moreover, some tasks, like writing a personal essay, require concentration and are done better alone.\n\nOverall, teamwork is more effective when the members trust each other and share the same goal. Therefore, I believe it is the best choice for complex projects, as long as the team is well organised.",
+ "Structure : opinion → 2 arguments + exemple → nuance → conclusion. Placer un proverbe et un fait du texte (30–40 %) fait bonne impression.");
+E('anglais','a7',"What would you do if your team had a « bad apple »? Explain and justify.",
+ ["Identifier le type de bad apple (slacker, naysayer, bully)","Proposer une action : parler en privé, clarifier les rôles, fixer des règles","Utiliser un conditionnel (If I were…, I would…)","Expliquer pourquoi il faut agir vite (group dynamics, 30–40 % worse)","Prévoir une solution si rien ne change (en parler au professeur / manager)"],3,
+ "If my team had a « bad apple », I would act quickly, because research shows that one negative member can make a group perform 30–40% worse.\n\nFirstly, I would talk to this person in private to understand the problem. A slacker may simply be unmotivated or overloaded. Secondly, I would clarify everybody's role and set clear deadlines, so that each member is responsible for completing a specific task. If the person were a naysayer, I would encourage him or her to propose constructive ideas instead of only criticising.\n\nHowever, if nothing changed, I would inform the teacher or the manager. Avoiding the problem would only damage the group dynamics.\n\nOverall, dealing with a bad apple requires communication and firmness. As the saying goes, « One bad apple spoils the barrel », so the team must not ignore it.",
+ "Conditionnel 2 tout au long (If my team had…, I would…) : c'est aussi un point de grammaire du test.");
+E('anglais','a7',"Will artificial intelligence replace human workers? Give your opinion.",
+ ["Opinion claire","Argument : l'IA automatise les tâches répétitives (exemples : chatbots, traduction, tri de données)","Contre-argument : créativité, empathie, esprit critique restent humains ; nouveaux métiers créés","Linkers d'opposition et de conclusion","Conclusion nuancée : l'IA transforme plus qu'elle ne remplace"],3,
+ "In my opinion, artificial intelligence will not completely replace human workers, but it will deeply change their jobs.\n\nOn the one hand, AI can already automate many repetitive tasks. For example, chatbots answer customers 24 hours a day, and AI tools can translate documents or analyse data in seconds. Consequently, some jobs, such as data entry, may disappear.\n\nOn the other hand, AI cannot replace human creativity, empathy and critical thinking. A nurse, a teacher or a manager needs to understand people and make ethical decisions. Moreover, AI creates new jobs, for instance in data science and AI ethics. Furthermore, AI makes mistakes, so humans must check its results.\n\nOverall, I believe AI will work with humans rather than replace them. Therefore, workers should learn to use these tools instead of fearing them.",
+ "Bonne utilisation de on the one hand / on the other hand, consequently, moreover, overall.");
+E('anglais','a7',"Should students be allowed to use AI tools such as ChatGPT for their studies? Justify your answer.",
+ ["Opinion claire (oui, avec des règles / non)","Avantages : explications, organisation, correction de la langue, gain de temps","Risques : triche, plagiat, dépendance, erreurs, perte d'esprit critique","Proposition de règles (citer l'outil, vérifier, ne pas copier)","Conclusion"],3,
+ "In my opinion, students should be allowed to use AI tools, but only with clear rules.\n\nFirstly, AI can be an excellent tutor. It can explain a difficult concept in simple words, help us plan our revision or correct our grammar. In addition, it saves time on repetitive tasks, which enables students to focus on understanding.\n\nHowever, AI also has serious risks. If students copied answers from ChatGPT, they would not learn anything, and it would be cheating. Moreover, AI sometimes gives wrong information, so students who rely on it too much may lose their critical thinking.\n\nTherefore, universities should allow AI but require students to check its answers, to mention when they use it and never to copy it word for word. Overall, AI is a useful tool if we use it to learn, not to avoid learning.",
+ "Gerund / infinitive utilisés : enables students to focus, require students to check, avoid learning.");
+E('anglais','a7',"Can AI help people cooperate better in a team? Give examples.",
+ ["Opinion","Exemples d'aide : outils de planification, traduction, résumés de réunions, partage de documents","Limites : moins de contact humain, dépendance, données personnelles","Linkers","Conclusion : l'IA facilite la coopération mais ne remplace pas la confiance"],3,
+ "I strongly believe that AI can help teams cooperate better, as long as it does not replace human communication.\n\nFirstly, AI tools make organisation easier. For example, they can summarise a meeting, create a schedule or divide the workload between members. Furthermore, automatic translation enables international teams to understand each other. Consequently, the team saves time and avoids misunderstandings.\n\nHowever, cooperation is based on trust and mutual respect, which AI cannot create. If team members only communicated through tools, they would lose the human contact that motivates a group. In addition, sharing data with AI tools raises privacy issues.\n\nOverall, AI is a helpful assistant for teamwork, but the team spirit still depends on the people. As the proverb says, « A fish rots from the head down »: good leadership remains essential.",
+ "Lien entre les deux thèmes du cours : cooperation + AI.");
+E('anglais','a7',"What are the main qualities of a good team player? Justify with examples.",
+ ["Opinion / liste de qualités","Communication, écoute, respect","Fiabilité : faire sa part, respecter les délais","Esprit constructif : proposer des idées (contraire du naysayer)","Exemple personnel + conclusion"],3,
+ "In my opinion, a good team player has three main qualities: good communication, reliability and a constructive attitude.\n\nFirstly, a team player listens to others and expresses ideas clearly. For instance, during a group project, he or she shares information instead of keeping it. Secondly, a good team member is reliable: he or she completes the assigned task and meets the deadlines. In contrast, a slacker refuses to contribute any effort and damages the group.\n\nMoreover, a team player criticises ideas only when proposing constructive solutions, unlike a naysayer. Finally, he or she accepts that small conflicts are normal: « Rats do not dance together without bumping tails ».\n\nOverall, being a good team player is not about being the best. As the proverb says, « The best horse does not always make the best team ».",
+ "Réutilise les collocations du texte (complete the assigned task, refuse to contribute any effort, constructive ideas).");
+
 var FICHE_PAGES = {"fiches/Fiche_diagrammes_UML_chapitre3.pdf": {"dir": "fiches/img/Fiche_diagrammes_UML_chapitre3", "pages": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg"]}, "fiches/Fiche_revision_Communication_4_Business.pdf": {"dir": "fiches/img/Fiche_revision_Communication_4_Business", "pages": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"]}, "fiches/Fiche_revision_Outils_ingenierie_besoins.pdf": {"dir": "fiches/img/Fiche_revision_Outils_ingenierie_besoins", "pages": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}};
 
 QUESTIONS.forEach(function(q){ if (q.prof && !q.notes && NOTES[q.src]) q.notes = NOTES[q.src]; });
@@ -9382,7 +9856,7 @@ function answerBlock(q) {
   if (q.t === 'order') return codeBlock(q.lines.join('\n'), q);
   if (q.t === 'diag') { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; return f; }
   if (q.t === 'sort') { const ul = el('ul', 'anslist'); q.items.forEach(x => ul.append(el('li', null, x.t + ' → ' + q.buckets[x.b]))); return ul; }
-  if (q.t === 'type') { const w = el('div'); if (q.code) w.append(codeBlock(q.code.replace(/⟨1⟩/g, q.ans[0]))); else w.append(codeBlock(q.ans[0])); return w; }
+  if (q.t === 'type') { const w = el('div'); if (q.code) w.append(codeBlock(q.code.replace(/⟨1⟩/g, q.ans[0]), q)); else w.append(codeBlock(q.ans[0], q)); return w; }
   if (q.t === 'multi') { const ul = el('ul', 'anslist'); q.good.forEach(i => ul.append(el('li', null, q.o[i]))); const w = el('div'); w.append(el('span', 'sub', q.good.length === 1 ? 'Seule bonne réponse :' : 'Bonnes réponses :')); w.append(ul); return w; }
   if (q.t === 'open') { const p = el('p', null, '→ ' + q.o[0]); p.style.color = 'var(--ok)'; return p; }
   const ul = el('ul', 'anslist'); q.o.forEach(t => ul.append(el('li', null, t)));
@@ -9846,26 +10320,28 @@ function vOrder(m) {
 }
 
 // 3. Écrire soi-même la ligne de code
+const normTxt = s => String(s || '').toLowerCase().replace(/[‘’`]/g, "'").replace(/[“”«»]/g, '"').replace(/[.!?;,]+\s*$/, '').replace(/\s+/g, ' ').trim();
 const normCode = s => String(s || '').replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, '').replace(/;+$/, '');
 function vType(m) {
-  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
-  qHeader(m, q, 'Écris le code');
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam, tx = isTxt(q);
+  qHeader(m, q, tx ? 'Écris la réponse' : 'Écris le code');
   m.append(el('div', 'qtext', q.q)); figOf(m, q);
-  if (q.code) m.append(codeBlock(q.code.replace(/⟨1⟩/g, '▢▢▢')));
-  const inp = el('textarea', 'answer mono'); inp.rows = 2; inp.id = 'type-' + quiz.i;
+  if (q.code) m.append(codeBlock(q.code.replace(/⟨1⟩/g, '▢▢▢'), q));
+  const inp = el('textarea', tx ? 'answer' : 'answer mono'); inp.rows = 2; inp.id = 'type-' + quiz.i;
   inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false;
-  inp.placeholder = 'Écris ici ce qui remplace ▢▢▢'; inp.value = it.typed || ''; inp.oninput = () => { it.typed = inp.value; chk && (chk.disabled = !inp.value.trim()); };
+  inp.placeholder = q.code ? 'Écris ici ce qui remplace ▢▢▢' : 'Écris ta réponse ici'; inp.value = it.typed || ''; inp.oninput = () => { it.typed = inp.value; chk && (chk.disabled = !inp.value.trim()); };
   if (done) inp.disabled = true;
   m.append(inp);
   let chk = null;
   if (!done) {
     if (q.hint) { const hb = el('button', 'link', it.showHint ? 'Indice : ' + q.hint : 'Voir un indice'); hb.onclick = () => { it.showHint = true; render(); }; m.append(hb); }
     chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = !(it.typed || '').trim();
-    chk.onclick = () => { it.ok = q.ans.some(a => normCode(a) === normCode(it.typed)); record(q, it.ok); render(); };
+    const nrm = tx ? normTxt : normCode;
+    chk.onclick = () => { it.ok = q.ans.some(a => nrm(a) === nrm(it.typed)); record(q, it.ok); render(); };
     m.append(chk);
   } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
   if (reveal) {
-    const w = el('div'); w.append(el('p', 'sub', it.ok ? 'Réponse attendue :' : 'Une réponse correcte :')); w.append(codeBlock(q.ans[0]));
+    const w = el('div'); w.append(el('p', 'sub', it.ok ? 'Réponse attendue :' : 'Une réponse correcte :')); w.append(codeBlock(q.ans[0], q));
     if (!it.ok) { const eq = el('button', 'btn ghost small', 'Ma réponse était équivalente : la compter juste'); eq.onclick = () => { it.ok = true; record(q, true); render(); }; w.append(eq); }
     verdictBox(m, it.ok, it.ok ? 'Exact !' : 'Pas exactement', q, w);
   }

@@ -560,7 +560,7 @@ function answerBlock(q) {
   if (q.t === 'order') return codeBlock(q.lines.join('\n'), q);
   if (q.t === 'diag') { const f = el('div', 'fig'); f.innerHTML = FIGS[q.fig]; return f; }
   if (q.t === 'sort') { const ul = el('ul', 'anslist'); q.items.forEach(x => ul.append(el('li', null, x.t + ' → ' + q.buckets[x.b]))); return ul; }
-  if (q.t === 'type') { const w = el('div'); if (q.code) w.append(codeBlock(q.code.replace(/⟨1⟩/g, q.ans[0]))); else w.append(codeBlock(q.ans[0])); return w; }
+  if (q.t === 'type') { const w = el('div'); if (q.code) w.append(codeBlock(q.code.replace(/⟨1⟩/g, q.ans[0]), q)); else w.append(codeBlock(q.ans[0], q)); return w; }
   if (q.t === 'multi') { const ul = el('ul', 'anslist'); q.good.forEach(i => ul.append(el('li', null, q.o[i]))); const w = el('div'); w.append(el('span', 'sub', q.good.length === 1 ? 'Seule bonne réponse :' : 'Bonnes réponses :')); w.append(ul); return w; }
   if (q.t === 'open') { const p = el('p', null, '→ ' + q.o[0]); p.style.color = 'var(--ok)'; return p; }
   const ul = el('ul', 'anslist'); q.o.forEach(t => ul.append(el('li', null, t)));
@@ -1024,26 +1024,28 @@ function vOrder(m) {
 }
 
 // 3. Écrire soi-même la ligne de code
+const normTxt = s => String(s || '').toLowerCase().replace(/[‘’`]/g, "'").replace(/[“”«»]/g, '"').replace(/[.!?;,]+\s*$/, '').replace(/\s+/g, ' ').trim();
 const normCode = s => String(s || '').replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, '').replace(/;+$/, '');
 function vType(m) {
-  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam;
-  qHeader(m, q, 'Écris le code');
+  const it = quiz.items[quiz.i], q = it.q, done = it.ok !== undefined, reveal = done && !quiz.exam, tx = isTxt(q);
+  qHeader(m, q, tx ? 'Écris la réponse' : 'Écris le code');
   m.append(el('div', 'qtext', q.q)); figOf(m, q);
-  if (q.code) m.append(codeBlock(q.code.replace(/⟨1⟩/g, '▢▢▢')));
-  const inp = el('textarea', 'answer mono'); inp.rows = 2; inp.id = 'type-' + quiz.i;
+  if (q.code) m.append(codeBlock(q.code.replace(/⟨1⟩/g, '▢▢▢'), q));
+  const inp = el('textarea', tx ? 'answer' : 'answer mono'); inp.rows = 2; inp.id = 'type-' + quiz.i;
   inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false;
-  inp.placeholder = 'Écris ici ce qui remplace ▢▢▢'; inp.value = it.typed || ''; inp.oninput = () => { it.typed = inp.value; chk && (chk.disabled = !inp.value.trim()); };
+  inp.placeholder = q.code ? 'Écris ici ce qui remplace ▢▢▢' : 'Écris ta réponse ici'; inp.value = it.typed || ''; inp.oninput = () => { it.typed = inp.value; chk && (chk.disabled = !inp.value.trim()); };
   if (done) inp.disabled = true;
   m.append(inp);
   let chk = null;
   if (!done) {
     if (q.hint) { const hb = el('button', 'link', it.showHint ? 'Indice : ' + q.hint : 'Voir un indice'); hb.onclick = () => { it.showHint = true; render(); }; m.append(hb); }
     chk = el('button', 'btn', 'Vérifier'); chk.style.marginTop = '12px'; chk.disabled = !(it.typed || '').trim();
-    chk.onclick = () => { it.ok = q.ans.some(a => normCode(a) === normCode(it.typed)); record(q, it.ok); render(); };
+    const nrm = tx ? normTxt : normCode;
+    chk.onclick = () => { it.ok = q.ans.some(a => nrm(a) === nrm(it.typed)); record(q, it.ok); render(); };
     m.append(chk);
   } else if (quiz.exam) m.append(el('p', 'sub', 'Réponse enregistrée.'));
   if (reveal) {
-    const w = el('div'); w.append(el('p', 'sub', it.ok ? 'Réponse attendue :' : 'Une réponse correcte :')); w.append(codeBlock(q.ans[0]));
+    const w = el('div'); w.append(el('p', 'sub', it.ok ? 'Réponse attendue :' : 'Une réponse correcte :')); w.append(codeBlock(q.ans[0], q));
     if (!it.ok) { const eq = el('button', 'btn ghost small', 'Ma réponse était équivalente : la compter juste'); eq.onclick = () => { it.ok = true; record(q, true); render(); }; w.append(eq); }
     verdictBox(m, it.ok, it.ok ? 'Exact !' : 'Pas exactement', q, w);
   }
