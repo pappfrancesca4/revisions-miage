@@ -10773,13 +10773,16 @@ function vQuiz(m) {
       b.disabled = true;
       if (oi === q.a) b.classList.add('ok'); else if (oi === it.pick) b.classList.add('ko'); else b.classList.add('dim');
       if (q.notes && q.notes[oi]) T.append(el('span', 'note', q.notes[oi]));
-    } else if (answered) { b.disabled = true; if (oi === it.pick) b.style.borderColor = 'var(--accent)'; }
-    else b.onclick = () => { it.pick = oi; record(q, oi === q.a); render(); };
+    } else if (answered && !quiz.exam) { b.disabled = true; if (oi === it.pick) b.style.borderColor = 'var(--accent)'; }
+    else {
+      if (oi === it.pick) { b.style.borderColor = 'var(--accent)'; b.classList.add('picked'); }
+      b.onclick = () => { it.pick = oi; if (quiz.exam) it.deferred = true; else record(q, oi === q.a); render(); };
+    }
     opts.append(b);
   });
   m.append(opts);
-  if (!answered && negOn()) { const sk = el('button', 'btn ghost skip', 'Je ne sais pas (0 point, pas de points négatifs)'); sk.onclick = () => { it.pick = -1; record(q, false); render(); }; m.append(sk); }
-  else if (it.pick === -1) m.append(el('p', 'sub', quiz.exam ? 'Question passée : 0 point.' : ''));
+  if ((!answered || quiz.exam) && negOn()) { const sk = el('button', 'btn ghost skip' + (it.pick === -1 ? ' picked' : ''), it.pick === -1 ? 'Question passée (0 point) · choisis une réponse pour changer' : 'Je ne sais pas (0 point, pas de points négatifs)'); sk.onclick = () => { it.pick = -1; if (quiz.exam) it.deferred = true; else record(q, false); render(); }; m.append(sk); }
+  if (quiz.exam && answered) m.append(el('p', 'sub', 'Tu peux changer ta réponse jusqu\'à la fin du QCM.'));
   if (reveal) {
     const good = it.pick === q.a, skipped = it.pick === -1;
     const v = el('div', 'verdict ' + (good ? 'good' : 'bad'));
@@ -10799,7 +10802,7 @@ function quizNav(m, nav, answered) {
   const last = quiz.i === quiz.items.length - 1;
   const nx = el('button', 'btn', last ? 'Voir mon score' : (quiz.items[quiz.i].q.t === 'info' ? 'Continuer' : 'Question suivante'));
   nx.disabled = !answered;
-  nx.onclick = () => { if (last) { if (quiz.lesson) { device.lessons = Object.assign({}, device.lessons, { [quiz.lesson]: true }); saveDevice(); } quiz.items = quiz.items.filter(x => x.q.t !== 'info'); history = history.filter(h => h.name !== 'quiz'); go({ name:'result' }, false); } else { quiz.i++; render(); window.scrollTo(0, 0); } };
+  nx.onclick = () => { if (last) { quiz.items.forEach(x => { if (x.deferred) { x.deferred = false; record(x.q, x.q.t === 'multi' ? x.ok === true : x.pick === x.q.a); } }); if (quiz.lesson) { device.lessons = Object.assign({}, device.lessons, { [quiz.lesson]: true }); saveDevice(); } quiz.items = quiz.items.filter(x => x.q.t !== 'info'); history = history.filter(h => h.name !== 'quiz'); go({ name:'result' }, false); } else { quiz.i++; render(); window.scrollTo(0, 0); } };
   nav.append(nx); m.append(nav);
 }
 // Cartes « Citez… » et questions ouvertes
@@ -10923,13 +10926,14 @@ function vMulti(m) {
       if (right) b.classList.add('ok'); else if (it.sel[oi]) b.classList.add('ko'); else b.classList.add('dim');
       const tag = right ? (it.sel[oi] ? 'Vrai, bien coché' : 'Vrai : il fallait la cocher') : (it.sel[oi] ? 'Faux : il ne fallait pas la cocher' : 'Faux, bien laissée');
       const note = el('span', 'note'); note.append(el('b', null, tag)); if (q.notes && q.notes[oi]) note.append(document.createTextNode(' · ' + q.notes[oi])); T.append(note);
-    } else if (done) b.disabled = true;
-    else b.onclick = () => { it.sel[oi] = !it.sel[oi]; render(); };
+    } else if (done && !quiz.exam) b.disabled = true;
+    else b.onclick = () => { it.sel[oi] = !it.sel[oi]; if (quiz.exam) { it.ok = it.sel.some(Boolean) ? q.o.every((_, i) => it.sel[i] === q.good.includes(i)) : undefined; it.deferred = true; } render(); };
     opts.append(b);
   });
   m.append(opts);
   const nav = el('div', 'qnav');
-  if (!done) {
+  if (quiz.exam) m.append(el('p', 'sub', 'Coche toutes les bonnes réponses. Tu peux modifier jusqu\'à la fin du QCM.'));
+  if (!done && !quiz.exam) {
     const v = el('button', 'btn', 'Valider');
     v.disabled = !it.sel.some(Boolean);
     v.onclick = () => { it.ok = q.o.every((_, i) => it.sel[i] === q.good.includes(i)); record(q, it.ok); render(); };
@@ -10947,7 +10951,7 @@ function vMulti(m) {
     m.append(vd);
   }
   if (quiz.i > 0) { const p = el('button', 'btn ghost', '‹'); p.style.flex = '0 0 64px'; p.onclick = () => { quiz.i--; render(); }; nav.append(p); }
-  quizNav(m, nav, true);
+  quizNav(m, nav, done);
 }
 function answerBlock(q) {
   if (q.t === 'fill') { let k = 0; return codeBlock(q.code.replace(/⟨(\d+)⟩/g, (_, i) => q.blanks[+i - 1].a), q); }
