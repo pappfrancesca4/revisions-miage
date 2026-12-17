@@ -2,6 +2,7 @@
 (function(){
 const S = SUBJECTS.find(s => s.id === 'proba');
 S.profLabel = 'QCM du prof · 1er QCM (probas)';
+S.fichesPlus = (S.fichesPlus || []).concat([{ label:'Fiche de révision 3ᵉ QCM (PDF)', sub:'Toutes les formules et les pièges : corrélation, ACP, régression, ML, TD4-TD5', href:'fiches/Fiche_revision_Maths_QCM3.pdf' }]);
 const tagLast = t => { QUESTIONS[QUESTIONS.length - 1].tag = t; };
 const R1 = (c, q, o, e) => { Q('proba', c, q, o, e); tagLast('qcm2vrai'); };
 const RM = (c, q, o, good, e) => { M('proba', c, q, o, good, e); tagLast('qcm2vrai'); };
