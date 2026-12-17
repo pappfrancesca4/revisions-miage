@@ -1,12 +1,13 @@
 // Vrai QCM 2 (statistiques inférentielles, 23 questions) + TD5 Régression (chapitre + questions)
 (function(){
 const S = SUBJECTS.find(s => s.id === 'proba');
+S.profLabel = 'QCM du prof · 1er QCM (probas)';
 const tagLast = t => { QUESTIONS[QUESTIONS.length - 1].tag = t; };
 const R1 = (c, q, o, e) => { Q('proba', c, q, o, e); tagLast('qcm2vrai'); };
 const RM = (c, q, o, good, e) => { M('proba', c, q, o, good, e); tagLast('qcm2vrai'); };
 const VF = (c, q, vrai, e) => R1(c, q, vrai ? ['Vrai', 'Faux'] : ['Faux', 'Vrai'], e);
 
-S.blancs = [{ icon:'star', label:'Le vrai QCM 2', sub:'Les 23 questions du QCM 2 (estimation, IC, tests, R), dans l\'ordre', opts:{ tag:'qcm2vrai', ordered:true, exam:true } }].concat(S.blancs || []);
+S.blancs = [{ icon:'star', label:'QCM du prof · 2ᵉ QCM (stats)', sub:'Les 23 questions du 2ᵉ QCM (estimation, IC, tests, R), dans l\'ordre', opts:{ tag:'qcm2vrai', ordered:true, exam:true } }].concat(S.blancs || []);
 
 // ================= Vrai QCM 2 =================
 RM('p8',"Un intervalle de confiance à 95 % pour une différence de moyennes est [−1,2 ; 0,4]. Au seuil de 5 %, quelles conclusions sont compatibles avec cet intervalle ? (plusieurs réponses)",

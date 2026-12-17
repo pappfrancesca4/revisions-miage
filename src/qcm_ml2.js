@@ -5,8 +5,8 @@ const R = (c, q, o, e) => QT('qcm3vrai', c, q, o, e);
 const N = (c, q, o, e) => QT('qcm3s', c, q, o, e);
 const S = SUBJECTS.find(s => s.id === 'proba');
 S.blancs = (S.blancs || []).concat([
-  { icon:'star', label:'Le vrai QCM partie 3', sub:'Les questions du QCM d\'entraînement du prof, dans l\'ordre, corrigées', opts:{ tag:'qcm3vrai', ordered:true, exam:true } },
-  { icon:'clock', label:'QCM d\'entraînement partie 3', sub:'20 questions du même niveau, correction à la fin', opts:{ tag:'qcm3s', n:20, exam:true } },
+  { icon:'star', label:'QCM du prof · 3ᵉ QCM (entraînement)', sub:'Les 30 questions du « QCM sur la partie 3 » de l\'ENT, dans l\'ordre', opts:{ tag:'qcm3vrai', ordered:true, exam:true } },
+  { icon:'clock', label:'Entraînement 3ᵉ QCM (appli)', sub:'20 questions du même niveau créées pour l\'appli, correction à la fin', opts:{ tag:'qcm3s', n:20, exam:true } },
 ]);
 
 // ================= Le vrai QCM (partie 3) =================

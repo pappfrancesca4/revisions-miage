@@ -2569,8 +2569,8 @@ const R = (c, q, o, e) => QT('qcm3vrai', c, q, o, e);
 const N = (c, q, o, e) => QT('qcm3s', c, q, o, e);
 const S = SUBJECTS.find(s => s.id === 'proba');
 S.blancs = (S.blancs || []).concat([
-  { icon:'star', label:'Le vrai QCM partie 3', sub:'Les questions du QCM d\'entraînement du prof, dans l\'ordre, corrigées', opts:{ tag:'qcm3vrai', ordered:true, exam:true } },
-  { icon:'clock', label:'QCM d\'entraînement partie 3', sub:'20 questions du même niveau, correction à la fin', opts:{ tag:'qcm3s', n:20, exam:true } },
+  { icon:'star', label:'QCM du prof · 3ᵉ QCM (entraînement)', sub:'Les 30 questions du « QCM sur la partie 3 » de l\'ENT, dans l\'ordre', opts:{ tag:'qcm3vrai', ordered:true, exam:true } },
+  { icon:'clock', label:'Entraînement 3ᵉ QCM (appli)', sub:'20 questions du même niveau créées pour l\'appli, correction à la fin', opts:{ tag:'qcm3s', n:20, exam:true } },
 ]);
 
 // ================= Le vrai QCM (partie 3) =================
@@ -2818,12 +2818,13 @@ N('p16',"Un modèle a une erreur très faible sur les données d'apprentissage e
 // Vrai QCM 2 (statistiques inférentielles, 23 questions) + TD5 Régression (chapitre + questions)
 (function(){
 const S = SUBJECTS.find(s => s.id === 'proba');
+S.profLabel = 'QCM du prof · 1er QCM (probas)';
 const tagLast = t => { QUESTIONS[QUESTIONS.length - 1].tag = t; };
 const R1 = (c, q, o, e) => { Q('proba', c, q, o, e); tagLast('qcm2vrai'); };
 const RM = (c, q, o, good, e) => { M('proba', c, q, o, good, e); tagLast('qcm2vrai'); };
 const VF = (c, q, vrai, e) => R1(c, q, vrai ? ['Vrai', 'Faux'] : ['Faux', 'Vrai'], e);
 
-S.blancs = [{ icon:'star', label:'Le vrai QCM 2', sub:'Les 23 questions du QCM 2 (estimation, IC, tests, R), dans l\'ordre', opts:{ tag:'qcm2vrai', ordered:true, exam:true } }].concat(S.blancs || []);
+S.blancs = [{ icon:'star', label:'QCM du prof · 2ᵉ QCM (stats)', sub:'Les 23 questions du 2ᵉ QCM (estimation, IC, tests, R), dans l\'ordre', opts:{ tag:'qcm2vrai', ordered:true, exam:true } }].concat(S.blancs || []);
 
 // ================= Vrai QCM 2 =================
 RM('p8',"Un intervalle de confiance à 95 % pour une différence de moyennes est [−1,2 ; 0,4]. Au seuil de 5 %, quelles conclusions sont compatibles avec cet intervalle ? (plusieurs réponses)",
@@ -10558,7 +10559,7 @@ function vSubject(m) {
   const tile = (ic, t, s, fn) => { const b = el('button', 'tile'); b.innerHTML = '<div class="ic">' + ICON[ic] + '</div><b></b><span></span>'; b.querySelector('b').textContent = t; b.querySelector('span').textContent = s; b.onclick = fn; return b; };
   g.append(
     tile('book', 'Comprendre le cours', S.chapters.length + ' chapitres expliqués', () => go({ name:'courses' })),
-    prof ? tile('star', 'Questions du prof', prof + ' questions expliquées', () => startQuiz({ prof:'only' }, 'Questions du prof')) : tile('quiz', 'Tout réviser', qs.length + ' questions', () => startQuiz({}, 'Toutes les questions')),
+    prof ? (() => { const srcs = [...new Set(qs.filter(q => q.prof).map(q => String(q.src || '').split(' · ')[0]).filter(Boolean))]; const lab = S.profLabel || 'Questions du prof'; return tile('star', lab, prof + ' questions' + (srcs.length ? ' · ' + srcs.join(', ') : ' expliquées'), () => startQuiz({ prof:'only' }, lab)); })() : tile('quiz', 'Tout réviser', qs.length + ' questions', () => startQuiz({}, 'Toutes les questions')),
   );
   if (S.blancs) S.blancs.forEach(B => { const n = filterPool(B.opts).length; if (n) g.append(tile(B.icon, B.label, B.sub + ' · ' + n + ' dispo', () => startQuiz(B.opts, B.label))); });
   if (S.blancs) g.append(tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')));

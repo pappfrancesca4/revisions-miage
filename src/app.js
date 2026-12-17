@@ -164,7 +164,7 @@ function vSubject(m) {
   const tile = (ic, t, s, fn) => { const b = el('button', 'tile'); b.innerHTML = '<div class="ic">' + ICON[ic] + '</div><b></b><span></span>'; b.querySelector('b').textContent = t; b.querySelector('span').textContent = s; b.onclick = fn; return b; };
   g.append(
     tile('book', 'Comprendre le cours', S.chapters.length + ' chapitres expliqués', () => go({ name:'courses' })),
-    prof ? tile('star', 'Questions du prof', prof + ' questions expliquées', () => startQuiz({ prof:'only' }, 'Questions du prof')) : tile('quiz', 'Tout réviser', qs.length + ' questions', () => startQuiz({}, 'Toutes les questions')),
+    prof ? (() => { const srcs = [...new Set(qs.filter(q => q.prof).map(q => String(q.src || '').split(' · ')[0]).filter(Boolean))]; const lab = S.profLabel || 'Questions du prof'; return tile('star', lab, prof + ' questions' + (srcs.length ? ' · ' + srcs.join(', ') : ' expliquées'), () => startQuiz({ prof:'only' }, lab)); })() : tile('quiz', 'Tout réviser', qs.length + ' questions', () => startQuiz({}, 'Toutes les questions')),
   );
   if (S.blancs) S.blancs.forEach(B => { const n = filterPool(B.opts).length; if (n) g.append(tile(B.icon, B.label, B.sub + ' · ' + n + ' dispo', () => startQuiz(B.opts, B.label))); });
   if (S.blancs) g.append(tile('shuffle', 'Mélange rapide', '10 questions au hasard', () => startQuiz({ n:10 }, 'Mélange rapide')));
