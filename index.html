@@ -2632,6 +2632,10 @@ R('p16',"Dans le modèle de régression linéaire gaussien, que montre le dével
  ["Maximiser ℓ(Θ) revient exactement à minimiser (1/2) Σ (yᵢ − Xᵢ Θ)², la fonction de coût des moindres carrés.","Maximiser ℓ(Θ) revient à maximiser la somme des carrés des erreurs résiduelles.","L'estimateur du maximum de vraisemblance est toujours différent de celui des moindres carrés.","La log-vraisemblance ne dépend pas de Θ lorsque σ est connu."],
  "ℓ(Θ) = −(n/2) ln(2πσ²) − (1/(2σ²)) Σ (yᵢ − XᵢΘ)² : seul le second terme dépend de Θ, avec un signe moins.");
 
+R('p16',"Quelle tâche la régression logistique permet-elle de résoudre, et quelle fonction utilise-t-elle pour transformer ΘᵀX en probabilité ?",
+ ["Une tâche de classification supervisée (binaire), en utilisant la fonction sigmoïde S(t) = 1 / (1 + e^(−t)).","Une tâche de réduction de dimensionnalité, en utilisant la fonction exponentielle e^t.","Une tâche de clustering non supervisé, en utilisant la fonction valeur absolue |t|.","Une tâche de régression sur variable cible continue non bornée, en utilisant la fonction identité."],
+ "Malgré son nom, la régression logistique classe (Y = 0 ou 1). La sigmoïde envoie ΘᵀX dans ]0 ; 1[ : c'est une probabilité.");
+
 // ---- Vrai QCM partie 3 : questions 21 à 30 ----
 R('p16',"En régression logistique binaire (cible Y valant 0 ou 1), quelle loi suit la variable aléatoire conditionnelle Y | X ?",
  ["Une loi de Bernoulli de paramètre p = S(ΘᵀX), d'où P(Y=y | X; Θ) = S(ΘᵀX)^y (1 − S(ΘᵀX))^(1−y).","Une loi uniforme sur l'intervalle [0, 1].","Une loi normale de moyenne S(ΘᵀX) et de variance 1.","Une loi de Poisson de paramètre λ = S(ΘᵀX)."],
