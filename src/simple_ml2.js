@@ -4,6 +4,8 @@ const S = SUBJECTS.find(s => s.id === 'proba');
 const ch = id => S.chapters.find(c => c.id === id);
 
 // ======================= Fiche détaillée : Régression linéaire =======================
+const oldP15 = ch('p15').html, i8 = oldP15.indexOf('<h3>8. Exemple complet'), i9 = oldP15.indexOf('<h3>9.', i8);
+const exemple5 = (i8 >= 0 && i9 > i8) ? oldP15.slice(i8, i9).replace('<h3>8. Exemple complet (5 points)</h3>', '<h3>Exemple complet : tout calculer sur 5 points</h3>') : '';
 Object.assign(ch('p15'), { sub:'Moindres carrés, R², modèle simple, IC et tests, multiple, gradient, R', html:`
 <p class="lead">But : expliquer (et prédire) une variable <b>cible</b> Y par une ou plusieurs variables <b>explicatives</b> X avec un modèle <b>linéaire</b>. C'est de l'<b>apprentissage supervisé</b> : on connaît les vraies valeurs yᵢ des données d'entraînement.</p>
 
@@ -65,6 +67,7 @@ Prévisions ŷ = 1,9 ; 3,3 ; 4,7 ; 6,1. Résidus e = 0,1 ; −0,3 ; 0,3 ; −0,1
 <p>Même test pour β₀ (H₀ : β₀ = 0) avec T = B₀ / S_B₀. Équivalence : on rejette H₀ : β₁ = 0 au risque α ⇔ 0 n'est pas dans l'IC de β₁ au niveau 1 − α ⇔ p-value &lt; α.</p>
 <p><b>Prévision</b> : pour une nouvelle valeur x₀, on prédit ŷ₀ = β̂₀ + β̂₁x₀ (fiable surtout dans la plage des x observés).</p>
 
+${exemple5}
 <h3>4. Régression linéaire multiple</h3>
 <p>Plusieurs variables explicatives X₁, …, Xₚ, toujours <b>une seule cible</b> Y :</p>
 <div class="formula">Yᵢ = θ₀ + θ₁Xᵢ,₁ + θ₂Xᵢ,₂ + … + θₚXᵢ,ₚ + εᵢ &nbsp;&nbsp; εᵢ indépendantes ~ N(0, σ²)</div>
