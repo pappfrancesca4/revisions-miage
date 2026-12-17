@@ -140,3 +140,142 @@ SIMPLE.p17 = `
 <p><b>6 · Améliorer : la courbe.</b> Dans le TD, les erreurs sont plus grandes aux deux bouts : la relation n'est pas vraiment une droite. On ajoute un terme <b>taille²</b> pour obtenir une courbe (une parabole). Dans R on écrit <code>I(taille^2)</code>. C'est toujours <code>lm</code> qui calcule : on parle encore de modèle linéaire, car il est linéaire en ses coefficients β.</p>
 <p><b>Avec plusieurs variables</b> (exercice 2, prédire la moyenne avec les notes) : même lecture, une ligne de coefficients par variable ; <code>confint</code> donne leurs intervalles de confiance, <code>predict</code> fait une prédiction pour un nouvel étudiant.</p>`;
 })();
+
+// ================= Fiche complète : Régression linéaire (p15) =================
+(function(){
+const S = SUBJECTS.find(s => s.id === 'proba');
+Object.assign(S.chapters.find(c => c.id === 'p15'), { sub:'Moindres carrés, droite, résidus, R², modèle simple, variances, IC, tests, multiple, matrices, gradient, exemple complet', html:`
+<p class="lead">Objectif : <b>expliquer une variable Y (la cible) par une ou plusieurs variables X</b> avec une relation affine, puis savoir si ce modèle est fiable (intervalles de confiance, tests, R²). Diapos 58 à 83 du cours.</p>
+
+<h3>1. Ajustement linéaire : le problème</h3>
+<p>On cherche une fonction affine <b>Y = b₀ + b₁X</b>. En général, aucun (b₀, b₁) ne passe exactement par tous les points : on cherche la <b>meilleure approximation</b>.</p>
+<p><b>Méthode des moindres carrés</b> : pour chaque couple (b₀, b₁), on calcule la somme des carrés des écarts <b>verticaux</b> entre les points et la droite :</p>
+<div class="formula">d(b₀, b₁) = Σₖ (yₖ − b₀ − b₁xₖ)²</div>
+<p>Cette fonction a un <b>minimum global</b> en (β₀, β₁) : d(β₀, β₁) = min d(b₀, b₁). La droite <b>y = β₀ + β₁x</b> s'appelle la <b>droite de régression linéaire</b> (de Y en X).</p>
+<div class="def"><b>Vocabulaire ML</b> (apprentissage <b>supervisé</b>) : X = <b>features</b> / variables explicatives ; Y = <b>variable à expliquer / cible</b> ; Y = b₀ + b₁X = <b>modèle de régression linéaire</b> ; b₀, b₁ = <b>paramètres</b> à apprendre ; d(b₀, b₁) = <b>fonction de coût / de perte (loss function)</b> à minimiser ; (x₁, y₁), …, (xₙ, yₙ) = <b>données d'entraînement</b>.</div>
+
+<h3>2. Les formules de la droite</h3>
+<p>On annule les deux dérivées partielles de d : ∂d/∂b₀ = −2 Σ (yₖ − b₀ − b₁xₖ) = 0 et ∂d/∂b₁ = −2 Σ xₖ(yₖ − b₀ − b₁xₖ) = 0. On obtient :</p>
+<div class="formula">β₁ = Cov(X, Y) / σ²(X) = Σ (xᵢ − x̄)(yᵢ − ȳ) / Σ (xᵢ − x̄)² = r(X, Y) · σ(Y) / σ(X)</div>
+<div class="formula">β₀ = μ(Y) − β₁ μ(X) = ȳ − β₁ x̄</div>
+<ul>
+<li><b>β₁ = la pente</b> : quand X augmente de 1, Y augmente en moyenne de β₁. Elle a <b>le signe de la covariance</b> (et de r).</li>
+<li><b>β₀ = l'ordonnée à l'origine</b> (« intercept » dans R) : valeur prédite pour X = 0.</li>
+<li>La droite <b>passe par le centre de gravité</b> (x̄, ȳ) du nuage (car ȳ = β₀ + β₁x̄).</li>
+<li>Attention à l'ordre : la droite de Y en X (on divise par σ²(X)) n'est pas la même que celle de X en Y.</li>
+<li>Cov et σ² peuvent être pris tous les deux en 1/n ou tous les deux en 1/(n − 1) : le rapport ne change pas.</li>
+</ul>
+
+<h3>3. Valeurs prédites, résidus, qualité de l'ajustement</h3>
+<div class="tablewrap"><table><thead><tr><th>Notion</th><th>Formule</th><th>Propriété</th></tr></thead><tbody>
+<tr><td>Valeur prédite (ajustée)</td><td>ŷᵢ = β̂₀ + β̂₁xᵢ</td><td>moyenne des ŷᵢ = ȳ</td></tr>
+<tr><td>Résidu</td><td>eᵢ = yᵢ − ŷᵢ</td><td>Σ eᵢ = 0 et Σ eᵢxᵢ = 0</td></tr>
+<tr><td>Somme des carrés totale</td><td>SCT = Σ (yᵢ − ȳ)²</td><td>variabilité totale de Y</td></tr>
+<tr><td>Somme des carrés expliquée</td><td>SCE = Σ (ŷᵢ − ȳ)²</td><td>part expliquée par la droite</td></tr>
+<tr><td>Somme des carrés résiduelle</td><td>SCR = Σ eᵢ² = d(β₀, β₁)</td><td>ce qui reste (le minimum)</td></tr>
+<tr><td>Décomposition</td><td><b>SCT = SCE + SCR</b></td><td></td></tr>
+<tr><td>Coefficient de détermination</td><td><b>R² = SCE / SCT = 1 − SCR / SCT</b></td><td>entre 0 et 1 ; en simple, <b>R² = r²</b></td></tr>
+<tr><td>R² ajusté (p variables)</td><td>1 − (1 − R²)(n − 1)/(n − p − 1)</td><td>pour comparer des modèles</td></tr>
+</tbody></table></div>
+<p>R² = 0,8 : 80 % de la variabilité de Y est expliquée par X. Le coefficient de corrélation r mesure l'<b>opportunité</b> d'une régression linéaire : r proche de 0 ⇒ une droite n'explique presque rien.</p>
+
+<h3>4. Le modèle statistique de régression linéaire simple</h3>
+<p>On ne travaille plus sur toute la population mais sur un <b>échantillon</b> ((X₁, Y₁), …, (Xₙ, Yₙ)). On suppose :</p>
+<div class="formula">Yᵢ = β₀ + β₁Xᵢ + εᵢ &nbsp;&nbsp; i = 1, …, n</div>
+<ul>
+<li>β₀ et β₁ : <b>inconnus mais fixes</b> ;</li>
+<li>les εᵢ : <b>indépendantes</b>, de loi <b>normale centrée</b>, de <b>même variance</b> σ² inconnue : εᵢ ~ N(0, σ²). σ² s'appelle la <b>variance résiduelle</b>.</li>
+</ul>
+<p>Il faut donc : estimer β₀, β₁ et σ², leur trouver des intervalles de confiance, et faire des tests.</p>
+
+<h3>5. Les estimateurs</h3>
+<div class="tablewrap"><table><thead><tr><th>Paramètre</th><th>Estimateur</th><th>Propriété</th></tr></thead><tbody>
+<tr><td>β₀, β₁</td><td>B₀, B₁ = les coefficients β̂₀, β̂₁ de la droite calculée sur l'échantillon</td><td><b>sans biais</b> : E(B₀) = β₀, E(B₁) = β₁</td></tr>
+<tr><td>σ² (variance résiduelle)</td><td><b>s²_R = (1/(n − 2)) Σ (yᵢ − β̂₀ − β̂₁xᵢ)² = SCR / (n − 2)</b></td><td>sans biais ; <b>n − 2</b> car 2 paramètres estimés</td></tr>
+<tr><td>Variance de B₁</td><td><b>S²_B₁ = S²_R / (n V(X))</b> = S²_R / Σ (xᵢ − x̄)²</td><td>T_B₁ = (B₁ − β₁) / S_B₁ ~ <b>St(n − 2)</b></td></tr>
+<tr><td>Variance de B₀</td><td><b>S²_B₀ = S²_R (1/n + x̄² / (n V(X)))</b></td><td>T_B₀ = (B₀ − β₀) / S_B₀ ~ <b>St(n − 2)</b></td></tr>
+</tbody></table></div>
+<p>Ici n V(X) = Σ (xᵢ − x̄)² (V(X) = variance empirique de X). Plus les xᵢ sont <b>dispersés</b>, plus S_B₁ est petit : la pente est estimée plus précisément.</p>
+
+<h3>6. Intervalles de confiance (risque α)</h3>
+<div class="formula">β₁ ∈ [ β̂₁ − t·S_B₁ ; β̂₁ + t·S_B₁ ] &nbsp;&nbsp;&nbsp; β₀ ∈ [ β̂₀ − t·S_B₀ ; β̂₀ + t·S_B₀ ]</div>
+<p>avec t tel que <b>P(|T| ≥ t) = α</b> (soit P(|T| &lt; t) = 1 − α), T ~ St(n − 2). À 5 % : t = quantile 0,975 de Student à n − 2 ddl (≈ 1,96 quand n est grand). Dans R : <code>confint(model)</code>.</p>
+
+<h3>7. Tests d'hypothèses</h3>
+<p><b>Test sur la pente</b> (« X sert-il à expliquer Y ? ») :</p>
+<ol>
+<li>Hypothèses : <b>H₀ : β₁ = 0</b> contre <b>H₁ : β₁ ≠ 0</b> (bilatéral).</li>
+<li>Variable de décision : <b>T_B₁ = B₁ / S_B₁</b> ; si H₀ est vraie, T_B₁ ~ St(n − 2).</li>
+<li>Zone de rejet au risque α : <b>W = ]−∞ ; −t[ ∪ ]t ; +∞[</b> avec P(|T| ≥ t) = α.</li>
+<li>Conclusion : si β̂₁ / s_B₁ ∈ W, le test est <b>significatif</b> : on rejette H₀, la pente n'est pas nulle, X a un effet sur Y. Sinon on garde H₀, avec un risque de <b>seconde espèce</b>.</li>
+</ol>
+<p><b>Test sur β₀</b> : exactement pareil avec H₀ : β₀ = 0 et T_B₀ = B₀ / S_B₀ ~ St(n − 2).</p>
+<p>Lien avec l'IC : on rejette H₀ : β₁ = 0 au risque α ⇔ 0 n'est pas dans l'IC de β₁ au niveau 1 − α. Dans R, <code>summary(model)</code> donne t value = β̂ / S et la p-value Pr(&gt;|t|) : <b>p-value &lt; α ⇒ significatif</b>.</p>
+<p><b>Prédiction</b> : pour une nouvelle valeur x₀, ŷ₀ = β̂₀ + β̂₁x₀ (dans R : <code>predict(model, newdata = data.frame(x = x₀))</code>).</p>
+
+<h3>8. Exemple complet (5 points)</h3>
+<p>x = 1, 2, 3, 4, 5 et y = 2, 4, 5, 4, 5. Donc n = 5, x̄ = 3, ȳ = 4.</p>
+<div class="tablewrap"><table><thead><tr><th>Étape</th><th>Calcul</th></tr></thead><tbody>
+<tr><td>Σ (xᵢ − x̄)(yᵢ − ȳ)</td><td>(−2)(−2) + (−1)(0) + 0 + (1)(0) + (2)(1) = 6</td></tr>
+<tr><td>Σ (xᵢ − x̄)²</td><td>4 + 1 + 0 + 1 + 4 = 10</td></tr>
+<tr><td>Pente</td><td>β̂₁ = 6 / 10 = <b>0,6</b></td></tr>
+<tr><td>Ordonnée</td><td>β̂₀ = 4 − 0,6 × 3 = <b>2,2</b> → droite y = 2,2 + 0,6x</td></tr>
+<tr><td>Prédictions ŷᵢ</td><td>2,8 ; 3,4 ; 4,0 ; 4,6 ; 5,2</td></tr>
+<tr><td>Résidus eᵢ</td><td>−0,8 ; 0,6 ; 1,0 ; −0,6 ; −0,2 (somme = 0)</td></tr>
+<tr><td>SCR, SCT, SCE</td><td>SCR = 2,4 ; SCT = 6 ; SCE = 3,6</td></tr>
+<tr><td>R²</td><td>3,6 / 6 = <b>0,6</b> (= r², r ≈ 0,77)</td></tr>
+<tr><td>s²_R</td><td>2,4 / (5 − 2) = <b>0,8</b></td></tr>
+<tr><td>S_B₁</td><td>√(0,8 / 10) ≈ <b>0,283</b></td></tr>
+<tr><td>Test β₁ = 0</td><td>t = 0,6 / 0,283 ≈ <b>2,12</b> ; seuil St(3) à 5 % : 3,182 ⇒ 2,12 &lt; 3,182, <b>non significatif</b></td></tr>
+<tr><td>IC 95 % de β₁</td><td>0,6 ± 3,182 × 0,283 = <b>[−0,30 ; 1,50]</b>, contient 0 (cohérent avec le test)</td></tr>
+<tr><td>S_B₀</td><td>√(0,8 × (1/5 + 9/10)) ≈ 0,938 ; t = 2,2 / 0,938 ≈ 2,35 &lt; 3,182</td></tr>
+</tbody></table></div>
+<p>Avec seulement 5 points, même un R² de 0,6 ne suffit pas à conclure : n petit ⇒ quantile de Student grand.</p>
+
+<h3>9. Régression linéaire multiple</h3>
+<p>Plusieurs variables explicatives X₁, …, Xₚ, une seule cible Y :</p>
+<div class="formula">Yᵢ = θ₀ + θ₁Xᵢ,₁ + θ₂Xᵢ,₂ + … + θₚXᵢ,ₚ + εᵢ &nbsp;&nbsp; εᵢ indépendantes, N(0, σ²)</div>
+<ul>
+<li><b>X</b> = (xᵢⱼ) : matrice n × p des variables explicatives (données d'entraînement) ;</li>
+<li><b>Y</b> : vecteur colonne n × 1 des cibles (étiquettes) ;</li>
+<li><b>Θ</b> = (θ₀, θ₁, …, θₚ)ᵀ : vecteur (p + 1) × 1 des paramètres à apprendre.</li>
+</ul>
+<p><b>Écriture matricielle</b> : on ajoute à X une <b>colonne de 1</b> (pour θ₀), donc Xᵢ = (1, xᵢ,₁, …, xᵢ,ₚ) et X devient n × (p + 1) :</p>
+<div class="formula">Y = XΘ + ε &nbsp;&nbsp;&nbsp; L(Θ) = ½ Σ (yᵢ − XᵢΘ)² = ½ (Y − XΘ)ᵀ(Y − XΘ)</div>
+<p>L est la fonction de coût des moindres carrés (<b>LMS</b>, least mean squares). Le ½ simplifie la dérivée.</p>
+<p><b>Solution exacte</b> : ∇L(Θ) = −Xᵀ(Y − XΘ) = 0 ⇔ <b>XᵀX Θ = XᵀY</b> (équations normales), d'où :</p>
+<div class="formula">Θ̂ = (XᵀX)⁻¹ XᵀY</div>
+<ul>
+<li>Il faut <b>XᵀX inversible</b> : colonnes de X linéairement indépendantes (pas de variable combinaison des autres).</li>
+<li>Θ̂ est un estimateur <b>sans biais</b> de Θ ; <b>Var(Θ̂) = σ² (XᵀX)⁻¹</b>.</li>
+<li>σ² est estimé par SCR / (n − p − 1) ; IC et tests sur chaque θⱼ comme en simple, avec Student à n − p − 1 ddl.</li>
+<li>Ŷ = XΘ̂ = X(XᵀX)⁻¹XᵀY : projection orthogonale de Y sur l'espace engendré par les colonnes de X.</li>
+<li>En simple (p = 1), on retrouve β̂₁ = Cov/σ² et β̂₀ = ȳ − β̂₁x̄.</li>
+</ul>
+
+<h3>10. Optimisation par descente de gradient</h3>
+<p>Autre façon de minimiser L, sans inverser XᵀX (utile quand p est grand) :</p>
+<div class="formula">∇_Θ L(Θ) = −Xᵀ(Y − XΘ) &nbsp;&nbsp;&nbsp; Θ := Θ − α ∇_Θ L(Θ)</div>
+<p>On construit une suite Θ⁽⁰⁾, Θ⁽¹⁾, … avec <b>Θ⁽⁰⁾ choisi aléatoirement</b> et :</p>
+<div class="formula">Θ⁽ᵏ⁺¹⁾ = Θ⁽ᵏ⁾ − α ∇L(Θ⁽ᵏ⁾) &nbsp;⟺&nbsp; θⱼ⁽ᵏ⁺¹⁾ = θⱼ⁽ᵏ⁾ + α Σᵢ (yᵢ − XᵢΘ⁽ᵏ⁾) xᵢ,ⱼ &nbsp;(j = 0, …, p)</div>
+<ul>
+<li><b>α = taux d'apprentissage</b> (learning rate) : trop grand ⇒ l'algorithme oscille ou diverge ; trop petit ⇒ convergence très lente.</li>
+<li><b>Arrêt</b> quand ‖Θ⁽ᵏ⁺¹⁾ − Θ⁽ᵏ⁾‖ &lt; ε (deux itérations très proches).</li>
+<li>Signe : on va dans le sens <b>opposé</b> au gradient (« − α ∇L ») ; comme ∇L contient un « − », la formule développée a un « + ».</li>
+<li>L est <b>convexe</b> (une « cuvette ») : le minimum trouvé est le minimum global, le même que Θ̂ = (XᵀX)⁻¹XᵀY.</li>
+<li>Image : descendre une montagne dans le brouillard en suivant la plus forte pente ; α = la longueur du pas.</li>
+</ul>
+
+<h3>11. À retenir pour le QCM</h3>
+<div class="tablewrap"><table><thead><tr><th>Question type</th><th>Réponse</th></tr></thead><tbody>
+<tr><td>Pente / ordonnée</td><td>β₁ = Cov(X,Y)/σ²(X), β₀ = μ(Y) − β₁μ(X), la droite passe par le centre de gravité</td></tr>
+<tr><td>Estimateur sans biais de σ²</td><td>(1/(n − 2)) Σ (yᵢ − β̂₀ − β̂₁xᵢ)² (pas 1/n, pas Σ(yᵢ − ȳ)²)</td></tr>
+<tr><td>Loi des statistiques de test</td><td>Student à n − 2 ddl (n − p − 1 en multiple)</td></tr>
+<tr><td>Solution des moindres carrés</td><td>Θ̂ = (XᵀX)⁻¹XᵀY</td></tr>
+<tr><td>Gradient du coût</td><td>−Xᵀ(Y − XΘ)</td></tr>
+<tr><td>Mise à jour</td><td>Θ − α∇L, soit θⱼ + α Σ (yᵢ − XᵢΘ) xᵢ,ⱼ</td></tr>
+<tr><td>R²</td><td>SCE/SCT = r² en simple</td></tr>
+</tbody></table></div>
+<div class="note-block">Coquilles du diaporama : le quantile vérifie P(|T| ≥ t) = α (la diapo écrit P(|T| &lt; t) = α) ; la zone de rejet est ]−∞ ; <b>−t</b>[ ∪ ]t ; +∞[ (la diapo écrit ]−∞ ; t[).</div>
+`});
+})();
