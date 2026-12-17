@@ -2569,7 +2569,7 @@ const R = (c, q, o, e) => QT('qcm3vrai', c, q, o, e);
 const N = (c, q, o, e) => QT('qcm3s', c, q, o, e);
 const S = SUBJECTS.find(s => s.id === 'proba');
 S.blancs = (S.blancs || []).concat([
-  { icon:'star', label:'Le vrai QCM partie 3', sub:'Les 19 questions du QCM, dans l\'ordre, corrigées', opts:{ tag:'qcm3vrai', ordered:true, exam:true } },
+  { icon:'star', label:'Le vrai QCM partie 3', sub:'Les questions du QCM d\'entraînement du prof, dans l\'ordre, corrigées', opts:{ tag:'qcm3vrai', ordered:true, exam:true } },
   { icon:'clock', label:'QCM d\'entraînement partie 3', sub:'20 questions du même niveau, correction à la fin', opts:{ tag:'qcm3s', n:20, exam:true } },
 ]);
 
@@ -2631,6 +2631,38 @@ R('p16',"Dans l'approche par maximum de vraisemblance de la régression linéair
 R('p16',"Dans le modèle de régression linéaire gaussien, que montre le développement de la log-vraisemblance ℓ(Θ) = ln L(Θ) ?",
  ["Maximiser ℓ(Θ) revient exactement à minimiser (1/2) Σ (yᵢ − Xᵢ Θ)², la fonction de coût des moindres carrés.","Maximiser ℓ(Θ) revient à maximiser la somme des carrés des erreurs résiduelles.","L'estimateur du maximum de vraisemblance est toujours différent de celui des moindres carrés.","La log-vraisemblance ne dépend pas de Θ lorsque σ est connu."],
  "ℓ(Θ) = −(n/2) ln(2πσ²) − (1/(2σ²)) Σ (yᵢ − XᵢΘ)² : seul le second terme dépend de Θ, avec un signe moins.");
+
+// ---- Vrai QCM partie 3 : questions 21 à 30 ----
+R('p16',"En régression logistique binaire (cible Y valant 0 ou 1), quelle loi suit la variable aléatoire conditionnelle Y | X ?",
+ ["Une loi de Bernoulli de paramètre p = S(ΘᵀX), d'où P(Y=y | X; Θ) = S(ΘᵀX)^y (1 − S(ΘᵀX))^(1−y).","Une loi uniforme sur l'intervalle [0, 1].","Une loi normale de moyenne S(ΘᵀX) et de variance 1.","Une loi de Poisson de paramètre λ = S(ΘᵀX)."],
+ "Y ne prend que 0 ou 1 : c'est une Bernoulli, dont la probabilité de succès est donnée par la sigmoïde.");
+R('p16',"Quelle fonction de coût L(Θ), obtenue par maximum de vraisemblance, minimise-t-on en régression logistique ?",
+ ["La log-loss (ou entropie croisée) : L(Θ) = −Σ [ yᵢ ln(S(ΘᵀXᵢ)) + (1 − yᵢ) ln(1 − S(ΘᵀXᵢ)) ].","L'inertie totale du nuage : L(Θ) = Σ ‖Xᵢ − g‖².","La somme des valeurs absolues des coefficients : L(Θ) = Σ |θⱼ|.","L'erreur quadratique moyenne simple : L(Θ) = (1/2) Σ (yᵢ − ΘᵀXᵢ)²."],
+ "C'est l'opposé de la log-vraisemblance de la loi de Bernoulli.");
+R('p16',"Quel est le gradient ∇_Θ L(Θ) de la fonction de coût log-loss en régression logistique ?",
+ ["∇_Θ L(Θ) = Σ (S(ΘᵀXᵢ) − yᵢ) Xᵢ","∇_Θ L(Θ) = Σ (S(ΘᵀXᵢ) + yᵢ) Xᵢ","∇_Θ L(Θ) = XᵀXΘ","∇_Θ L(Θ) = −Σ (yᵢ / S(ΘᵀXᵢ))"],
+ "Grâce à S' = S(1 − S), tout se simplifie : (prédiction − valeur réelle) × Xᵢ. Même forme qu'en régression linéaire.");
+R('p16',"En apprentissage supervisé, pourquoi évalue-t-on la performance d'un modèle de régression sur un jeu de données de test distinct des données d'entraînement ?",
+ ["Pour vérifier que le modèle généralise bien sur de nouvelles observations et éviter de se limiter à l'erreur sur les données déjà vues.","Parce que les données de test servent à calculer le gradient à chaque itération.","Pour augmenter artificiellement le nombre de paramètres θⱼ du modèle.","Parce que la descente de gradient ne peut pas s'exécuter sur les données d'entraînement."],
+ "Une erreur faible sur l'entraînement peut cacher du sur-apprentissage : seul le test le révèle.");
+R('p16',"Parmi les définitions suivantes, laquelle correspond à la RMSE (Root Mean Square Error) ?",
+ ["RMSE = √( (1/n) Σ (yᵢ − f_Θ(Xᵢ))² ), qui correspond à une norme euclidienne moyenne des erreurs.","RMSE = (1/(2n)) Σ |yᵢ − f_Θ(Xᵢ)|, la moyenne des erreurs absolues.","RMSE = 1 − R², où R² est le coefficient de corrélation multiple.","RMSE = (1/(2n)) Σ (yᵢ − f_Θ(Xᵢ))², le carré de l'erreur sans racine."],
+ "Root (racine) of the Mean (moyenne) of the Squared errors (carrés). Elle est dans la même unité que y.");
+R('p15',"Comment la régression polynomiale de degré d permet-elle de modéliser une relation non linéaire entre une variable explicative x et une cible y ?",
+ ["En utilisant un modèle de la forme y = θ₀ + θ₁x + θ₂x² + … + θ_d x^d + ε, dont les paramètres Θ sont estimés par moindres carrés ou descente de gradient.","En utilisant uniquement des variables qualitatives dans un tableau de contingence.","En projetant les données sur le premier axe principal d'une ACP puis en appliquant k-means.","En remplaçant la variable cible y par son logarithme et en fixant tous les θⱼ à 1."],
+ "Le modèle est non linéaire en x mais linéaire en Θ : c'est le I(taille^2) du TD5.");
+R('p16',"Parmi les techniques suivantes, lesquelles relèvent de l'apprentissage non supervisé ?",
+ ["Le clustering (k-means, clustering hiérarchique, DBSCAN) et la réduction de dimensionnalité (ACP, t-SNE, autoencodeurs).","La régression linéaire multiple et la régression logistique.","La régression polynomiale et la régression Ridge.","La méthode des moindres carrés appliquée à une variable cible étiquetée Y."],
+ "Non supervisé = pas de variable cible Y. Toutes les régressions sont supervisées.");
+R('p16',"Pourquoi ajoute-t-on un terme de pénalisation (régularisation) à la fonction de coût d'un modèle de régression ?",
+ ["Pour éviter le sur-apprentissage (overfitting) en pénalisant les valeurs trop élevées des paramètres.","Pour supprimer la nécessité de choisir un taux d'apprentissage dans la descente de gradient.","Pour garantir que l'erreur sur les données d'entraînement soit toujours exactement nulle.","Pour transformer un problème de régression en problème d'apprentissage non supervisé."],
+ "La pénalité empêche les coefficients d'exploser pour coller au bruit des données d'entraînement.");
+R('p16',"Quelle est la différence entre les termes de régularisation ajoutés à la fonction de coût dans les régressions Ridge (L2) et Lasso (L1) ?",
+ ["Ridge ajoute λ Σ θⱼ² (somme des carrés des paramètres), tandis que Lasso ajoute λ Σ |θⱼ| (somme des valeurs absolues).","Ridge ajoute λ Σ θⱼ, tandis que Lasso ajoute λ Σ θⱼ³.","Ridge ajoute λ Σ |θⱼ|, tandis que Lasso ajoute λ Σ θⱼ².","Ridge et Lasso utilisent exactement le même terme de pénalisation mais avec des signes opposés."],
+ "L2 = carrés (Ridge), L1 = valeurs absolues (Lasso). Attention à l'inversion dans la réponse piège.");
+R('p16',"Dans les fonctions de coût des régressions Ridge et Lasso, quel est le rôle de l'hyperparamètre λ ?",
+ ["Il contrôle la force (l'intensité) de la régularisation appliquée aux paramètres du modèle.","Il représente le taux d'apprentissage utilisé à chaque pas de la descente de gradient.","Il correspond au nombre de composantes principales retenues lors d'une ACP.","Il désigne le degré du polynôme dans une régression polynomiale."],
+ "λ = 0 : régression classique ; λ grand : coefficients fortement réduits (vers 0). Le taux d'apprentissage, c'est α.");
 
 // ================= Entraînement, même niveau =================
 // p10 Corrélation, matrices
