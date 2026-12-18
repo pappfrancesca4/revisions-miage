@@ -39,6 +39,7 @@ const chapterOf = (q) => SUBJECTS.find(s => s.id === q.s).chapters.find(c => c.i
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const isMastered = id => { const s = store.stats[id]; return s && s.last === true; };
 const isWrong = id => { const s = store.stats[id]; return s && s.last === false; };
+const isNew = id => { const s = store.stats[id]; return !s || s.last == null; };
 const fmtErr = e => { const m = (e && (e.message || e.error_description)) || String(e); return /Invalid login/i.test(m) ? 'E-mail ou mot de passe incorrect.' : /already registered|already exists/i.test(m) ? 'Un compte existe déjà avec cet e-mail : connecte-toi.' : /Password should/i.test(m) ? 'Mot de passe trop court (6 caractères minimum).' : /Email not confirmed/i.test(m) ? 'Confirme ton e-mail (regarde ta boîte de réception), puis connecte-toi.' : /Failed to fetch|NetworkError|network/i.test(m) ? 'Pas de connexion internet.' : /row-level security|violates row/i.test(m) ? 'Supabase refuse : ton compte n\'est pas encore administrateur (exécute la ligne « insert into public.admins… » dans le SQL Editor).' : /permission denied/i.test(m) ? 'Supabase refuse l\'accès aux tables : exécute le fichier supabase/grants.sql dans le SQL Editor.' : m; };
 
 // ---------- navigation ----------
@@ -181,6 +182,12 @@ function vSubject(m) {
   r.querySelector('span').textContent = wrong ? 'Retravaille les questions ratées' : 'Aucune erreur pour l\'instant';
   r.onclick = () => go({ name:'errors' });
   m.append(r);
+  const nNew = qs.filter(q => isNew(q.id)).length;
+  const r2 = el('button', 'row'); r2.style.marginTop = '8px';
+  r2.innerHTML = '<div class="n">' + nNew + '</div><div class="t"><b>Questions jamais faites</b><span></span></div><div class="chev">›</div>';
+  r2.querySelector('span').textContent = nNew ? '20 questions que tu n\'as encore jamais vues' + (S.parts ? ' (toutes parties ; par partie : plus bas)' : '') : 'Tu as déjà vu toutes les questions';
+  r2.disabled = !nNew; r2.onclick = () => startQuiz({ n:20, unseen:true }, 'Questions jamais faites');
+  m.append(r2);
   const LS = lessonsOf(S);
   if (LS.length) {
     m.append(el('h3', 'sect', 'Leçons interactives : apprendre pas à pas'));
@@ -207,7 +214,13 @@ function vSubject(m) {
     const row = el('div', 'btnrow');
     const b1 = el('button', 'btn ghost', 'Mélange (10)'); b1.onclick = () => startQuiz({ n:10, chapter:'part:' + P.id }, P.label);
     const b2 = el('button', 'btn', (P.blanc || 'Examen blanc') + ' (20)'); b2.onclick = () => startQuiz({ n:20, exam:true, chapter:'part:' + P.id }, (P.blanc || 'Examen blanc') + ' · ' + P.label);
-    row.append(b1, b2); card.append(info, bar, row); m.append(card);
+    row.append(b1, b2); card.append(info, bar, row);
+    const pw = pq.filter(q => isWrong(q.id)), pn = pq.filter(q => isNew(q.id));
+    const row2 = el('div', 'btnrow');
+    const b3 = el('button', 'btn ghost', pw.length ? 'Mes erreurs (' + pw.length + ')' : 'Aucune erreur'); b3.disabled = !pw.length; b3.onclick = () => startQuiz({ ids:pw.map(q => q.id) }, 'Mes erreurs · ' + P.label);
+    const b4 = el('button', 'btn ghost', pn.length ? 'Jamais faites (' + pn.length + ')' : 'Tout est fait ✓'); b4.disabled = !pn.length; b4.onclick = () => startQuiz({ n:20, unseen:true, chapter:'part:' + P.id }, 'Questions jamais faites · ' + P.label);
+    row2.append(b3, b4); card.append(row2);
+    m.append(card);
   } else { const h = el('h2', null, 'Par chapitre'); h.style.marginTop = '22px'; m.append(h); }
   const st = el('div', 'stack'); st.style.marginTop = '10px';
   S.chapters.forEach((c, i) => {
@@ -332,6 +345,7 @@ function filterPool(o) {
   if (o.prof === 'new') p = p.filter(q => !q.prof);
   if (o.ids) p = p.filter(q => o.ids.includes(q.id));
   if (o.tag) p = p.filter(q => q.tag === o.tag);
+  if (o.unseen) p = p.filter(q => isNew(q.id));
   if (o.type === 'qcm') p = p.filter(q => !q.t);
   if (o.type === 'essay') p = p.filter(q => q.essay);
   if (o.fig) p = p.filter(q => q.fig);
@@ -573,10 +587,20 @@ function answerBlock(q) {
 // ---------- Erreurs ----------
 function vErrors(m) {
   setTop('Mes erreurs', false);
-  const wrong = qsOf(store.subject).filter(q => isWrong(q.id));
+  const allWrong = qsOf(store.subject).filter(q => isWrong(q.id));
+  const SP = subj().parts || [];
+  let part = SP.find(P => P.id === view.errPart);
   m.append(el('h2', null, 'Questions à retravailler'));
-  if (!wrong.length) { m.append(el('div', 'empty', 'Aucune erreur enregistrée. Lance un quiz : les questions ratées apparaîtront ici jusqu\'à ce que tu les réussisses.')); return; }
-  const b = el('button', 'btn', 'Refaire ces ' + wrong.length + ' questions'); b.onclick = () => startQuiz({ ids:wrong.map(q => q.id) }, 'Mes erreurs');
+  if (allWrong.length && SP.length > 1) {
+    const ch = el('div', 'chips'); ch.style.margin = '4px 0 12px';
+    const mk = (label, id, n) => { const c = el('button', 'chip' + ((view.errPart || '') === id ? ' on' : ''), label + ' (' + n + ')'); c.onclick = () => { view.errPart = id; render(); }; ch.append(c); };
+    mk('Tout', '', allWrong.length);
+    SP.forEach(P => { const n = allWrong.filter(q => P.chapters.includes(q.c)).length; if (n) mk(P.label.split(' · ')[0], P.id, n); });
+    m.append(ch);
+  }
+  const wrong = part ? allWrong.filter(q => part.chapters.includes(q.c)) : allWrong;
+  if (!wrong.length) { m.append(el('div', 'empty', 'Aucune erreur enregistrée' + (part ? ' pour cette partie' : '') + '. Lance un quiz : les questions ratées apparaîtront ici jusqu\'à ce que tu les réussisses.')); return; }
+  const b = el('button', 'btn', 'Refaire ces ' + wrong.length + ' questions' + (part ? ' · ' + part.label.split(' · ')[0] : '')); b.onclick = () => startQuiz({ ids:wrong.map(q => q.id) }, 'Mes erreurs' + (part ? ' · ' + part.label : ''));
   m.append(b);
   const st = el('div', 'stack'); st.style.marginTop = '14px';
   wrong.forEach(q => {
